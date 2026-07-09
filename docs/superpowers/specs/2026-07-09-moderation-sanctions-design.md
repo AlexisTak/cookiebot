@@ -285,7 +285,7 @@ caractères max pour une raison de ban dans l'API ; 500 laisse une marge pour
 
 `packages/db/src/repositories/sanction.test.ts` (nouveau fichier).
 
-11 tests, contre un faux `Db` (pattern identique à `client.test.ts`) :
+10 tests, contre un faux `Db` (pattern identique à `client.test.ts`) :
 
 | # | Test | Vérifie |
 |---|---|---|
@@ -331,7 +331,7 @@ insérer une ligne via la console, vérifier que le dépôt la lit.
 6. Étendre `packages/db/src/index.ts` pour câbler `createSanctionRepo`.
 7. Tests `packages/shared/src/sanction.test.ts`.
 8. Tests `packages/db/src/repositories/sanction.test.ts`.
-9. Vérifier `pnpm test` (66 tests attendus : 55 actuels + 10 shared + 11 db — en fait 10 + 11 = 21 nouveaux, total 76) et `pnpm typecheck` propre.
+9. Vérifier `pnpm test` (75 tests attendus : 55 actuels + 10 shared + 10 db) et `pnpm typecheck` propre.
 
 ## Hors périmètre (rappel)
 
