@@ -1,4 +1,6 @@
-import type { Sanction, SanctionType } from './db.js';
+import { z } from 'zod';
+import type { Sanction } from './db.js';
+import { sanctionTypeSchema } from './sanction.js';
 
 /**
  * Contrat de l'event inter-modules « une sanction vient d'être créée ».
@@ -18,23 +20,39 @@ export interface SanctionCreatedPayload {
 }
 
 /**
- * Le payload tel qu'il existe SUR le fil.
+ * Le payload tel qu'il existe SUR le fil, validé à l'exécution.
  *
  * `JSON.stringify` sérialise une `Date` en string ISO 8601 et `JSON.parse`
  * la laisse string. Un `JSON.parse(raw) as SanctionCreatedPayload` est donc
  * un mensonge : `createdAt` promet une `Date` et livre une `string`, et le
  * premier `.getTime()` lève un `TypeError` que le typecheck n'a pas vu.
  *
- * Ce type nomme la forme réelle du fil pour que `parseSanctionCreated`
- * puisse revivifier les dates sous le contrôle du compilateur.
+ * La garde doit être un schéma zod, pas une annotation de type : `as` et
+ * `satisfies` sont purement statiques et ne génèrent aucun code. Rien
+ * n'empêcherait un `type: "banane"` d'atteindre le `switch` de
+ * `buildSanctionEmbed`, qui n'a pas de branche par défaut et retournerait
+ * `undefined` — Discord rejetterait l'embed, et l'erreur remontée
+ * accuserait le salon plutôt que le payload.
+ *
+ * Un message vient de Redis : c'est une frontière d'entrée, elle se valide.
  */
-interface SanctionCreatedWire {
-  shardIndex: number;
-  sanction: Omit<Sanction, 'createdAt' | 'expiresAt'> & {
-    createdAt: string;
-    expiresAt: string | null;
-  };
-}
+const isoDate = z.string().datetime({ offset: true });
+
+const sanctionCreatedWireSchema = z.object({
+  shardIndex: z.number().int().nonnegative(),
+  sanction: z.object({
+    id: z.string().min(1),
+    guildId: z.string().min(1),
+    userId: z.string().min(1),
+    moderatorId: z.string().min(1),
+    type: sanctionTypeSchema,
+    reason: z.string().min(1),
+    durationSeconds: z.number().int().nullable(),
+    deleteMessageDays: z.number().int().nullable(),
+    createdAt: isoDate,
+    expiresAt: isoDate.nullable(),
+  }),
+});
 
 /** Calcule le shard responsable d'une guild. Stable : les snowflakes sont des entiers. */
 export function shardIndexForGuild(guildId: string, shardCount: number): number {
@@ -52,33 +70,20 @@ export function serializeSanctionCreated(payload: SanctionCreatedPayload): strin
  * attrape et loggue. Mieux vaut une erreur nommée qu'un embed corrompu.
  */
 export function parseSanctionCreated(raw: string): SanctionCreatedPayload {
-  const wire = JSON.parse(raw) as SanctionCreatedWire;
-
-  if (typeof wire.shardIndex !== 'number' || typeof wire.sanction !== 'object') {
-    throw new Error('Payload sanction malformé : shardIndex ou sanction manquant');
+  const result = sanctionCreatedWireSchema.safeParse(JSON.parse(raw));
+  if (!result.success) {
+    throw new Error(`Payload sanction malformé : ${result.error.issues[0]?.message ?? 'forme inattendue'}`, {
+      cause: result.error,
+    });
   }
 
-  const { createdAt, expiresAt, ...rest } = wire.sanction;
-  const createdAtDate = new Date(createdAt);
-  if (Number.isNaN(createdAtDate.getTime())) {
-    throw new Error(`Payload sanction malformé : createdAt illisible (${createdAt})`);
-  }
-
-  let expiresAtDate: Date | null = null;
-  if (expiresAt !== null) {
-    expiresAtDate = new Date(expiresAt);
-    if (Number.isNaN(expiresAtDate.getTime())) {
-      throw new Error(`Payload sanction malformé : expiresAt illisible (${expiresAt})`);
-    }
-  }
-
+  const { createdAt, expiresAt, ...rest } = result.data.sanction;
   return {
-    shardIndex: wire.shardIndex,
+    shardIndex: result.data.shardIndex,
     sanction: {
       ...rest,
-      type: rest.type satisfies SanctionType,
-      createdAt: createdAtDate,
-      expiresAt: expiresAtDate,
+      createdAt: new Date(createdAt),
+      expiresAt: expiresAt === null ? null : new Date(expiresAt),
     },
   };
 }
