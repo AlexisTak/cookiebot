@@ -1,15 +1,22 @@
 {
   "name": "cookiebot",
   "version": "1.0.0",
-  "description": "bot discord créer par Biscuits IA",
+  "description": "Bot Discord communautaire modulaire",
+  "private": true,
+  "type": "module",
   "license": "ISC",
-  "author": "",
-  "type": "commonjs",
-  "main": "app.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev:bot": "pnpm --filter @cookiebot/bot dev",
+    "deploy:commands": "pnpm --filter @cookiebot/bot deploy:commands",
+    "db:migrate": "pnpm --filter @cookiebot/db migrate",
+    "db:generate": "pnpm --filter @cookiebot/db generate",
+    "db:studio": "pnpm --filter @cookiebot/db studio",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck"
   },
-  "dependencies": {
-    "discord.js": "^14.26.4"
-  }
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  },
+  "packageManager": "pnpm@11.3.0"
 }
