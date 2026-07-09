@@ -152,8 +152,9 @@ export const events: AnyRoutableEventHandler<ModLogsConfig>[] = [
       if (!('guild' in after) || after.guild === null) return;
       if (after.user === null) return;
 
-      const changeKind = detectChange(before, after);
-      if (changeKind === null) return; // Changement non lié à la modération, ignoré.
+      const change = detectChange(before, after);
+      if (change === null) return; // Changement non lié à la modération, ignoré.
+      const { kind: changeKind, roleNames } = change;
 
       const ch = await getLogChannel(ctx, after.guild.id);
       if (ch === null) return;
@@ -165,45 +166,61 @@ export const events: AnyRoutableEventHandler<ModLogsConfig>[] = [
           userId: after.user.id,
           guildId: after.guild.id,
           changeKind,
-          before: formatBefore(changeKind, before),
-          after: formatAfter(changeKind, after),
+          before: formatBefore(changeKind, before, roleNames),
+          after: formatAfter(changeKind, after, roleNames),
         }),
       );
     },
   },
 ];
 
+/**
+ * Résultat de la détection : le type de changement, plus les noms des rôles
+ * effectivement ajoutés ou retirés (vide pour `nickname` / `timeout`).
+ *
+ * Ces noms remontent du diff de caches calculé ici même : les `formatBefore` /
+ * `formatAfter` ne peuvent pas les redériver depuis un seul des deux membres.
+ */
+interface MemberUpdateChange {
+  kind: MemberUpdateChangeKind;
+  roleNames: string[];
+}
+
 function detectChange(
   before: GuildMember | PartialGuildMember,
   after: GuildMember | PartialGuildMember,
-): MemberUpdateChangeKind | null {
+): MemberUpdateChange | null {
   if ('communicationDisabledUntilTimestamp' in before && 'communicationDisabledUntilTimestamp' in after) {
     const beforeUntil = before.communicationDisabledUntilTimestamp;
     const afterUntil = after.communicationDisabledUntilTimestamp;
-    if (beforeUntil !== afterUntil) return 'timeout';
+    if (beforeUntil !== afterUntil) return { kind: 'timeout', roleNames: [] };
   }
   if ('nickname' in before && 'nickname' in after && before.nickname !== after.nickname) {
-    return 'nickname';
+    return { kind: 'nickname', roleNames: [] };
   }
   if (before.roles?.cache !== undefined && after.roles?.cache !== undefined) {
     const beforeIds = new Set(before.roles.cache.keys());
     const afterIds = new Set(after.roles.cache.keys());
-    const added = [...afterIds].filter((id) => !beforeIds.has(id));
-    const removed = [...beforeIds].filter((id) => !afterIds.has(id));
-    if (added.length > 0) return 'roles_added';
-    if (removed.length > 0) return 'roles_removed';
+    const added = [...after.roles.cache.values()].filter((r) => !beforeIds.has(r.id));
+    const removed = [...before.roles.cache.values()].filter((r) => !afterIds.has(r.id));
+    if (added.length > 0) return { kind: 'roles_added', roleNames: added.map((r) => r.name) };
+    if (removed.length > 0) return { kind: 'roles_removed', roleNames: removed.map((r) => r.name) };
   }
   return null;
 }
 
-function formatBefore(kind: MemberUpdateChangeKind, before: GuildMember | PartialGuildMember): string {
+function formatBefore(
+  kind: MemberUpdateChangeKind,
+  before: GuildMember | PartialGuildMember,
+  roleNames: string[],
+): string {
   switch (kind) {
     case 'nickname':
       return before.nickname ?? '∅';
     case 'roles_added':
       return '∅';
     case 'roles_removed':
-      return before.roles?.cache.map((r) => r.name).join(', ') ?? '∅';
+      return roleNames.length > 0 ? roleNames.join(', ') : '∅';
     case 'timeout':
       return before.communicationDisabledUntilTimestamp === null ||
         before.communicationDisabledUntilTimestamp === undefined
@@ -212,15 +229,16 @@ function formatBefore(kind: MemberUpdateChangeKind, before: GuildMember | Partia
   }
 }
 
-function formatAfter(kind: MemberUpdateChangeKind, after: GuildMember | PartialGuildMember): string {
+function formatAfter(
+  kind: MemberUpdateChangeKind,
+  after: GuildMember | PartialGuildMember,
+  roleNames: string[],
+): string {
   switch (kind) {
     case 'nickname':
       return after.nickname ?? '∅';
     case 'roles_added':
-      return after.roles?.cache
-        .filter((r) => !('roles' in after) || !after.roles.cache.has(r.id) === false)
-        .map((r) => r.name)
-        .join(', ') ?? '∅';
+      return roleNames.length > 0 ? roleNames.join(', ') : '∅';
     case 'roles_removed':
       return '∅';
     case 'timeout':
