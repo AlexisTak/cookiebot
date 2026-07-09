@@ -3,6 +3,7 @@ import type { Db } from '@cookiebot/shared';
 import { createGuildRepo } from './repositories/guild.js';
 import { createGuildConfigRepo } from './repositories/guildConfig.js';
 import { createModuleStateRepo } from './repositories/moduleState.js';
+import { createSanctionRepo } from './repositories/sanction.js';
 
 /**
  * Construit un `Db` complet à partir d'une URL Postgres.
@@ -43,6 +44,7 @@ export function createDb(databaseUrl: string): Db & { $close: () => Promise<void
     ...createGuildRepo(sql),
     ...createGuildConfigRepo(sql),
     ...createModuleStateRepo(sql),
+    ...createSanctionRepo(sql),
     $close: () => sql.end({ timeout: 5 }),
   };
 }
