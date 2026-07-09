@@ -1,13 +1,16 @@
-import type { ModuleContext, ModLogsConfig, Sanction } from '@cookiebot/shared';
+import {
+  SANCTIONS_CHANNEL,
+  parseSanctionCreated,
+  type ModLogsConfig,
+  type ModuleContext,
+  type SanctionCreatedPayload,
+} from '@cookiebot/shared';
 import type { Redis } from 'ioredis';
 import { buildSanctionEmbed } from './embeds.js';
 
-export const SANCTIONS_CHANNEL = 'cookiebot:sanctions:created';
-
-export interface SanctionCreatedPayload {
-  shardIndex: number;
-  sanction: Sanction;
-}
+// Le contrat du fil vit dans `shared` : ni sanctions ni mod-logs ne s'importent.
+export { SANCTIONS_CHANNEL };
+export type { SanctionCreatedPayload };
 
 export interface HandleSanctionArgs {
   ctx: ModuleContext<ModLogsConfig>;
@@ -71,7 +74,9 @@ export async function subscribeSanctions(
     if (channel !== SANCTIONS_CHANNEL) return;
     void (async () => {
       try {
-        const payload = JSON.parse(raw) as SanctionCreatedPayload;
+        // Revivifie les Date : `JSON.parse` seul rendrait `createdAt` en string,
+        // et `buildSanctionEmbed` appelle `.getTime()` dessus.
+        const payload = parseSanctionCreated(raw);
         await handleSanctionCreated({
           ctx,
           payload,
