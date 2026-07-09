@@ -8,9 +8,6 @@
   "scripts": {
     "dev:bot": "pnpm --filter @cookiebot/bot dev",
     "deploy:commands": "pnpm --filter @cookiebot/bot deploy:commands",
-    "db:migrate": "pnpm --filter @cookiebot/db migrate",
-    "db:generate": "pnpm --filter @cookiebot/db generate",
-    "db:studio": "pnpm --filter @cookiebot/db studio",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck"
   },
