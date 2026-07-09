@@ -23,8 +23,43 @@ export interface GuildRepo {
   upsert(id: string, name: string): Promise<void>;
 }
 
+export type SanctionType = 'warn' | 'mute' | 'kick' | 'ban';
+
+export interface Sanction {
+  id: string;
+  guildId: string;
+  userId: string;
+  moderatorId: string;
+  type: SanctionType;
+  reason: string;
+  durationSeconds: number | null;
+  deleteMessageDays: number | null;
+  createdAt: Date;
+  expiresAt: Date | null;
+}
+
+export interface CreateSanctionInput {
+  id: string;
+  guildId: string;
+  userId: string;
+  moderatorId: string;
+  type: SanctionType;
+  reason: string;
+  durationSeconds?: number | null;
+  deleteMessageDays?: number | null;
+  expiresAt?: Date | null;
+}
+
+export interface SanctionRepo {
+  create(input: CreateSanctionInput): Promise<Sanction>;
+  listByUser(guildId: string, userId: string, limit?: number): Promise<Sanction[]>;
+  findActiveMute(guildId: string, userId: string): Promise<Sanction | null>;
+  listByGuild(guildId: string, opts?: { since?: Date; limit?: number }): Promise<Sanction[]>;
+}
+
 export interface Db {
   guild: GuildRepo;
   guildConfig: GuildConfigRepo;
   moduleState: ModuleStateRepo;
+  sanction: SanctionRepo;
 }
