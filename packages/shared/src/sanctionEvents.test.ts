@@ -41,14 +41,55 @@ describe('sanctionEvents', () => {
     expect(parsed.shardIndex).toBe(2);
   });
 
+  it('round-trip : les variantes kick et ban', () => {
+    const kick: Sanction = { ...mute, type: 'kick', durationSeconds: null, expiresAt: null };
+    const ban: Sanction = {
+      ...mute,
+      type: 'ban',
+      durationSeconds: null,
+      deleteMessageDays: 7,
+      expiresAt: null,
+    };
+    for (const sanction of [kick, ban]) {
+      expect(parseSanctionCreated(serializeSanctionCreated({ shardIndex: 0, sanction }))).toEqual({
+        shardIndex: 0,
+        sanction,
+      });
+    }
+  });
+
   it('rejette un createdAt illisible', () => {
     const raw = JSON.stringify({ shardIndex: 0, sanction: { ...mute, createdAt: 'pas-une-date' } });
-    expect(() => parseSanctionCreated(raw)).toThrow(/createdAt illisible/);
+    expect(() => parseSanctionCreated(raw)).toThrow(/malformé/);
   });
 
   it('rejette un payload sans shardIndex', () => {
     expect(() => parseSanctionCreated(JSON.stringify({ sanction: mute }))).toThrow(/malformé/);
   });
+
+  // `satisfies` et `as` sont statiques : seule une validation runtime arrête
+  // un `type` inconnu avant qu'il n'atteigne le `switch` de buildSanctionEmbed.
+  it('rejette un type de sanction inconnu', () => {
+    const raw = JSON.stringify({ shardIndex: 0, sanction: { ...mute, type: 'banane' } });
+    expect(() => parseSanctionCreated(raw)).toThrow(/malformé/);
+  });
+
+  it('rejette une sanction null (typeof null === "object")', () => {
+    expect(() => parseSanctionCreated(JSON.stringify({ shardIndex: 0, sanction: null }))).toThrow(
+      /malformé/,
+    );
+  });
+
+  it.each(['id', 'guildId', 'userId', 'moderatorId', 'reason'])(
+    'rejette une sanction sans %s',
+    (field) => {
+      const sanction: Record<string, unknown> = { ...mute };
+      delete sanction[field];
+      expect(() => parseSanctionCreated(JSON.stringify({ shardIndex: 0, sanction }))).toThrow(
+        /malformé/,
+      );
+    },
+  );
 
   it('shardIndexForGuild est stable et borné par shardCount', () => {
     expect(shardIndexForGuild('12345678901234567', 1)).toBe(0);

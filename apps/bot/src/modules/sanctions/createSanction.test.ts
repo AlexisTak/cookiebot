@@ -85,6 +85,33 @@ describe('createSanction', () => {
     expect(publish).not.toHaveBeenCalled();
   });
 
+  // Le `'x' in validated ? ... ?? null : null` de createSanction.ts n'a d'effet
+  // visible que sur les variantes où le champ est absent ou optionnel.
+  it('normalise à null les champs absents de chaque variante', async () => {
+    const base = { id: 'snc_1', guildId: GUILD_ID, userId: '2', moderatorId: '3', reason: 'x' };
+    const cases = [
+      { input: { ...base, type: 'warn' } as const, durationSeconds: null, deleteMessageDays: null },
+      { input: { ...base, type: 'kick' } as const, durationSeconds: null, deleteMessageDays: null },
+      { input: { ...base, type: 'ban' } as const, durationSeconds: null, deleteMessageDays: null },
+      {
+        input: { ...base, type: 'ban', deleteMessageDays: 7 } as const,
+        durationSeconds: null,
+        deleteMessageDays: 7,
+      },
+    ];
+
+    for (const { input: sanctionInput, durationSeconds, deleteMessageDays } of cases) {
+      const { ctx, create } = makeCtx();
+      await createSanction(ctx, sanctionInput);
+      expect(create.mock.calls[0]?.[0]).toMatchObject({
+        type: sanctionInput.type,
+        durationSeconds,
+        deleteMessageDays,
+        expiresAt: null,
+      });
+    }
+  });
+
   it("retourne la sanction et loggue l'erreur si Redis échoue", async () => {
     const { ctx, publish, error } = makeCtx();
     publish.mockRejectedValue(new Error('Redis down'));
