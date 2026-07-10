@@ -54,6 +54,7 @@ Barème par défaut (configurable) :
   si tu veux simplifier — décide selon le besoin et documente le choix.
 
 ### Boutique
+
 `ShopItem` configurables par le dashboard. Exemples :
 
 ```

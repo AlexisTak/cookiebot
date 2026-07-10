@@ -36,7 +36,9 @@ describe('sanctionEvents', () => {
 
   it('round-trip : expiresAt null reste null', () => {
     const warn: Sanction = { ...mute, type: 'warn', durationSeconds: null, expiresAt: null };
-    const parsed = parseSanctionCreated(serializeSanctionCreated({ shardIndex: 2, sanction: warn }));
+    const parsed = parseSanctionCreated(
+      serializeSanctionCreated({ shardIndex: 2, sanction: warn }),
+    );
     expect(parsed.sanction.expiresAt).toBeNull();
     expect(parsed.shardIndex).toBe(2);
   });

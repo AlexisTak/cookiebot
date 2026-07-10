@@ -21,17 +21,15 @@ import {
  * sanction parce que Redis est tombé — serait un mauvais compromis pour
  * un modérateur en train de bannir un raid.
  */
-export async function createSanction(
-  ctx: ModuleContext,
-  input: CreateSanction,
-): Promise<Sanction> {
+export async function createSanction(ctx: ModuleContext, input: CreateSanction): Promise<Sanction> {
   // Le dépôt ne valide pas (couche fine sur SQL) : la validation vit ici.
   const validated = createSanctionSchema.parse(input);
 
   const sanction = await ctx.db.sanction.create({
     ...validated,
     durationSeconds: 'durationSeconds' in validated ? validated.durationSeconds : null,
-    deleteMessageDays: 'deleteMessageDays' in validated ? validated.deleteMessageDays ?? null : null,
+    deleteMessageDays:
+      'deleteMessageDays' in validated ? (validated.deleteMessageDays ?? null) : null,
     expiresAt: 'expiresAt' in validated ? validated.expiresAt : null,
   });
 

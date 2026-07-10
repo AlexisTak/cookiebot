@@ -51,21 +51,21 @@ export interface Command<TConfig = unknown> {
   /** Nom exact de la slash command, doit correspondre à `data.name`. */
   name: string;
   data: RESTPostAPIChatInputApplicationCommandsJSONBody;
+  /**
+   * `this: void` interdit à l'implémentation de dépendre de `this` : le
+   * routeur détache la méthode de son objet pour l'indexer par nom. Tout
+   * état nécessaire passe par `ctx`.
+   */
   execute(
+    this: void,
     ctx: ModuleContext<TConfig>,
     interaction: ChatInputCommandInteraction,
   ): Promise<void>;
 }
 
-export interface EventHandler<
-  TConfig = unknown,
-  K extends RoutableEvent = RoutableEvent,
-> {
+export interface EventHandler<TConfig = unknown, K extends RoutableEvent = RoutableEvent> {
   event: K;
-  execute(
-    ctx: ModuleContext<TConfig>,
-    ...args: ClientEvents[K]
-  ): Promise<void>;
+  execute(ctx: ModuleContext<TConfig>, ...args: ClientEvents[K]): Promise<void>;
 }
 
 /**
@@ -79,10 +79,7 @@ export interface EventHandler<
 export type AnyRoutableEventHandler<TConfig = unknown> = {
   [K in RoutableEvent]: {
     event: K;
-    execute(
-      ctx: ModuleContext<TConfig>,
-      ...args: ClientEvents[K]
-    ): Promise<void>;
+    execute(ctx: ModuleContext<TConfig>, ...args: ClientEvents[K]): Promise<void>;
   };
 }[RoutableEvent];
 
@@ -101,5 +98,11 @@ export interface Module<TConfig = unknown> {
  * Un module dont on a oublié le paramètre de type.
  * Utilisé par le registre et le routeur, qui manipulent des modules
  * hétérogènes sans connaître leur TConfig.
+ *
+ * `unknown` ne conviendrait pas : `TConfig` est en position contravariante
+ * dans `init`/`execute`, donc `Module<unknown>` n'accepte pas un
+ * `Module<ModLogsConfig>`. Seul `any` laisse le registre stocker des modules
+ * de configs différentes. Le TConfig réel est rétabli à l'appel.
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- registre hétérogène, cf. supra
 export type AnyModule = Module<any>;

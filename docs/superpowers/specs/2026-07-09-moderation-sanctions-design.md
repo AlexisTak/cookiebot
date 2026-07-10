@@ -225,7 +225,7 @@ export const createSanctionSchema = z.discriminatedUnion('type', [
     moderatorId: z.string().min(1),
     type: z.literal('mute'),
     reason: z.string().min(1).max(500),
-    durationSeconds: z.number().int().min(1).max(31_536_000),  // 1s à 1 an
+    durationSeconds: z.number().int().min(1).max(31_536_000), // 1s à 1 an
     expiresAt: z.date(),
   }),
   z.object({
@@ -251,7 +251,7 @@ export type CreateSanction = z.infer<typeof createSanctionSchema>;
 ```
 
 `z.discriminatedUnion` rend obligatoire la présence des champs spécifiques au
-type *par construction* : un `mute` sans `durationSeconds` ne compile pas en
+type _par construction_ : un `mute` sans `durationSeconds` ne compile pas en
 TypeScript, et la validation runtime rejette la même forme avec un message
 d'erreur explicite.
 
@@ -273,13 +273,13 @@ caractères max pour une raison de ban dans l'API ; 500 laisse une marge pour
 - `create` retourne la ligne insérée (`returning *`) pour que l'appelant ait
   `id` et `createdAt` sans SELECT supplémentaire.
 - `findActiveMute` est un `select ... where type = 'mute' and (expires_at is
-  null or expires_at > now())` — la version avec `null` ne devrait jamais
+null or expires_at > now())` — la version avec `null` ne devrait jamais
   matcher en pratique (la validation zod interdit le mute permanent), mais la
   garde technique reste pour le cas où quelqu'un appelle le dépôt
   directement avec un input bypassant la validation.
 - `listByUser` accepte un `limit` (défaut 50). Borne non-optionnelle côté code.
 - `listByGuild` accepte `{ since?, limit? }`. `since` filtre `created_at >=
-  since`. `limit` par défaut 100.
+since`. `limit` par défaut 100.
 
 ## Tests
 
@@ -287,34 +287,34 @@ caractères max pour une raison de ban dans l'API ; 500 laisse une marge pour
 
 10 tests, contre un faux `Db` (pattern identique à `client.test.ts`) :
 
-| # | Test | Vérifie |
-|---|---|---|
-| 1 | `create` insère un `warn` et retourne la ligne avec `createdAt` | mapping colonnes, retour `returning *` |
-| 2 | `create` insère un `mute` avec `durationSeconds` et `expiresAt` | champs spécifiques au mute persistés |
-| 3 | `create` insère un `ban` avec `deleteMessageDays` | champ spécifique au ban |
-| 4 | `listByUser` retourne les sanctions triées desc par `createdAt` et applique le `limit` | tri + borne |
-| 5 | `listByUser` avec `limit` par défaut de 50 | borne par défaut |
-| 6 | `findActiveMute` retourne la sanction si `expiresAt` est dans le futur | cas actif |
-| 7 | `findActiveMute` retourne `null` si `expiresAt` est dans le passé | cas expiré |
-| 8 | `findActiveMute` ignore les sanctions d'autres types (warn/ban) | pas de faux positif |
-| 9 | `listByGuild` filtre par `since` et applique `limit` | audit temporel |
-| 10 | `listByGuild` sans `since` renvoie tout (jusqu'à `limit`) | comportement par défaut |
+| #   | Test                                                                                   | Vérifie                                |
+| --- | -------------------------------------------------------------------------------------- | -------------------------------------- |
+| 1   | `create` insère un `warn` et retourne la ligne avec `createdAt`                        | mapping colonnes, retour `returning *` |
+| 2   | `create` insère un `mute` avec `durationSeconds` et `expiresAt`                        | champs spécifiques au mute persistés   |
+| 3   | `create` insère un `ban` avec `deleteMessageDays`                                      | champ spécifique au ban                |
+| 4   | `listByUser` retourne les sanctions triées desc par `createdAt` et applique le `limit` | tri + borne                            |
+| 5   | `listByUser` avec `limit` par défaut de 50                                             | borne par défaut                       |
+| 6   | `findActiveMute` retourne la sanction si `expiresAt` est dans le futur                 | cas actif                              |
+| 7   | `findActiveMute` retourne `null` si `expiresAt` est dans le passé                      | cas expiré                             |
+| 8   | `findActiveMute` ignore les sanctions d'autres types (warn/ban)                        | pas de faux positif                    |
+| 9   | `listByGuild` filtre par `since` et applique `limit`                                   | audit temporel                         |
+| 10  | `listByGuild` sans `since` renvoie tout (jusqu'à `limit`)                              | comportement par défaut                |
 
 `packages/shared/src/sanction.test.ts` (nouveau fichier) — tests de la
 validation zod :
 
-| # | Test | Vérifie |
-|---|---|---|
-| 1 | `createSanctionSchema` accepte un `warn` valide | cas nominal |
-| 2 | `createSanctionSchema` accepte un `mute` avec `durationSeconds` dans la borne [1, 31_536_000] | mute valide |
-| 3 | `createSanctionSchema` rejette un `mute` sans `durationSeconds` | discrimination par type |
-| 4 | `createSanctionSchema` rejette un `mute` avec `durationSeconds = 0` | borne basse |
-| 5 | `createSanctionSchema` rejette un `mute` avec `durationSeconds > 31_536_000` | borne haute (1 an) |
-| 6 | `createSanctionSchema` accepte un `kick` sans extras | kick minimal |
-| 7 | `createSanctionSchema` accepte un `ban` avec `deleteMessageDays = 0` (cas légitime) | ban minimal |
-| 8 | `createSanctionSchema` rejette un `ban` avec `deleteMessageDays = 8` | borne haute (7j max API Discord) |
-| 9 | `createSanctionSchema` rejette un `reason` vide | raison obligatoire |
-| 10 | `createSanctionSchema` rejette un `reason` de 501 caractères | borne haute |
+| #   | Test                                                                                          | Vérifie                          |
+| --- | --------------------------------------------------------------------------------------------- | -------------------------------- |
+| 1   | `createSanctionSchema` accepte un `warn` valide                                               | cas nominal                      |
+| 2   | `createSanctionSchema` accepte un `mute` avec `durationSeconds` dans la borne [1, 31_536_000] | mute valide                      |
+| 3   | `createSanctionSchema` rejette un `mute` sans `durationSeconds`                               | discrimination par type          |
+| 4   | `createSanctionSchema` rejette un `mute` avec `durationSeconds = 0`                           | borne basse                      |
+| 5   | `createSanctionSchema` rejette un `mute` avec `durationSeconds > 31_536_000`                  | borne haute (1 an)               |
+| 6   | `createSanctionSchema` accepte un `kick` sans extras                                          | kick minimal                     |
+| 7   | `createSanctionSchema` accepte un `ban` avec `deleteMessageDays = 0` (cas légitime)           | ban minimal                      |
+| 8   | `createSanctionSchema` rejette un `ban` avec `deleteMessageDays = 8`                          | borne haute (7j max API Discord) |
+| 9   | `createSanctionSchema` rejette un `reason` vide                                               | raison obligatoire               |
+| 10  | `createSanctionSchema` rejette un `reason` de 501 caractères                                  | borne haute                      |
 
 **Les requêtes SQL elles-mêmes ne sont pas testées ici.** La couche
 `packages/db` n'a pas de tests d'intégration (cf. spec du socle §Tests).

@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  modLogsConfigSchema,
-  modLogsDefaultConfig,
-  type ModLogsConfig,
-} from './modLogs.js';
+import { modLogsConfigSchema, modLogsDefaultConfig, type ModLogsConfig } from './modLogs.js';
 
 describe('modLogsConfigSchema', () => {
   it('accepte un logChannelId snowflake valide (17 chiffres)', () => {
@@ -11,12 +7,12 @@ describe('modLogsConfigSchema', () => {
     expect(result.success).toBe(true);
   });
 
-  it("rejette un logChannelId trop court (< 17 chiffres)", () => {
+  it('rejette un logChannelId trop court (< 17 chiffres)', () => {
     const result = modLogsConfigSchema.safeParse({ logChannelId: '1234567890123456' });
     expect(result.success).toBe(false);
   });
 
-  it("rejette un logChannelId trop long (> 20 chiffres)", () => {
+  it('rejette un logChannelId trop long (> 20 chiffres)', () => {
     const result = modLogsConfigSchema.safeParse({ logChannelId: '123456789012345678901' });
     expect(result.success).toBe(false);
   });

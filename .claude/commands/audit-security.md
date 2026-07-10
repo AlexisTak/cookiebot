@@ -10,6 +10,7 @@ Réalise un audit de sécurité en déléguant à l'agent `code-reviewer`, avec 
 Périmètre : $ARGUMENTS (si vide, audite l'ensemble de `apps/bot/src`).
 
 Vérifie en priorité :
+
 - Secrets/clés/tokens en dur ou loggés.
 - Permissions Discord + hiérarchie de rôles avant toute action de modération.
 - Garde-fous des actions de masse (anti-raid, lockdown) : réversibilité, seuils configurables,

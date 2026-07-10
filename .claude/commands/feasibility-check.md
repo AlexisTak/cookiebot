@@ -1,6 +1,6 @@
 ---
 description: Évalue la faisabilité d'une intégration externe (API/ToS) avant de coder.
-argument-hint: [plateforme + fonctionnalité, ex: "tiktok live"]
+argument-hint: [plateforme + fonctionnalité, ex: 'tiktok live']
 allowed-tools: Read, Grep, Glob, WebSearch, WebFetch
 ---
 
@@ -10,6 +10,7 @@ l'agent `integrations-specialist` et en consultant le skill `social-notification
 Cible : $ARGUMENTS
 
 Rends :
+
 1. Classement de la source : ✅ API officielle fiable / ⚠️ non officielle et risquée.
 2. La ou les voies techniques possibles (webhook, polling, service tiers, lib non-officielle) avec
    leurs contraintes (quotas, coût, stabilité, risque de ban IP, conformité ToS).

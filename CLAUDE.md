@@ -59,17 +59,18 @@ Chaque module vit dans `apps/bot/src/modules/<nom>/` et exporte un objet `Module
 
 ```ts
 export interface Module {
-  name: string;                 // identifiant unique (ex: "leveling")
+  name: string; // identifiant unique (ex: "leveling")
   description: string;
-  configSchema: z.ZodType;      // schéma zod de la config par guild
+  configSchema: z.ZodType; // schéma zod de la config par guild
   defaultConfig: unknown;
-  commands?: Command[];         // slash commands du module
-  events?: EventHandler[];      // listeners Discord
-  init?(ctx: ModuleContext): Promise<void>;  // setup (crons, webhooks...)
+  commands?: Command[]; // slash commands du module
+  events?: EventHandler[]; // listeners Discord
+  init?(ctx: ModuleContext): Promise<void>; // setup (crons, webhooks...)
 }
 ```
 
 Règles :
+
 - Un module ne lit JAMAIS la config d'un autre module directement — il passe par `ctx.config`.
 - Toute config par serveur passe par la table `GuildConfig` (JSON typé par module) et est
   éditable depuis le dashboard. Rien de codé en dur (IDs de salon, rôles, seuils).
@@ -103,9 +104,9 @@ Règles :
 ## Ordre de priorité de développement
 
 1. Socle (core, DB, chargeur de modules, logs) → 2. Modération (automod, anti-raid) →
-3. Onboarding (vérif, welcome, roles) → 4. XP/économie/profils → 5. Tickets/suggestions/sondages →
-6. Dashboard (config de base) → 7. Notifs sociales (YT/Twitch d'abord) → 8. IA →
-9. Événements/rappels → 10. Musique → 11. Stats avancées + Fan Club/boutique/succès.
+2. Onboarding (vérif, welcome, roles) → 4. XP/économie/profils → 5. Tickets/suggestions/sondages →
+3. Dashboard (config de base) → 7. Notifs sociales (YT/Twitch d'abord) → 8. IA →
+4. Événements/rappels → 10. Musique → 11. Stats avancées + Fan Club/boutique/succès.
 
 ## Sous-agents disponibles (`.claude/agents/`)
 

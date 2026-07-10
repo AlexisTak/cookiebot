@@ -18,10 +18,13 @@ describe('module ping', () => {
       logger: { debug: vi.fn() },
     };
 
-    await ping.commands![0]!.execute(ctx as never, {
-      guildId: 'g1',
-      reply,
-    } as never);
+    await ping.commands![0]!.execute(
+      ctx as never,
+      {
+        guildId: 'g1',
+        reply,
+      } as never,
+    );
 
     expect(reply).toHaveBeenCalledWith(expect.objectContaining({ content: 'Pong maison !' }));
   });

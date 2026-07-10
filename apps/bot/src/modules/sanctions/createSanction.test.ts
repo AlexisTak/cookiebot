@@ -1,5 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { SANCTIONS_CHANNEL, parseSanctionCreated, type ModuleContext, type Sanction } from '@cookiebot/shared';
+import {
+  SANCTIONS_CHANNEL,
+  parseSanctionCreated,
+  type ModuleContext,
+  type Sanction,
+} from '@cookiebot/shared';
 import { createSanction } from './createSanction.js';
 
 const GUILD_ID = '12345678901234567';

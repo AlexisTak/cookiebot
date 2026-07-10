@@ -17,7 +17,9 @@ describe('validateModules', () => {
   it('accepte un module avec commands et events', () => {
     const withHandlers = {
       ...ok,
-      commands: [{ name: 'ping', data: { name: 'ping', description: 'x' }, execute: async () => {} }],
+      commands: [
+        { name: 'ping', data: { name: 'ping', description: 'x' }, execute: async () => {} },
+      ],
       events: [{ event: 'messageCreate' as const, execute: async () => {} }],
     };
     expect(validateModules([withHandlers])).toHaveLength(1);
@@ -54,7 +56,9 @@ describe('validateModules', () => {
   it('rejette une commande dont le name diffère de data.name', () => {
     const broken = {
       ...ok,
-      commands: [{ name: 'ping', data: { name: 'pong', description: 'x' }, execute: async () => {} }],
+      commands: [
+        { name: 'ping', data: { name: 'pong', description: 'x' }, execute: async () => {} },
+      ],
     };
     expect(() => validateModules([broken])).toThrowError(/pong/);
   });

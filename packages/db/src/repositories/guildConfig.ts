@@ -2,12 +2,10 @@ import type postgres from 'postgres';
 import type { Sql } from 'postgres';
 import type { GuildConfigRepo } from '@cookiebot/shared';
 
-export function createGuildConfigRepo(
-  sql: Sql,
-): { guildConfig: GuildConfigRepo } {
+export function createGuildConfigRepo(sql: Sql): { guildConfig: GuildConfigRepo } {
   return {
     guildConfig: {
-      async find(guildId: string, moduleName: string): Promise<unknown | null> {
+      async find(guildId: string, moduleName: string): Promise<unknown> {
         const rows = await sql<{ config: unknown }[]>`
           select config
           from guild_config

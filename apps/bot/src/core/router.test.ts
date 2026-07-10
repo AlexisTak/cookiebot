@@ -26,9 +26,7 @@ beforeEach(() => {
 });
 
 function build(modules: unknown[]) {
-  const contexts = new Map(
-    (modules as { name: string }[]).map((m) => [m.name, fakeContext()]),
-  );
+  const contexts = new Map((modules as { name: string }[]).map((m) => [m.name, fakeContext()]));
   return new Router({
     client: client as never,
     modules: modules as never,
@@ -53,7 +51,7 @@ describe('guildIdFromEvent', () => {
 });
 
 describe('Router', () => {
-  it('un seul listener Discord par type d\'event, quel que soit le nombre de modules', () => {
+  it("un seul listener Discord par type d'event, quel que soit le nombre de modules", () => {
     const a = { ...base, name: 'a', events: [{ event: 'messageCreate', execute: vi.fn() }] };
     const b = { ...base, name: 'b', events: [{ event: 'messageCreate', execute: vi.fn() }] };
     build([a, b]).register();

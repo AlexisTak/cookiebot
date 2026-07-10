@@ -48,7 +48,7 @@ apps/bot/src/modules/mod-logs/
 
 ### Câblage avec A (sanctions)
 
-Le seul point de contact entre A et B est un `redis.publish` posé *après* un
+Le seul point de contact entre A et B est un `redis.publish` posé _après_ un
 `db.sanction.create()` réussi. La publication envoie la `Sanction` complète
 sérialisée en JSON, dans le channel Redis `cookiebot:sanctions:created`.
 
@@ -127,17 +127,17 @@ Schéma commun à tous les embeds :
 
 Liste exhaustive :
 
-| event / sanction         | title                      | color   | fields                                                                 |
-| ------------------------ | -------------------------- | ------- | ---------------------------------------------------------------------- |
-| `messageDelete`          | Message supprimé           | `#ED4245` | auteur, salon, longueur (caractères), date d'envoi                  |
-| `messageUpdate`          | Message modifié           | `#FAA61A` | auteur, salon, longueur avant / après, lien                       |
-| `guildMemberAdd`         | Membre arrivé              | `#57F287` | compte créé le, rejoin date                                       |
-| `guildMemberRemove`      | Membre parti               | `#99AAB5` | rejoin date, top 5 rôles au départ                                |
-| `guildMemberUpdate`      | Membre modifié            | `#FEE75C` | type de changement (surnom / rôles / timeout), valeur(s)          |
-| sanction `warn`          | Sanction : avertissement   | `#FEE75C` | modérateur, raison                                                |
-| sanction `mute`          | Sanction : mute            | `#FAA61A` | modérateur, raison, durée, expire le                              |
-| sanction `kick`          | Sanction : expulsion       | `#ED4245` | modérateur, raison                                                |
-| sanction `ban`           | Sanction : bannissement    | `#992D22` | modérateur, raison, suppression de messages (jours)               |
+| event / sanction    | title                    | color     | fields                                                   |
+| ------------------- | ------------------------ | --------- | -------------------------------------------------------- |
+| `messageDelete`     | Message supprimé         | `#ED4245` | auteur, salon, longueur (caractères), date d'envoi       |
+| `messageUpdate`     | Message modifié          | `#FAA61A` | auteur, salon, longueur avant / après, lien              |
+| `guildMemberAdd`    | Membre arrivé            | `#57F287` | compte créé le, rejoin date                              |
+| `guildMemberRemove` | Membre parti             | `#99AAB5` | rejoin date, top 5 rôles au départ                       |
+| `guildMemberUpdate` | Membre modifié           | `#FEE75C` | type de changement (surnom / rôles / timeout), valeur(s) |
+| sanction `warn`     | Sanction : avertissement | `#FEE75C` | modérateur, raison                                       |
+| sanction `mute`     | Sanction : mute          | `#FAA61A` | modérateur, raison, durée, expire le                     |
+| sanction `kick`     | Sanction : expulsion     | `#ED4245` | modérateur, raison                                       |
+| sanction `ban`      | Sanction : bannissement  | `#992D22` | modérateur, raison, suppression de messages (jours)      |
 
 `guildMemberUpdate` est filtré : on ne loggue que les changements de surnom,
 de rôles, ou de timeout. Boost, changement d'avatar de guilde, et autres

@@ -44,7 +44,7 @@ describe('parseEnv', () => {
     }
   });
 
-  it("ne divulgue pas les valeurs des variables valides quand une autre échoue", () => {
+  it('ne divulgue pas les valeurs des variables valides quand une autre échoue', () => {
     try {
       parseEnv({ ...valid, REDIS_URL: 'not-a-url' });
       expect.unreachable('parseEnv aurait dû lever');

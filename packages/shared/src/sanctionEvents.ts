@@ -90,9 +90,12 @@ export function serializeSanctionCreated(payload: SanctionCreatedPayload): strin
 export function parseSanctionCreated(raw: string): SanctionCreatedPayload {
   const result = sanctionCreatedWireSchema.safeParse(JSON.parse(raw));
   if (!result.success) {
-    throw new Error(`Payload sanction malformé : ${result.error.issues[0]?.message ?? 'forme inattendue'}`, {
-      cause: result.error,
-    });
+    throw new Error(
+      `Payload sanction malformé : ${result.error.issues[0]?.message ?? 'forme inattendue'}`,
+      {
+        cause: result.error,
+      },
+    );
   }
 
   const { createdAt, expiresAt, ...rest } = result.data.sanction;

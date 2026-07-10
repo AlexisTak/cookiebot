@@ -10,7 +10,14 @@
  * les seules fenêtres sur la base.
  */
 export interface GuildConfigRepo {
-  find(guildId: string, moduleName: string): Promise<unknown | null>;
+  /**
+   * Rend la config JSON du module pour cette guild, ou `null` si absente.
+   *
+   * Le type est `unknown` et non `unknown | null` : `unknown` absorbe déjà
+   * `null`, l'union se réduit à `unknown` et le `| null` ne dirait rien ni au
+   * lecteur ni au compilateur. Le contrat « null = absente » vit ici.
+   */
+  find(guildId: string, moduleName: string): Promise<unknown>;
   upsert(guildId: string, moduleName: string, config: unknown): Promise<void>;
 }
 

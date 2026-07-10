@@ -8,6 +8,7 @@ export interface RouterDeps {
   modules: AnyModule[];
   state: ModuleStateService;
   /** Contexte par nom de module, construit par le bootstrap. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- registre hétérogène : voir AnyModule dans shared/types.ts
   contexts: Map<string, ModuleContext<any>>;
   logger: Logger;
 }
@@ -30,6 +31,7 @@ export function guildIdFromEvent(event: RoutableEvent, args: unknown[]): string 
 
 interface CommandEntry {
   moduleName: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- registre hétérogène : voir AnyModule dans shared/types.ts
   execute(ctx: ModuleContext<any>, interaction: ChatInputCommandInteraction): Promise<void>;
 }
 
@@ -88,9 +90,7 @@ export class Router {
       await this.#dispatchCommand(guildId, args[0]);
     }
 
-    await Promise.all(
-      modules.map((module) => this.#invokeModule(module, event, guildId, args)),
-    );
+    await Promise.all(modules.map((module) => this.#invokeModule(module, event, guildId, args)));
   }
 
   async #invokeModule(
@@ -116,7 +116,9 @@ export class Router {
         // élargit à nouveau. Le spread de `args` sur le tuple exact est alors
         // rejeté par TS. Le `as never` rétablit l'appel : on a déjà filtré par
         // event, donc le reste des args est garanti compatible à l'exécution.
-        await (handler as { execute: (ctx: ModuleContext<any>, ...args: unknown[]) => Promise<void> }).execute(ctx, ...args);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- registre hétérogène, cf. AnyModule
+        type Erased = { execute: (ctx: ModuleContext<any>, ...args: unknown[]) => Promise<void> };
+        await (handler as Erased).execute(ctx, ...args);
       }
     } catch (error) {
       // Frontière d'isolation : l'exception d'un module ne remonte jamais au

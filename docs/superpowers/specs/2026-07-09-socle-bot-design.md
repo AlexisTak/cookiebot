@@ -34,9 +34,10 @@ Alternative écartée : un package unique. Le dashboard devra partager les types
 
 ### 2. Accès Postgres direct, pas de `supabase-js`
 
-Supabase *est* un PostgreSQL. Le bot s'y connecte par sa chaîne de connexion, avec `postgres.js`.
+Supabase _est_ un PostgreSQL. Le bot s'y connecte par sa chaîne de connexion, avec `postgres.js`.
 
 Alternatives écartées :
+
 - **`supabase-js` (PostgREST)** — chaque requête est un aller-retour HTTP. Le gain d'XP et l'automod s'exécutent sur `messageCreate`, le chemin le plus chaud du bot. PostgREST n'offre pas non plus de transaction couvrant plusieurs requêtes.
 - **Prisma** — écarté par décision produit. Sa génération de client et sa CLI de migration supposent un contrôle de la base que l'administration manuelle rend superflu.
 - **Drizzle** — proposé, non retenu. Une dépendance de plus pour un socle dont les requêtes tiennent en quelques fonctions.
@@ -45,10 +46,10 @@ Alternatives écartées :
 
 Supabase expose deux points d'entrée :
 
-| | Port | Réseau | Prepared statements |
-|---|---|---|---|
-| Connexion directe | 5432 | IPv6 seulement (IPv4 payante) | Oui |
-| Pooler, mode transaction | 6543 | IPv4 | **Non** |
+|                          | Port | Réseau                        | Prepared statements |
+| ------------------------ | ---- | ----------------------------- | ------------------- |
+| Connexion directe        | 5432 | IPv6 seulement (IPv4 payante) | Oui                 |
+| Pooler, mode transaction | 6543 | IPv4                          | **Non**             |
 
 On prend le pooler. Le mode transaction multiplexe plusieurs clients sur une même connexion Postgres : un prepared statement préparé sur l'un serait invisible de l'autre. `postgres.js` doit donc être créé avec `prepare: false`.
 
@@ -61,6 +62,7 @@ Lecture depuis `guild_config`, mise en cache Redis avec TTL, invalidation explic
 Upstash facture à la commande. Le socle émet au plus une commande Redis par lecture de config, et le TTL amortit le reste.
 
 Alternatives écartées :
+
 - Config chargée en mémoire au boot — impose un redémarrage à chaque modification depuis le dashboard.
 - Lecture Postgres à chaque event — une requête par message sur le chemin chaud. Intenable, et coûteux chez un hébergeur qui limite les connexions.
 
@@ -76,7 +78,7 @@ Alternative écartée : chaque module attache ses propres listeners. Duplique la
 
 `packages/db` expose des fonctions de dépôt typées (`guildConfig.find`, `moduleState.listEnabled`), pas le client SQL. `ModuleContext.db` porte ces fonctions.
 
-Un module ne peut donc pas écrire de requête, ni ouvrir sa propre connexion. Les requêtes elles-mêmes sont écrites avec les *tagged templates* de `postgres.js`, qui paramètrent les valeurs. La concaténation de chaînes est interdite : c'est la seule façon d'introduire une injection SQL dans ce projet.
+Un module ne peut donc pas écrire de requête, ni ouvrir sa propre connexion. Les requêtes elles-mêmes sont écrites avec les _tagged templates_ de `postgres.js`, qui paramètrent les valeurs. La concaténation de chaînes est interdite : c'est la seule façon d'introduire une injection SQL dans ce projet.
 
 ## Arborescence
 
@@ -144,7 +146,7 @@ create index guild_module_state_enabled_idx
   on guild_module_state (guild_id) where enabled;
 ```
 
-**`config` est un `jsonb`, pas des colonnes typées.** Chaque module possède son propre schéma zod ; des colonnes typées imposeraient une migration à chaque nouveau module. Le typage est restitué à la lecture : `ConfigService` parse le JSON avec le `configSchema` du module et renvoie un objet typé. Le parse zod est obligatoire à *chaque* lecture — aucune contrainte SQL ne protège le contenu de la colonne.
+**`config` est un `jsonb`, pas des colonnes typées.** Chaque module possède son propre schéma zod ; des colonnes typées imposeraient une migration à chaque nouveau module. Le typage est restitué à la lecture : `ConfigService` parse le JSON avec le `configSchema` du module et renvoie un objet typé. Le parse zod est obligatoire à _chaque_ lecture — aucune contrainte SQL ne protège le contenu de la colonne.
 
 **Un JSON qui ne valide plus** (après évolution du schéma) est journalisé en `warn` puis remplacé par `defaultConfig` du module. Le module ne plante pas. Ce fallback rend les migrations de config non bloquantes.
 
@@ -173,8 +175,8 @@ C'est un compromis assumé, cohérent avec une base administrée manuellement. I
 ```ts
 export interface ModuleContext<TConfig = unknown> {
   client: Client;
-  logger: Logger;                          // déjà préfixé du nom du module
-  db: Db;                                  // dépôts typés, pas le client SQL
+  logger: Logger; // déjà préfixé du nom du module
+  db: Db; // dépôts typés, pas le client SQL
   redis: Redis;
   config: {
     get(guildId: string): Promise<TConfig>;

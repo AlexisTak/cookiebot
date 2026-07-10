@@ -9,10 +9,17 @@
     "dev:bot": "pnpm --filter @cookiebot/bot dev",
     "deploy:commands": "pnpm --filter @cookiebot/bot deploy:commands",
     "test": "pnpm -r test",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint . && prettier --check .",
+    "lint:fix": "eslint . --fix && prettier --write ."
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^9.39.4",
+    "eslint-config-prettier": "^10.1.8",
+    "prettier": "^3.9.4",
     "typescript": "^5.7.2",
+    "typescript-eslint": "^8.63.0",
     "vitest": "^2.1.8"
   },
   "packageManager": "pnpm@11.3.0"

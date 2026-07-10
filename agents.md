@@ -21,34 +21,34 @@ automatiquement.
 
 ## Sous-agents (`.claude/agents/`)
 
-| Agent | Rôle |
-|---|---|
-| `discord-module-builder` | Crée un module du bot (leveling, tickets, welcome…) selon la convention. |
-| `prisma-db-architect` | Conçoit/évolue le schéma Prisma + migrations. |
-| `dashboard-builder` | Pages Next.js de config, protégées OAuth + rôles. |
-| `security-mod-specialist` | Automod, anti-raid, anti-scam, sanctions progressives. |
-| `integrations-specialist` | Notifs sociales, live tracker, clips, musique, IA. |
-| `code-reviewer` | Revue de code : sécurité, secrets, ToS, permissions, perfs. |
+| Agent                     | Rôle                                                                     |
+| ------------------------- | ------------------------------------------------------------------------ |
+| `discord-module-builder`  | Crée un module du bot (leveling, tickets, welcome…) selon la convention. |
+| `prisma-db-architect`     | Conçoit/évolue le schéma Prisma + migrations.                            |
+| `dashboard-builder`       | Pages Next.js de config, protégées OAuth + rôles.                        |
+| `security-mod-specialist` | Automod, anti-raid, anti-scam, sanctions progressives.                   |
+| `integrations-specialist` | Notifs sociales, live tracker, clips, musique, IA.                       |
+| `code-reviewer`           | Revue de code : sécurité, secrets, ToS, permissions, perfs.              |
 
 Ils sont invoqués automatiquement selon la tâche, ou explicitement :
 « Utilise l'agent `prisma-db-architect` pour ajouter les tables de tickets ».
 
 ## Skills (`.claude/skills/`)
 
-| Skill | Contenu |
-|---|---|
-| `discordjs-v14-patterns` | Interactions, composants, embeds, intents, pièges de la v14. |
-| `social-notifications` | Faisabilité par plateforme (✅/⚠️), live tracker, clips. |
-| `leveling-economy` | XP/niveaux, économie, points de fidélité, boutique, succès, profil. |
+| Skill                    | Contenu                                                             |
+| ------------------------ | ------------------------------------------------------------------- |
+| `discordjs-v14-patterns` | Interactions, composants, embeds, intents, pièges de la v14.        |
+| `social-notifications`   | Faisabilité par plateforme (✅/⚠️), live tracker, clips.            |
+| `leveling-economy`       | XP/niveaux, économie, points de fidélité, boutique, succès, profil. |
 
 Ils se déclenchent tout seuls quand la tâche correspond.
 
 ## Slash commands (`.claude/commands/`)
 
-| Commande | Effet |
-|---|---|
-| `/new-module <nom> <desc>` | Scaffolde un module complet. |
-| `/audit-security [chemin]` | Audit sécurité/modération priorisé. |
+| Commande                          | Effet                                                  |
+| --------------------------------- | ------------------------------------------------------ |
+| `/new-module <nom> <desc>`        | Scaffolde un module complet.                           |
+| `/audit-security [chemin]`        | Audit sécurité/modération priorisé.                    |
 | `/feasibility-check <plateforme>` | Rapport de faisabilité avant de coder une intégration. |
 
 ## Ordre de développement conseillé

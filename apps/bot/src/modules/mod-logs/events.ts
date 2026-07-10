@@ -1,10 +1,5 @@
 import type { AnyRoutableEventHandler, ModLogsConfig, ModuleContext } from '@cookiebot/shared';
-import type {
-  Message,
-  PartialMessage,
-  GuildMember,
-  PartialGuildMember,
-} from 'discord.js';
+import type { Message, PartialMessage, GuildMember, PartialGuildMember } from 'discord.js';
 import {
   buildMessageDeleteEmbed,
   buildMessageUpdateEmbed,
@@ -49,7 +44,7 @@ async function sendToLogChannel(
       ctx.logger.warn({ channelId }, 'Salon de logs non envoyable');
       return;
     }
-    await (channel as { send: (options: { embeds: typeof embed[] }) => Promise<unknown> }).send({
+    await (channel as { send: (options: { embeds: (typeof embed)[] }) => Promise<unknown> }).send({
       embeds: [embed],
     });
   } catch (error) {
@@ -90,11 +85,7 @@ export const events: AnyRoutableEventHandler<ModLogsConfig>[] = [
       // message contenant une URL produit un embed « Message modifié » et noie
       // le salon de logs. On compare le contenu : `null` (partial, hors cache)
       // ne prouve pas l'égalité, on loggue alors par prudence.
-      if (
-        before.content !== null &&
-        after.content !== null &&
-        before.content === after.content
-      ) {
+      if (before.content !== null && after.content !== null && before.content === after.content) {
         return;
       }
 
@@ -150,8 +141,7 @@ export const events: AnyRoutableEventHandler<ModLogsConfig>[] = [
           userId: member.user?.id ?? '0',
           guildId: member.guild.id,
           joinedAt: member.joinedAt,
-          topRoles:
-            topRoles?.map((r) => ({ id: r.id, name: r.name })) ?? [],
+          topRoles: topRoles?.map((r) => ({ id: r.id, name: r.name })) ?? [],
         }),
       );
     },
@@ -216,7 +206,10 @@ export function detectChange(
   before: GuildMember | PartialGuildMember,
   after: GuildMember | PartialGuildMember,
 ): MemberUpdateChange | null {
-  if ('communicationDisabledUntilTimestamp' in before && 'communicationDisabledUntilTimestamp' in after) {
+  if (
+    'communicationDisabledUntilTimestamp' in before &&
+    'communicationDisabledUntilTimestamp' in after
+  ) {
     const beforeUntil = before.communicationDisabledUntilTimestamp;
     const afterUntil = after.communicationDisabledUntilTimestamp;
     if (beforeUntil !== afterUntil) return { kind: 'timeout', roleNames: [] };

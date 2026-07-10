@@ -8,6 +8,7 @@ Crée un nouveau module de bot nommé **$1** (description : "$2") en délégant 
 `discord-module-builder`.
 
 Étapes attendues :
+
 1. Lis `CLAUDE.md` et le skill `discordjs-v14-patterns`, et inspire-toi d'un module existant.
 2. Génère `apps/bot/src/modules/$1/index.ts` avec l'objet `Module` complet (name, description,
    configSchema zod, defaultConfig, commands, events, init).

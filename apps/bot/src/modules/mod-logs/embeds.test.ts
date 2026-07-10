@@ -36,7 +36,7 @@ describe('buildMessageDeleteEmbed', () => {
     length: 42,
     sentAt: new Date('2026-07-10T11:00:00Z'),
   };
-  it("a le bon title et la couleur rouge (#ED4245)", () => {
+  it('a le bon title et la couleur rouge (#ED4245)', () => {
     const embed = buildMessageDeleteEmbed(input);
     expect(embed.data.title).toBe('Message supprimé');
     expect(embed.data.color).toBe(0xed4245);
@@ -53,7 +53,7 @@ describe('buildMessageUpdateEmbed', () => {
     lengthBefore: 10,
     lengthAfter: 25,
   };
-  it("a le bon title et la couleur orange (#FAA61A)", () => {
+  it('a le bon title et la couleur orange (#FAA61A)', () => {
     const embed = buildMessageUpdateEmbed(input);
     expect(embed.data.title).toBe('Message modifié');
     expect(embed.data.color).toBe(0xfaa61a);
@@ -67,7 +67,7 @@ describe('buildMemberAddEmbed', () => {
     guildId: '12345678901234567',
     accountCreatedAt: new Date('2026-01-01T00:00:00Z'),
   };
-  it("a le bon title et la couleur verte (#57F287)", () => {
+  it('a le bon title et la couleur verte (#57F287)', () => {
     const embed = buildMemberAddEmbed(input);
     expect(embed.data.title).toBe('Membre arrivé');
     expect(embed.data.color).toBe(0x57f287);
@@ -82,7 +82,7 @@ describe('buildMemberRemoveEmbed', () => {
     joinedAt: new Date('2026-06-01T00:00:00Z'),
     topRoles: [{ id: '12345678901234573', name: 'Membre' }],
   };
-  it("a le bon title et la couleur grise (#99AAB5)", () => {
+  it('a le bon title et la couleur grise (#99AAB5)', () => {
     const embed = buildMemberRemoveEmbed(input);
     expect(embed.data.title).toBe('Membre parti');
     expect(embed.data.color).toBe(0x99aab5);
@@ -98,7 +98,7 @@ describe('buildMemberUpdateEmbed', () => {
     before: 'BobAncien',
     after: 'BobNouveau',
   };
-  it("a le bon title et la couleur jaune (#FEE75C)", () => {
+  it('a le bon title et la couleur jaune (#FEE75C)', () => {
     const embed = buildMemberUpdateEmbed(input);
     expect(embed.data.title).toBe('Membre modifié');
     expect(embed.data.color).toBe(0xfee75c);
@@ -116,7 +116,12 @@ describe('buildSanctionEmbed (4 variantes)', () => {
 
   it('mute : title "Sanction : mute", champ Durée présent', () => {
     const embed = buildSanctionEmbed({
-      sanction: { ...baseSanction, type: 'mute', durationSeconds: 3600, expiresAt: new Date('2026-07-10T13:00:00Z') },
+      sanction: {
+        ...baseSanction,
+        type: 'mute',
+        durationSeconds: 3600,
+        expiresAt: new Date('2026-07-10T13:00:00Z'),
+      },
     });
     expect(embed.data.title).toBe('Sanction : mute');
     expect(embed.data.color).toBe(0xfaa61a);

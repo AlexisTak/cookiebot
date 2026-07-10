@@ -22,8 +22,11 @@ function assertShape(candidate: unknown, index: number): asserts candidate is An
   if (typeof m.description !== 'string') {
     throw new ModuleValidationError(`"${m.name}" : champ "description" manquant`);
   }
-  if (typeof m.configSchema !== 'object' || m.configSchema === null ||
-      typeof (m.configSchema as { safeParse?: unknown }).safeParse !== 'function') {
+  if (
+    typeof m.configSchema !== 'object' ||
+    m.configSchema === null ||
+    typeof (m.configSchema as { safeParse?: unknown }).safeParse !== 'function'
+  ) {
     throw new ModuleValidationError(`"${m.name}" : champ "configSchema" manquant ou non zod`);
   }
   if (!('defaultConfig' in m)) {

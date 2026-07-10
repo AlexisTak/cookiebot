@@ -27,12 +27,14 @@
 ## Task 1: Schéma zod `modLogsConfig` dans `packages/shared`
 
 **Files:**
+
 - Create: `packages/shared/src/modLogs.ts`
 - Create: `packages/shared/src/modLogs.test.ts`
 - Modify: `packages/shared/src/index.ts:1-8` (re-export)
 - Test: `packages/shared/src/modLogs.test.ts`
 
 **Interfaces:**
+
 - Consumes: `z` from `zod` (déjà installé en v3.25.76).
 - Produces: `modLogsConfigSchema`, `ModLogsConfig`, `modLogsDefaultConfig` (consommés par Task 3 — module `mod-logs`).
 
@@ -42,11 +44,7 @@ Créer `packages/shared/src/modLogs.test.ts` :
 
 ```ts
 import { describe, expect, it } from 'vitest';
-import {
-  modLogsConfigSchema,
-  modLogsDefaultConfig,
-  type ModLogsConfig,
-} from './modLogs.js';
+import { modLogsConfigSchema, modLogsDefaultConfig, type ModLogsConfig } from './modLogs.js';
 
 describe('modLogsConfigSchema', () => {
   it('accepte un logChannelId snowflake valide (17 chiffres)', () => {
@@ -54,12 +52,12 @@ describe('modLogsConfigSchema', () => {
     expect(result.success).toBe(true);
   });
 
-  it("rejette un logChannelId trop court (< 17 chiffres)", () => {
+  it('rejette un logChannelId trop court (< 17 chiffres)', () => {
     const result = modLogsConfigSchema.safeParse({ logChannelId: '1234567890123456' });
     expect(result.success).toBe(false);
   });
 
-  it("rejette un logChannelId trop long (> 20 chiffres)", () => {
+  it('rejette un logChannelId trop long (> 20 chiffres)', () => {
     const result = modLogsConfigSchema.safeParse({ logChannelId: '123456789012345678901' });
     expect(result.success).toBe(false);
   });
@@ -121,10 +119,7 @@ import { z } from 'zod';
 const snowflakeRegex = /^\d{17,20}$/;
 
 export const modLogsConfigSchema = z.object({
-  logChannelId: z
-    .string()
-    .regex(snowflakeRegex, 'snowflake Discord invalide')
-    .nullable(),
+  logChannelId: z.string().regex(snowflakeRegex, 'snowflake Discord invalide').nullable(),
 });
 
 export type ModLogsConfig = z.infer<typeof modLogsConfigSchema>;
@@ -168,10 +163,12 @@ git commit -m "feat(shared): ajoute le schéma zod modLogsConfig"
 ## Task 2: Builders d'embed purs `apps/bot/src/modules/mod-logs/embeds.ts`
 
 **Files:**
+
 - Create: `apps/bot/src/modules/mod-logs/embeds.ts`
 - Create: `apps/bot/src/modules/mod-logs/embeds.test.ts`
 
 **Interfaces:**
+
 - Consumes: `Sanction`, `SanctionType` (déjà exportés depuis `@cookiebot/shared` via `db.ts`).
 - Produces: 9 fonctions `buildXxxEmbed(input): EmbedBuilder` (consommées par Task 3 — listener — et Task 4 — events).
 - Dépendances externes (à passer en argument, pas en import) : les payloads discord.js (`Message`, `GuildMember`, `PartialGuildMember`, etc.) pour ne pas coupler les builders au client live.
@@ -219,7 +216,7 @@ describe('buildMessageDeleteEmbed', () => {
     length: 42,
     sentAt: new Date('2026-07-10T11:00:00Z'),
   };
-  it("a le bon title et la couleur rouge (#ED4245)", () => {
+  it('a le bon title et la couleur rouge (#ED4245)', () => {
     const embed = buildMessageDeleteEmbed(input);
     expect(embed.data.title).toBe('Message supprimé');
     expect(embed.data.color).toBe(0xed4245);
@@ -236,7 +233,7 @@ describe('buildMessageUpdateEmbed', () => {
     lengthBefore: 10,
     lengthAfter: 25,
   };
-  it("a le bon title et la couleur orange (#FAA61A)", () => {
+  it('a le bon title et la couleur orange (#FAA61A)', () => {
     const embed = buildMessageUpdateEmbed(input);
     expect(embed.data.title).toBe('Message modifié');
     expect(embed.data.color).toBe(0xfaa61a);
@@ -250,7 +247,7 @@ describe('buildMemberAddEmbed', () => {
     guildId: '12345678901234567',
     accountCreatedAt: new Date('2026-01-01T00:00:00Z'),
   };
-  it("a le bon title et la couleur verte (#57F287)", () => {
+  it('a le bon title et la couleur verte (#57F287)', () => {
     const embed = buildMemberAddEmbed(input);
     expect(embed.data.title).toBe('Membre arrivé');
     expect(embed.data.color).toBe(0x57f287);
@@ -265,7 +262,7 @@ describe('buildMemberRemoveEmbed', () => {
     joinedAt: new Date('2026-06-01T00:00:00Z'),
     topRoles: [{ id: '12345678901234573', name: 'Membre' }],
   };
-  it("a le bon title et la couleur grise (#99AAB5)", () => {
+  it('a le bon title et la couleur grise (#99AAB5)', () => {
     const embed = buildMemberRemoveEmbed(input);
     expect(embed.data.title).toBe('Membre parti');
     expect(embed.data.color).toBe(0x99aab5);
@@ -281,7 +278,7 @@ describe('buildMemberUpdateEmbed', () => {
     before: 'BobAncien',
     after: 'BobNouveau',
   };
-  it("a le bon title et la couleur jaune (#FEE75C)", () => {
+  it('a le bon title et la couleur jaune (#FEE75C)', () => {
     const embed = buildMemberUpdateEmbed(input);
     expect(embed.data.title).toBe('Membre modifié');
     expect(embed.data.color).toBe(0xfee75c);
@@ -300,7 +297,12 @@ describe('buildSanctionEmbed (4 variantes)', () => {
 
   it('mute : title "Sanction : mute", champ Durée présent', () => {
     const embed = buildSanctionEmbed({
-      sanction: { ...baseSanction, type: 'mute', durationSeconds: 3600, expiresAt: new Date('2026-07-10T13:00:00Z') },
+      sanction: {
+        ...baseSanction,
+        type: 'mute',
+        durationSeconds: 3600,
+        expiresAt: new Date('2026-07-10T13:00:00Z'),
+      },
       moderatorTag: 'modo',
     });
     expect(embed.data.title).toBe('Sanction : mute');
@@ -539,10 +541,7 @@ export function buildSanctionEmbed(input: SanctionEmbedInput): EmbedBuilder {
           },
           {
             name: 'Expire le',
-            value:
-              s.expiresAt !== null
-                ? `<t:${Math.floor(s.expiresAt.getTime() / 1000)}:F>`
-                : '∅',
+            value: s.expiresAt !== null ? `<t:${Math.floor(s.expiresAt.getTime() / 1000)}:F>` : '∅',
             inline: true,
           },
         )
@@ -567,8 +566,7 @@ export function buildSanctionEmbed(input: SanctionEmbedInput): EmbedBuilder {
           { name: 'Raison', value: s.reason },
           {
             name: 'Suppression',
-            value:
-              s.deleteMessageDays !== null ? `${s.deleteMessageDays} jours` : 'aucune',
+            value: s.deleteMessageDays !== null ? `${s.deleteMessageDays} jours` : 'aucune',
             inline: true,
           },
         )
@@ -600,10 +598,12 @@ git commit -m "feat(bot): ajoute les builders d'embed pour mod-logs"
 ## Task 3: Listener Redis `cookiebot:sanctions:created` avec gating
 
 **Files:**
+
 - Create: `apps/bot/src/modules/mod-logs/listener.ts`
 - Create: `apps/bot/src/modules/mod-logs/listener.test.ts`
 
 **Interfaces:**
+
 - Consumes: `ModuleContext<ModLogsConfig>`, `Sanction` (depuis `@cookiebot/shared`), `createRedis('subscriber')` (depuis `apps/bot/src/lib/redis.js`).
 - Produits: `subscribeSanctions(ctx, deps)` — fonction appelée par le `init()` du module (Task 4). Retourne un cleanup.
 
@@ -651,10 +651,7 @@ interface Harness {
   ctx: ModuleContext<ModLogsConfig>;
 }
 
-function makeHarness(opts: {
-  configValue: ModLogsConfig;
-  isEnabled: boolean;
-}): Harness {
+function makeHarness(opts: { configValue: ModLogsConfig; isEnabled: boolean }): Harness {
   const sendMessage = vi.fn().mockResolvedValue(undefined);
   const configGet = vi.fn().mockResolvedValue(opts.configValue);
 
@@ -898,10 +895,12 @@ git commit -m "feat(bot): ajoute le listener Redis sanctions pour mod-logs"
 ## Task 4: Module `mod-logs` (5 events + init)
 
 **Files:**
+
 - Create: `apps/bot/src/modules/mod-logs/index.ts`
 - Create: `apps/bot/src/modules/mod-logs/events.ts`
 
 **Interfaces:**
+
 - Consumes: `modLogsConfigSchema`, `modLogsDefaultConfig`, `Module<ModLogsConfig>` (depuis `@cookiebot/shared`), `createRedis('subscriber')` (depuis `apps/bot/src/lib/redis.js`), `handleSanctionCreated` / `subscribeSanctions` (Task 3), builders d'embed (Task 2).
 - Produces: l'objet `Module<ModLogsConfig>` exporté par défaut, qui sera auto-chargé par `apps/bot/src/core/registry.ts`.
 
@@ -911,12 +910,7 @@ Créer `apps/bot/src/modules/mod-logs/events.ts` :
 
 ```ts
 import type { AnyRoutableEventHandler, ModLogsConfig, ModuleContext } from '@cookiebot/shared';
-import type {
-  Message,
-  PartialMessage,
-  GuildMember,
-  PartialGuildMember,
-} from 'discord.js';
+import type { Message, PartialMessage, GuildMember, PartialGuildMember } from 'discord.js';
 import {
   buildMessageDeleteEmbed,
   buildMessageUpdateEmbed,
@@ -1040,8 +1034,7 @@ export const events: AnyRoutableEventHandler<ModLogsConfig>[] = [
           userId: member.user?.id ?? '0',
           guildId: member.guild.id,
           joinedAt: member.joinedAt,
-          topRoles:
-            topRoles?.map((r) => ({ id: r.id, name: r.name })) ?? [],
+          topRoles: topRoles?.map((r) => ({ id: r.id, name: r.name })) ?? [],
         }),
       );
     },
@@ -1081,7 +1074,10 @@ function detectChange(
   before: GuildMember | PartialGuildMember,
   after: GuildMember | PartialGuildMember,
 ): MemberUpdateChangeKind | null {
-  if ('communicationDisabledUntilTimestamp' in before && 'communicationDisabledUntilTimestamp' in after) {
+  if (
+    'communicationDisabledUntilTimestamp' in before &&
+    'communicationDisabledUntilTimestamp' in after
+  ) {
     const beforeUntil = before.communicationDisabledUntilTimestamp;
     const afterUntil = after.communicationDisabledUntilTimestamp;
     if (beforeUntil !== afterUntil) return 'timeout';
@@ -1100,7 +1096,10 @@ function detectChange(
   return null;
 }
 
-function formatBefore(kind: MemberUpdateChangeKind, before: GuildMember | PartialGuildMember): string {
+function formatBefore(
+  kind: MemberUpdateChangeKind,
+  before: GuildMember | PartialGuildMember,
+): string {
   switch (kind) {
     case 'nickname':
       return before.nickname ?? '∅';
@@ -1116,15 +1115,20 @@ function formatBefore(kind: MemberUpdateChangeKind, before: GuildMember | Partia
   }
 }
 
-function formatAfter(kind: MemberUpdateChangeKind, after: GuildMember | PartialGuildMember): string {
+function formatAfter(
+  kind: MemberUpdateChangeKind,
+  after: GuildMember | PartialGuildMember,
+): string {
   switch (kind) {
     case 'nickname':
       return after.nickname ?? '∅';
     case 'roles_added':
-      return after.roles?.cache
-        .filter((r) => !('roles' in after) || !after.roles.cache.has(r.id) === false)
-        .map((r) => r.name)
-        .join(', ') ?? '∅';
+      return (
+        after.roles?.cache
+          .filter((r) => !('roles' in after) || !after.roles.cache.has(r.id) === false)
+          .map((r) => r.name)
+          .join(', ') ?? '∅'
+      );
     case 'roles_removed':
       return '∅';
     case 'timeout':
@@ -1208,12 +1212,14 @@ git commit -m "feat(bot): déclare le module mod-logs et ses 5 events"
 > Note : Cette Task suppose que le sous-projet A (sanctions) est déjà livré, ce qui est le cas. Le module `sanctions` expose une fonction `createSanction(ctx, input)`. On y ajoute l'appel `redis.publish`.
 
 **Files:**
+
 - Modify: `apps/bot/src/modules/sanctions/createSanction.ts` (à créer si A ne l'a pas extrait, ou modifier `index.ts` si A a tout inline)
 - Create: `apps/bot/src/modules/sanctions/createSanction.test.ts`
 
 > Si A n'a pas extrait `createSanction`, la Task commence par lire `apps/bot/src/modules/sanctions/index.ts` (à vérifier), extraire la fonction `createSanction(ctx, input)`, et continuer.
 
 **Interfaces:**
+
 - Consumes: `ModuleContext`, `CreateSanction`, `db.sanction.create`, `ctx.redis.publish`, `env.GUILD_SHARD_COUNT` (lu via `process.env`).
 - Produces: `createSanction(ctx, input): Promise<Sanction>` (utilisée par les futurs handlers `mod` / `automod`).
 
@@ -1239,20 +1245,14 @@ const SANCTIONS_CHANNEL = 'cookiebot:sanctions:created';
  * la sanction existe en base mais n'est pas logguée — c'est le compromis
  * acceptable (la trace autoritaire reste la base ; le log est dérivé).
  */
-export async function createSanction(
-  ctx: ModuleContext,
-  input: CreateSanction,
-): Promise<Sanction> {
+export async function createSanction(ctx: ModuleContext, input: CreateSanction): Promise<Sanction> {
   const sanction = await ctx.db.sanction.create(input);
 
   const shardCount = parseInt(process.env.GUILD_SHARD_COUNT ?? '1', 10);
   const shardIndex = shardCount > 0 ? parseInt(sanction.guildId, 10) % shardCount : 0;
 
   try {
-    await ctx.redis.publish(
-      SANCTIONS_CHANNEL,
-      JSON.stringify({ shardIndex, sanction }),
-    );
+    await ctx.redis.publish(SANCTIONS_CHANNEL, JSON.stringify({ shardIndex, sanction }));
   } catch (error) {
     ctx.logger.error(
       { error, sanctionId: sanction.id },
@@ -1315,7 +1315,7 @@ describe('createSanction', () => {
     vi.clearAllMocks();
   });
 
-  it("appelle db.sanction.create puis redis.publish avec le bon payload", async () => {
+  it('appelle db.sanction.create puis redis.publish avec le bon payload', async () => {
     const publish = vi.fn().mockResolvedValue(1);
     const ctx = {
       logger: silentLogger(),
@@ -1377,6 +1377,7 @@ git commit -m "feat(bot): publie les sanctions sur cookiebot:sanctions:created"
 ## Task 6: Documentation — README et `.env.example`
 
 **Files:**
+
 - Modify: `.env.example` (ajouter `GUILD_SHARD_INDEX` et `GUILD_SHARD_COUNT` documentés)
 - Modify: `README.md` (section « modules disponibles » → ajouter `mod-logs`)
 
@@ -1413,6 +1414,7 @@ git commit -m "docs: documente mod-logs et les envs de sharding"
 ## Task 7: Vérification complète de bout en bout
 
 **Files:**
+
 - Run: tests de tous les packages
 - Run: typecheck de tous les packages
 - Run: lint
@@ -1421,6 +1423,7 @@ git commit -m "docs: documente mod-logs et les envs de sharding"
 
 Run: `pnpm test`
 Expected: PASS — total attendu 97 tests verts (75 précédents + 22 nouveaux).
+
 - shared : 28 (6 env + 4 types + 10 sanction + 8 modLogs)
 - db : 12
 - bot : 57 (43 précédents + 9 builders + 4 gating + 1 contrat publisher)
@@ -1441,6 +1444,7 @@ Run: `git log --oneline 216e833..HEAD` (depuis le commit initial du socle, pour 
 Run: `git diff 216e833..HEAD --stat` (vérifier que les fichiers attendus sont touchés)
 
 Fichiers attendus :
+
 - `packages/shared/src/modLogs.ts` (nouveau)
 - `packages/shared/src/modLogs.test.ts` (nouveau)
 - `packages/shared/src/index.ts` (modifié : +1 ligne re-export)
@@ -1469,15 +1473,15 @@ git commit -m "chore: ajuste le lockfile après l'ajout de mod-logs"
 
 ## Récapitulatif
 
-| # | Tâche | Tests | Fichiers touchés | Commit type |
-|---|---|---|---|---|
-| 1 | Schéma zod modLogsConfig | +8 | 2 créés, 1 modifié | feat(shared) |
-| 2 | Builders d'embed | +9 | 2 créés | feat(bot) |
-| 3 | Listener Redis + gating | +4 | 2 créés | feat(bot) |
-| 4 | Module mod-logs + 5 events | 0 | 2 créés | feat(bot) |
-| 5 | Câblage publisher côté sanctions | +1 | 1-2 créés, 0-1 modifié | feat(bot) |
-| 6 | Documentation | 0 | 2 modifiés | docs |
-| 7 | Vérification de bout en bout | 0 | 0-1 (lockfile) | chore |
-| **Total** | | **+22** | **~10 nouveaux** | |
+| #         | Tâche                            | Tests   | Fichiers touchés       | Commit type  |
+| --------- | -------------------------------- | ------- | ---------------------- | ------------ |
+| 1         | Schéma zod modLogsConfig         | +8      | 2 créés, 1 modifié     | feat(shared) |
+| 2         | Builders d'embed                 | +9      | 2 créés                | feat(bot)    |
+| 3         | Listener Redis + gating          | +4      | 2 créés                | feat(bot)    |
+| 4         | Module mod-logs + 5 events       | 0       | 2 créés                | feat(bot)    |
+| 5         | Câblage publisher côté sanctions | +1      | 1-2 créés, 0-1 modifié | feat(bot)    |
+| 6         | Documentation                    | 0       | 2 modifiés             | docs         |
+| 7         | Vérification de bout en bout     | 0       | 0-1 (lockfile)         | chore        |
+| **Total** |                                  | **+22** | **~10 nouveaux**       |              |
 
 **Total final** : 75 → 97 tests verts, 7 commits, pas de migration SQL, pas d'extension du schéma `Env`.

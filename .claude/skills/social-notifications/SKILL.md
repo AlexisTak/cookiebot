@@ -16,36 +16,41 @@ description: >-
 
 ## Tableau de faisabilité
 
-| Plateforme | Cas | Voie recommandée | Fiabilité |
-|---|---|---|---|
-| YouTube | Nouvelle vidéo | PubSubHubbub (webhook push) | ✅ Élevée |
-| YouTube | Live | YouTube Data API v3 (polling `search?eventType=live`) | ✅ Bonne (attention quota) |
-| Twitch | Live on/off | EventSub (webhook `stream.online`/`stream.offline`) | ✅ Élevée |
-| TikTok | Vidéo / Live / Story | Pas d'API publique → service tiers payant ou lib non-officielle | ⚠️ Faible/instable |
-| Instagram | Reel | Pas d'API publique adaptée → service tiers (Apify/RSS.app) | ⚠️ Faible |
-| Twitter/X | Tweet | API X payante, ou Nitter/Fxtwitter (instables) | ⚠️ Moyenne/faible |
+| Plateforme | Cas                  | Voie recommandée                                                | Fiabilité                  |
+| ---------- | -------------------- | --------------------------------------------------------------- | -------------------------- |
+| YouTube    | Nouvelle vidéo       | PubSubHubbub (webhook push)                                     | ✅ Élevée                  |
+| YouTube    | Live                 | YouTube Data API v3 (polling `search?eventType=live`)           | ✅ Bonne (attention quota) |
+| Twitch     | Live on/off          | EventSub (webhook `stream.online`/`stream.offline`)             | ✅ Élevée                  |
+| TikTok     | Vidéo / Live / Story | Pas d'API publique → service tiers payant ou lib non-officielle | ⚠️ Faible/instable         |
+| Instagram  | Reel                 | Pas d'API publique adaptée → service tiers (Apify/RSS.app)      | ⚠️ Faible                  |
+| Twitter/X  | Tweet                | API X payante, ou Nitter/Fxtwitter (instables)                  | ⚠️ Moyenne/faible          |
 
 ## Détail par plateforme
 
 ### YouTube — nouvelles vidéos (✅)
+
 Utilise **PubSubHubbub** : abonne l'URL de flux de la chaîne
 (`https://www.youtube.com/xml/feeds/videos.xml?channel_id=...`) au hub Google ; YouTube pousse une
 notif à ton webhook à chaque nouvelle vidéo. Zéro polling, quasi temps réel. Renouvelle
 l'abonnement (lease ~5 jours). Vérifie la signature HMAC du hub.
 
 ### YouTube — lives (✅ avec quota)
+
 Data API v3 : `search.list` avec `eventType=live` sur la chaîne. Coûte ~100 unités/appel → espace
 les appels (quota 10 000 unités/jour par défaut). Mémorise l'ID de la diffusion pour ne pas
 re-notifier.
 
 ### Twitch — lives (✅)
+
 **EventSub** en mode webhook : abonne-toi à `stream.online` et `stream.offline` par broadcaster.
 Twitch signe les requêtes (vérifie la signature). C'est la source la plus fiable de tout le bot
 pour les lives. Idéal pour le **live tracker**.
 
 ### TikTok / Instagram / Twitter-X (⚠️)
+
 Aucune API officielle gratuite ne couvre story TikTok, reel IG, ou tweet de façon durable.
 Options, à présenter à l'utilisateur :
+
 1. **Service tiers payant** (RSS.app, Apify, fournisseurs d'API sociales) — plus stable, coûte.
 2. **Proxys communautaires** (Fxtwitter/Nitter pour X) — gratuits mais instables, peuvent disparaître.
 3. **Libs non-officielles** (scraping TikTok/IG) — cassent souvent, risque de ban IP, maintenance lourde.
@@ -75,6 +80,7 @@ Titre : {titre}
 ## Boutons d'action des notifs
 
 `▶ Regarder / ❤️ Liker / 💬 Commenter / 🔁 Partager` :
+
 - **Réalité technique** : un bot ne peut PAS liker/commenter/partager à la place de l'utilisateur sur
   une plateforme tierce. Ces boutons sont des **liens** (`ButtonStyle.Link`) qui ouvrent la vidéo à
   l'endroit voulu (page vidéo, section commentaires, dialogue de partage natif de la plateforme).
