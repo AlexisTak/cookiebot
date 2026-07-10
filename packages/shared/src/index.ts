@@ -4,6 +4,7 @@ export * from './types.js';
 export * from './sanction.js';
 export * from './sanctionEvents.js';
 export * from './automodEvents.js';
+export * from './antiraidEvents.js';
 export * from './modLogs.js';
 
 import { parseEnv } from './env.js';
