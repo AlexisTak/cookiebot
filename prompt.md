@@ -11,12 +11,14 @@ Merci de m'aider à construire ce projet étape par étape, en commençant par l
 ## 1. Stack technique recommandée
 
 - **Bot** : Node.js 20+, TypeScript, Discord.js v14, `@discordjs/rest`, `@discordjs/builders`
-- **Base de données** : PostgreSQL (via Prisma ORM) pour les données persistantes ; Redis pour le cache/cooldowns/anti-raid
+- **Base de données** : PostgreSQL hébergé par **Supabase**, en connexion directe via `postgres.js`
+  (ni Prisma, ni `supabase-js`) ; **Upstash Redis** pour le cache/cooldowns/anti-raid
 - **Dashboard** : Next.js (App Router) + Discord OAuth2 (via `next-auth`) + Tailwind CSS
 - **Communication bot ↔ dashboard** : API REST interne (ou tRPC) partagée, backend commun
 - **File d'attente musique** : `@discordjs/voice` + `play-dl` / `yt-dlp` (voir remarques légales plus bas)
 - **IA** : API Claude (Anthropic) pour les réponses IA, résumés et traductions
-- **Hébergement** : VPS (Docker Compose : bot, dashboard, Postgres, Redis)
+- **Hébergement** : base et cache hébergés (Supabase, Upstash), administrés depuis leurs consoles.
+  Aucun `docker-compose.yml`, aucun service local à lancer.
 - **Slash commands** : gestion via un système de handlers auto-chargés (dossier `commands/`, `events/`)
 
 ---
@@ -261,26 +263,41 @@ Fonctionnalités à couvrir :
 
 ---
 
-## 12. Priorisation suggérée (à valider ensemble)
+## 12. Priorisation — état d'avancement
 
-1. Socle technique : architecture, base de données, déploiement des commandes, logs
-2. Modération (AutoMod, anti-raid, logs) — fondations de sécurité
-3. Onboarding (vérification, welcome, auto-roles, reaction roles)
-4. Niveaux/XP + économie + profils
-5. Tickets, suggestions, sondages
-6. Dashboard web (config de base)
-7. Notifications réseaux sociaux (en commençant par YouTube/Twitch, plus fiables)
-8. IA (mention, résumé, traduction)
-9. Événements avec rappels
-10. Musique
-11. Statistiques avancées + Fan Club/boutique/succès (finitions)
+Légende : `[x]` livré et testé · `[~]` partiel · `[ ]` non commencé.
+Cet état est vérifiable : `pnpm lint && pnpm typecheck && pnpm test`.
+
+- [x] **1. Socle technique** — monorepo pnpm, `packages/{shared,db}`, chargeur de modules,
+      routeur d'events, config par guild, activation par guild, logger pino, déploiement
+      des slash commands, module témoin `ping`.
+- [~] **2. Modération** — fondations de sécurité
+  - [x] Couche de données des sanctions (`sanction`, migration `0002`, dépôt typé, zod)
+  - [x] Logs (`mod-logs`) : messages supprimés/édités, arrivées/départs, rôles, pseudo,
+        timeout, et les sanctions via Redis pub/sub
+  - [ ] Commandes `/warn`, `/kick`, `/ban`, `/history` — **plan écrit**, à implémenter
+        (`docs/superpowers/plans/2026-07-10-moderation-commands.md`)
+  - [ ] `/mute` et `/unmute` (sous-projet C2 : sanction avec état, à défaire plus tard)
+  - [ ] AutoMod (spam, flood, mentions, majuscules, sanctions progressives)
+  - [ ] Anti-raid, lockdown, slowmode automatique
+  - [ ] Anti ghost ping, anti scam / phishing
+  - [ ] Salons de logs séparés par catégorie ; logs vocaux
+- [ ] **3. Onboarding** (vérification, welcome, auto-roles, reaction roles)
+- [ ] **4. Niveaux/XP + économie + profils**
+- [ ] **5. Tickets, suggestions, sondages**
+- [ ] **6. Dashboard web** (config de base) — `apps/dashboard` n'existe pas encore
+- [ ] **7. Notifications réseaux sociaux** (YouTube/Twitch d'abord, plus fiables)
+- [ ] **8. IA** (mention, résumé, traduction)
+- [ ] **9. Événements avec rappels**
+- [ ] **10. Musique**
+- [ ] **11. Statistiques avancées + Fan Club/boutique/succès**
 
 ---
 
 ## 13. Ce que j'attends de toi (assistant)
 
 - Me proposer une arborescence de projet complète (bot + dashboard)
-- Me générer le schéma de base de données (Prisma) pour l'ensemble des modules
+- Me générer le schéma de base de données (migrations SQL numérotées) pour l'ensemble des modules
 - Implémenter les modules dans l'ordre de priorité ci-dessus, un par un, avec du code commenté et prêt à l'emploi
 - Signaler clairement les limitations techniques ou légales rencontrées (APIs non officielles, quotas, ToS) avant de les implémenter
 - Proposer des alternatives quand une fonctionnalité demandée n'est pas réalisable proprement (ex. story TikTok, streaming YouTube)

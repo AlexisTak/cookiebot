@@ -36,7 +36,7 @@ xpTotal(N) = somme de xpPourNiveau(0..N-1)
 ## 3. Économie (monnaie)
 
 - `Wallet(guildId, userId, balance)`. Gains : activité, événements, tirages ; dépenses : boutique.
-- Toute mutation de solde est **transactionnelle** (Prisma `$transaction`) pour éviter les incohérences.
+- Toute mutation de solde est **transactionnelle** (`sql.begin()` de `postgres.js`) pour éviter les incohérences.
 - Anti-abus : cooldowns sur les commandes de gain (daily, work…), plafonds configurables.
 
 ## 4. Fan Club — points de fidélité

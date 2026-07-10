@@ -21,8 +21,8 @@ des modules pour ce bot en respectant à la lettre `CLAUDE.md` et la convention 
      commands, events, init).
    - Les slash commands dans `commands/` avec `SlashCommandBuilder`.
    - Les listeners dans `events/`.
-   - Les entrées Prisma nécessaires → délègue le schéma à l'agent `prisma-db-architect` si la
-     table n'existe pas encore (signale-le clairement plutôt que d'inventer un schéma).
+   - Les tables nécessaires → délègue le schéma à l'agent `db-architect` si la table n'existe
+     pas encore (signale-le clairement plutôt que d'inventer un schéma).
 3. Toute config par serveur passe par `GuildConfig` (jamais d'ID en dur).
 
 ## Règles techniques imposées
