@@ -78,7 +78,13 @@ export async function applyActions({
       now: () => new Date(),
       fetchGuild: async (id: string) => ctx.client.guilds.fetch(id),
     };
-    const durationSeconds = parseDuration(config.mute.duration);
+    let durationSeconds: number;
+    try {
+      durationSeconds = parseDuration(config.mute.duration);
+    } catch (e) {
+      ctx.logger.warn({ error: e, guildId: guild.id }, 'automod: config mute.duration invalide');
+      return;
+    }
     await muteMember(
       muteDeps,
       {
