@@ -73,7 +73,7 @@ export async function applyActions({
     // typique si la mod n'est pas activée). Le `.catch` ci-dessous
     // absorbe tout autre échec.
     const muteDeps: MuteDeps = {
-      ctx: ctx as unknown as ModuleContext,
+      ctx,
       getConfig: ((id: string) => ctx.config.get(id)) as unknown as MuteDeps['getConfig'],
       now: () => new Date(),
       fetchGuild: async (id: string) => ctx.client.guilds.fetch(id),
