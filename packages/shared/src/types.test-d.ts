@@ -53,6 +53,7 @@ describe('contrat Module', () => {
         listByUser: () => Promise.resolve([]),
         findActiveMute: () => Promise.resolve(null),
         listByGuild: () => Promise.resolve([]),
+        listExpiredMutes: () => Promise.resolve([]),
       },
     };
     expect(typeof db.guild.upsert).toBe('function');

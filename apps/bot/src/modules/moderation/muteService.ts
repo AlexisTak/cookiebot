@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { CreateSanction, ModuleContext, Sanction } from '@cookiebot/shared';
 import type { Guild, GuildMember } from 'discord.js';
+import type { Logger } from 'pino';
 import { createSanction } from '../../lib/createSanction.js';
 import type { ModerationConfig } from './config.js';
 
@@ -193,4 +194,102 @@ export async function remove(
     'Mute levé',
   );
   return 'role_removed';
+}
+
+const UNKNOWN_MEMBER = 10_007;
+
+/**
+ * Retire le rôle muet d'un membre. Helper privé partagé entre `remove`
+ * (handler /unmute) et `sweepExpired` (sweeper).
+ *
+ * @returns `true` si le rôle a été retiré ; `false` si déjà absent, si
+ *          le membre a quitté, ou si une autre erreur Discord a été
+ *          rencontrée.
+ */
+async function removeMuteRole(
+  guild: Guild,
+  roleId: string,
+  userId: string,
+  logger: Logger,
+  muteId: string,
+  reason?: string,
+): Promise<boolean> {
+  let member: GuildMember;
+  try {
+    member = await guild.members.fetch(userId);
+  } catch (error) {
+    if ((error as { code?: unknown }).code === UNKNOWN_MEMBER) {
+      logger.info({ muteId, userId }, 'Mute expiré, membre parti');
+      return false;
+    }
+    logger.error({ error, userId, guildId: guild.id, muteId }, 'Fetch membre impossible');
+    return false;
+  }
+
+  if (!member.roles.cache.has(roleId)) {
+    return false;
+  }
+
+  try {
+    await member.roles.remove(roleId, reason ?? 'mute expiré');
+    return true;
+  } catch (error) {
+    logger.error(
+      { error, op: 'remove', guildId: guild.id, userId, roleId, muteId },
+      'Échec Discord roles.remove',
+    );
+    return false;
+  }
+}
+
+/**
+ * Sweep : lève les mutes dont `expires_at <= now()`.
+ *
+ * `LIMIT 100` par tick (anti-blocage). Retourne le nombre de mutes
+ * effectivement levés.
+ */
+export async function sweepExpired(deps: MuteDeps): Promise<number> {
+  const rows = await deps.ctx.db.sanction.listExpiredMutes(100);
+  let count = 0;
+
+  for (const row of rows) {
+    const guild = await deps.fetchGuild(row.guildId);
+    if (guild === null) {
+      deps.ctx.logger.warn(
+        { guildId: row.guildId, userId: row.userId },
+        'Mute expiré, bot pas dans la guild',
+      );
+      continue;
+    }
+
+    const config = await deps.getConfig(row.guildId);
+    if (config.mutedRoleId === null) {
+      deps.ctx.logger.warn(
+        { guildId: row.guildId, userId: row.userId, sanctionId: row.id },
+        'Mute expiré mais config absente',
+      );
+      continue;
+    }
+
+    const removed = await removeMuteRole(
+      guild,
+      config.mutedRoleId,
+      row.userId,
+      deps.ctx.logger,
+      row.id,
+      'mute expiré',
+    );
+    if (removed) {
+      count += 1;
+      deps.ctx.logger.debug(
+        { muteId: row.id, guildId: row.guildId, userId: row.userId },
+        'Mute expiré levé',
+      );
+    }
+  }
+
+  if (count > 0) {
+    deps.ctx.logger.info({ count }, 'Sweep mutes');
+  }
+  return count;
 }
