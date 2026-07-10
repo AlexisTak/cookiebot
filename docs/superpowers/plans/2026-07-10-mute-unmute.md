@@ -1602,14 +1602,16 @@ export function createMuteSweeper(deps: MuteDeps): {
   start: () => void;
   sweepOnce: () => Promise<number>;
 } {
-  const tick = async (): Promise<void> => {
+  const tick = async (): Promise<number> => {
     try {
       const n = await sweepExpired(deps);
       if (n > 0) {
-        (deps.ctx.logger as Logger).info({ count: n }, 'Sweep mutes');
+        deps.ctx.logger.info({ count: n }, 'Sweep mutes');
       }
+      return n;
     } catch (error) {
-      (deps.ctx.logger as Logger).error({ error }, 'Sweep mutes : erreur');
+      deps.ctx.logger.error({ error }, 'Sweep mutes : erreur');
+      return 0;
     }
   };
 
