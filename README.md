@@ -46,6 +46,7 @@ et doit être réveillé à la main depuis la console.
 | `ping`       | Commande `/ping`. Sert de gabarit à la convention Module.                 |
 | `moderation` | Commandes `/warn`, `/kick`, `/ban`, `/history`, `/mute`, `/unmute`.       |
 | `mod-logs`   | Poste des embeds de log de modération dans un salon configuré.            |
+| `automod`    | Anti-spam, anti-scam et ghost-ping déclenchés à chaque message.           |
 
 ### `mod-logs`
 
@@ -139,3 +140,26 @@ serveur) interrompt la sanction : aucune ligne n'est écrite en base pour une
 action qui n'a pas eu lieu. Une erreur de _persistance_ (FK, panne Supabase)
 n'invalide pas l'action : le modérateur en est prévenu, le logger centralisé
 reçoit l'erreur.
+
+### `automod`
+
+Modération automatique déclenchée à chaque message, à chaque édition et à
+chaque suppression.
+
+**Règles actives par défaut :**
+- **anti-spam** : > 5 mentions, > 70 % de majuscules (sur > 20 chars),
+  ≥ 10 caractères identiques, ≥ 3 lignes quasi-identiques
+- **anti-scam** : discord.gift, discord-app.com, TLDs douteux
+  (.ru/.tk/.ml/.ga/.cf/.gq), liste noire custom
+- **ghost-ping** : `@everyone`/`@here` supprimé dans les 5 secondes
+
+**Actions appliquées (best-effort) :**
+- Suppression du message
+- Mute de l'auteur (15 min par défaut, configurable)
+- Publication sur Redis (`cookiebot:automod:fired`) pour `mod-logs`
+- DM explicatif à l'auteur
+
+**Exemptions :** les bots sont toujours ignorés, les rôles bypass sont
+configurables, et chaque salon peut être désactivé individuellement (opt-out).
+
+**Configuration :** commande `/automod` (permission `ManageGuild`).

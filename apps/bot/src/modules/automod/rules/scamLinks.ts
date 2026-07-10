@@ -7,31 +7,6 @@ const BUILTIN_PATTERNS: ReadonlyArray<{ name: string; regex: RegExp }> = [
   { name: 'TLD douteux (.ru, .tk, .ml, .ga, .cf, .gq)', regex: /https?:\/\/[a-z0-9.-]+\.(ru|tk|ml|ga|cf|gq)(\/|$)/i },
 ];
 
-const WHITELIST_DOMAINS: ReadonlySet<string> = new Set([
-  'discord.com',
-  'discord.gg',
-  'discordapp.com',
-  'youtube.com',
-  'youtu.be',
-  'github.com',
-  'twitter.com',
-  'x.com',
-  'twitch.tv',
-]);
-
-function extractDomains(content: string): string[] {
-  const urlRegex = /https?:\/\/[^\s>]+/gi;
-  const matches = content.match(urlRegex) ?? [];
-  return matches.map((u) => {
-    try {
-      const url = new URL(u);
-      return url.hostname.toLowerCase().replace(/^www\./, '');
-    } catch {
-      return '';
-    }
-  }).filter((d) => d.length > 0);
-}
-
 export const scamLinksRule: Rule = {
   name: 'scamLinks',
   events: ['messageCreate', 'messageUpdate'],
@@ -70,13 +45,9 @@ export const scamLinksRule: Rule = {
       }
     }
 
-    // Filtre les domaines whitelistés.
-    const domains = extractDomains(content);
-    const suspicious = domains.filter((d) => !WHITELIST_DOMAINS.has(d));
-    if (suspicious.length === 0) return null;
-
-    // Domaine(s) non whitelisté(s) mais aucun pattern déclenché : on ne signale pas
-    // automatiquement (les patterns builtin ci-dessus auraient matché un scam connu).
+    // Aucune correspondance sur les patterns builtin ni custom : on ne signale
+    // pas. Les builtin couvrent les scams connus ; un domaine inconnu non matché
+    // par un pattern n'est pas une preuve de scam.
     return null;
   },
 };

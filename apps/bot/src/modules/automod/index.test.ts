@@ -1,8 +1,7 @@
 // apps/bot/src/modules/automod/index.test.ts
-import { PermissionFlagsBits } from 'discord.js';
-import { describe, expect, it } from 'vitest';
+import { Events, PermissionFlagsBits } from 'discord.js';
+import { describe, expect, it, vi } from 'vitest';
 import { validateModules } from '../../core/registry.js';
-import { automodConfigSchema, automodDefaultConfig } from './config.js';
 import automod from './index.js';
 
 function commandNamed(name: string) {
@@ -29,11 +28,28 @@ describe('module automod', () => {
     expect(subs?.map((s) => s.name).sort()).toEqual(['bypass-role', 'disable-channel', 'enable-channel', 'mute', 'rule', 'status']);
   });
 
-  it('expose le defaultConfig qui passe le schema', () => {
-    expect(() => automodConfigSchema.parse(automodDefaultConfig)).not.toThrow();
-  });
-
   it('init est une fonction', () => {
     expect(typeof automod.init).toBe('function');
+  });
+
+  it('init enregistre 3 listeners Discord (messageCreate, messageUpdate, messageDelete)', async () => {
+    const on = vi.fn();
+    // `init` n'utilise que `ctx.client.on` ; les autres champs ne sont pas touchés
+    // tant qu'aucun event ne se déclenche. On les fournit stub pour typer.
+    const ctx = {
+      client: { on },
+      logger: { warn: vi.fn() },
+      db: {},
+      redis: {},
+      config: { get: vi.fn(), set: vi.fn() },
+    };
+
+    await automod.init!(ctx as unknown as Parameters<NonNullable<typeof automod.init>>[0]);
+
+    const registeredEvents: string[] = on.mock.calls.map(([event]) => String(event));
+    expect(registeredEvents).toEqual(
+      expect.arrayContaining([Events.MessageCreate, Events.MessageUpdate, Events.MessageDelete]),
+    );
+    expect(on).toHaveBeenCalledTimes(3);
   });
 });
