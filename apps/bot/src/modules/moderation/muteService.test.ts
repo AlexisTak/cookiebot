@@ -343,7 +343,7 @@ describe('MuteService.remove', () => {
   };
 
   it('refuse si aucun mute actif', async () => {
-    const { ctx, guild } = makeDeps();
+    const { ctx, guild, logger } = makeDeps();
     const target = makeMember(TARGET_ID, true);
 
     const result = await remove(
@@ -356,6 +356,7 @@ describe('MuteService.remove', () => {
 
     expect(result).toBe('no_active_mute');
     expect(target.roles.remove).not.toHaveBeenCalled();
+    expect(logger.info).not.toHaveBeenCalled();
   });
 
   it('retire le rôle si présent, ne crée pas de ligne sanction', async () => {
@@ -377,6 +378,7 @@ describe('MuteService.remove', () => {
       expect.objectContaining({ muteId: 'm-1', userId: TARGET_ID, moderatorId: MOD_ID }),
       'Mute levé',
     );
+    expect(logger.info).toHaveBeenCalledTimes(1);
   });
 
   it('log un info et continue si le rôle est déjà absent', async () => {
@@ -398,6 +400,7 @@ describe('MuteService.remove', () => {
       expect.objectContaining({ muteId: 'm-1' }),
       'Mute levé (rôle déjà absent)',
     );
+    expect(logger.info).toHaveBeenCalledTimes(1);
   });
 
   it("member_left si la cible n'est plus dans la guild (mais on loggue quand même)", async () => {
@@ -417,5 +420,6 @@ describe('MuteService.remove', () => {
       expect.objectContaining({ muteId: 'm-1' }),
       'Mute levé (membre parti)',
     );
+    expect(logger.info).toHaveBeenCalledTimes(1);
   });
 });
