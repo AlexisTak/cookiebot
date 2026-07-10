@@ -271,12 +271,11 @@ Cet état est vérifiable : `pnpm lint && pnpm typecheck && pnpm test`.
 - [x] **1. Socle technique** — monorepo pnpm, `packages/{shared,db}`, chargeur de modules,
       routeur d'events, config par guild, activation par guild, logger pino, déploiement
       des slash commands, module témoin `ping`.
-- [~] **2. Modération** — fondations de sécurité
+- [x] **2. Modération** — fondations de sécurité
   - [x] Couche de données des sanctions (`sanction`, migration `0002`, dépôt typé, zod)
   - [x] Logs (`mod-logs`) : messages supprimés/édités, arrivées/départs, rôles, pseudo,
         timeout, et les sanctions via Redis pub/sub
-  - [ ] Commandes `/warn`, `/kick`, `/ban`, `/history` — **plan écrit**, à implémenter
-        (`docs/superpowers/plans/2026-07-10-moderation-commands.md`)
+  - [x] Commandes `/warn`, `/kick`, `/ban`, `/history` (C1) — `apps/bot/src/modules/moderation/`
   - [ ] `/mute` et `/unmute` (sous-projet C2 : sanction avec état, à défaire plus tard)
   - [ ] AutoMod (spam, flood, mentions, majuscules, sanctions progressives)
   - [ ] Anti-raid, lockdown, slowmode automatique

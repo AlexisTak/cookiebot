@@ -53,7 +53,7 @@
 - Consomme : rien.
 - Produit : `createSanction(ctx: ModuleContext, input: CreateSanction): Promise<Sanction>`, désormais importable via `../../lib/createSanction.js` depuis un module.
 
-- [ ] **Step 1: Écrire le test qui échoue**
+- [x] **Step 1: Écrire le test qui échoue**
 
 Ajouter à la fin de `apps/bot/src/core/registry.test.ts` (et ajouter les imports `path`, `fileURLToPath`, `loadModules` en tête de fichier) :
 
@@ -77,12 +77,12 @@ describe('loadModules sur le répertoire réel', () => {
 });
 ```
 
-- [ ] **Step 2: Lancer le test pour vérifier qu'il échoue**
+- [x] **Step 2: Lancer le test pour vérifier qu'il échoue**
 
 Run: `pnpm --filter @cookiebot/bot exec vitest run src/core/registry.test.ts`
 Expected: FAIL — `Cannot find module .../modules/sanctions/index.ts` (ou `ERR_MODULE_NOT_FOUND`).
 
-- [ ] **Step 3: Déplacer les fichiers**
+- [x] **Step 3: Déplacer les fichiers**
 
 ```bash
 git mv apps/bot/src/modules/sanctions/createSanction.ts apps/bot/src/lib/createSanction.ts
@@ -91,22 +91,22 @@ git mv apps/bot/src/modules/sanctions/createSanction.test.ts apps/bot/src/lib/cr
 
 Dans `apps/bot/src/lib/createSanction.test.ts`, l'import du sujet reste `./createSanction.js` : rien à changer. Vérifier néanmoins qu'aucun import relatif du test ne pointe vers `../../` d'un niveau devenu faux (`grep -n "\.\./" apps/bot/src/lib/createSanction.test.ts`).
 
-- [ ] **Step 4: Vérifier qu'aucun autre fichier ne référence l'ancien chemin**
+- [x] **Step 4: Vérifier qu'aucun autre fichier ne référence l'ancien chemin**
 
 Run: `grep -rn "modules/sanctions" apps/ packages/ --include=*.ts`
 Expected: aucune sortie.
 
-- [ ] **Step 5: Lancer les tests**
+- [x] **Step 5: Lancer les tests**
 
 Run: `pnpm --filter @cookiebot/bot test`
 Expected: PASS, y compris le nouveau test de `loadModules`.
 
-- [ ] **Step 6: Typecheck**
+- [x] **Step 6: Typecheck**
 
 Run: `pnpm typecheck`
 Expected: exit 0.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add -A
@@ -138,7 +138,7 @@ Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"
   - `function assertCanModerate(args: { guild: Guild; moderator: GuildMember; target: GuildMember | null; permission: bigint }): void`
   - `const REFUSAL_MESSAGES: Record<ModerationRefusal, string>`
 
-- [ ] **Step 1: Écrire le test qui échoue**
+- [x] **Step 1: Écrire le test qui échoue**
 
 Créer `apps/bot/src/lib/permissions.test.ts` :
 
@@ -370,12 +370,12 @@ describe('assertCanModerate', () => {
 });
 ```
 
-- [ ] **Step 2: Lancer le test pour vérifier qu'il échoue**
+- [x] **Step 2: Lancer le test pour vérifier qu'il échoue**
 
 Run: `pnpm --filter @cookiebot/bot exec vitest run src/lib/permissions.test.ts`
 Expected: FAIL — `Failed to resolve import "./permissions.js"`.
 
-- [ ] **Step 3: Écrire l'implémentation minimale**
+- [x] **Step 3: Écrire l'implémentation minimale**
 
 Créer `apps/bot/src/lib/permissions.ts` :
 
@@ -467,22 +467,22 @@ export function assertCanModerate(args: CanModerateArgs): void {
 }
 ```
 
-- [ ] **Step 4: Lancer le test pour vérifier qu'il passe**
+- [x] **Step 4: Lancer le test pour vérifier qu'il passe**
 
 Run: `pnpm --filter @cookiebot/bot exec vitest run src/lib/permissions.test.ts`
 Expected: PASS, 13 tests.
 
-- [ ] **Step 5: Prouver que la frontière `> 0` est bien testée**
+- [x] **Step 5: Prouver que la frontière `> 0` est bien testée**
 
 Remplacer temporairement `<= 0` par `< 0` dans le contrôle `mod_hierarchy`, relancer le fichier de test.
 Expected: le test « refuse un pair à position égale » ÉCHOUE. Restaurer `<= 0`, relancer, tout repasse au vert.
 
-- [ ] **Step 6: Lint + typecheck**
+- [x] **Step 6: Lint + typecheck**
 
 Run: `pnpm lint && pnpm typecheck`
 Expected: exit 0.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add apps/bot/src/lib/permissions.ts apps/bot/src/lib/permissions.test.ts
@@ -513,7 +513,7 @@ Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"
   - `interface SanctionSpec { type: StatelessSanctionType; permission: bigint; requiresPresentMember: boolean; apply(guild: Guild, userId: string, reason: string, opts: SanctionOptions): Promise<void> }`
   - `const warnSpec: SanctionSpec`, `const kickSpec: SanctionSpec`, `const banSpec: SanctionSpec`
 
-- [ ] **Step 1: Écrire le test qui échoue**
+- [x] **Step 1: Écrire le test qui échoue**
 
 Créer `apps/bot/src/modules/moderation/specs.test.ts` :
 
@@ -580,12 +580,12 @@ describe('specs', () => {
 });
 ```
 
-- [ ] **Step 2: Lancer le test pour vérifier qu'il échoue**
+- [x] **Step 2: Lancer le test pour vérifier qu'il échoue**
 
 Run: `pnpm --filter @cookiebot/bot exec vitest run src/modules/moderation/specs.test.ts`
 Expected: FAIL — `Failed to resolve import "./specs.js"`.
 
-- [ ] **Step 3: Écrire l'implémentation minimale**
+- [x] **Step 3: Écrire l'implémentation minimale**
 
 Créer `apps/bot/src/modules/moderation/specs.ts` :
 
@@ -653,17 +653,17 @@ export const banSpec: SanctionSpec = {
 };
 ```
 
-- [ ] **Step 4: Lancer le test pour vérifier qu'il passe**
+- [x] **Step 4: Lancer le test pour vérifier qu'il passe**
 
 Run: `pnpm --filter @cookiebot/bot exec vitest run src/modules/moderation/specs.test.ts`
 Expected: PASS, 4 tests.
 
-- [ ] **Step 5: Lint + typecheck**
+- [x] **Step 5: Lint + typecheck**
 
 Run: `pnpm lint && pnpm typecheck`
 Expected: exit 0.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add apps/bot/src/modules/moderation/specs.ts apps/bot/src/modules/moderation/specs.test.ts
@@ -689,7 +689,7 @@ Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"
 - Consomme : `StatelessSanctionType` de `./specs.js`.
 - Produit : `tryDm(args: { client: Client; logger: Logger; userId: string; guildName: string; type: StatelessSanctionType; reason: string }): Promise<boolean>`
 
-- [ ] **Step 1: Écrire le test qui échoue**
+- [x] **Step 1: Écrire le test qui échoue**
 
 Créer `apps/bot/src/modules/moderation/dm.test.ts` :
 
@@ -749,12 +749,12 @@ describe('tryDm', () => {
 });
 ```
 
-- [ ] **Step 2: Lancer le test pour vérifier qu'il échoue**
+- [x] **Step 2: Lancer le test pour vérifier qu'il échoue**
 
 Run: `pnpm --filter @cookiebot/bot exec vitest run src/modules/moderation/dm.test.ts`
 Expected: FAIL — `Failed to resolve import "./dm.js"`.
 
-- [ ] **Step 3: Écrire l'implémentation minimale**
+- [x] **Step 3: Écrire l'implémentation minimale**
 
 Créer `apps/bot/src/modules/moderation/dm.ts` :
 
@@ -801,17 +801,17 @@ export async function tryDm(args: TryDmArgs): Promise<boolean> {
 }
 ```
 
-- [ ] **Step 4: Lancer le test pour vérifier qu'il passe**
+- [x] **Step 4: Lancer le test pour vérifier qu'il passe**
 
 Run: `pnpm --filter @cookiebot/bot exec vitest run src/modules/moderation/dm.test.ts`
 Expected: PASS, 4 tests.
 
-- [ ] **Step 5: Lint + typecheck**
+- [x] **Step 5: Lint + typecheck**
 
 Run: `pnpm lint && pnpm typecheck`
 Expected: exit 0.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add apps/bot/src/modules/moderation/dm.ts apps/bot/src/modules/moderation/dm.test.ts
@@ -843,7 +843,7 @@ Le cœur du sous-projet, et donc l'essentiel des tests.
   - `tryDm` de `./dm.js`
 - Produit : `executeSanction(ctx: ModuleContext, interaction: ChatInputCommandInteraction, spec: SanctionSpec, opts: SanctionOptions): Promise<void>`
 
-- [ ] **Step 1: Écrire le test qui échoue**
+- [x] **Step 1: Écrire le test qui échoue**
 
 Créer `apps/bot/src/modules/moderation/pipeline.test.ts` :
 
@@ -1052,12 +1052,12 @@ describe('executeSanction', () => {
 });
 ```
 
-- [ ] **Step 2: Lancer le test pour vérifier qu'il échoue**
+- [x] **Step 2: Lancer le test pour vérifier qu'il échoue**
 
 Run: `pnpm --filter @cookiebot/bot exec vitest run src/modules/moderation/pipeline.test.ts`
 Expected: FAIL — `Failed to resolve import "./pipeline.js"`.
 
-- [ ] **Step 3: Écrire l'implémentation minimale**
+- [x] **Step 3: Écrire l'implémentation minimale**
 
 Créer `apps/bot/src/modules/moderation/pipeline.ts` :
 
@@ -1232,27 +1232,27 @@ export async function executeSanction(
 }
 ```
 
-- [ ] **Step 4: Lancer le test pour vérifier qu'il passe**
+- [x] **Step 4: Lancer le test pour vérifier qu'il passe**
 
 Run: `pnpm --filter @cookiebot/bot exec vitest run src/modules/moderation/pipeline.test.ts`
 Expected: PASS, 10 tests.
 
-- [ ] **Step 5: Prouver que le test d'ordre DM/apply mord vraiment**
+- [x] **Step 5: Prouver que le test d'ordre DM/apply mord vraiment**
 
 Déplacer temporairement l'appel à `tryDm` après le bloc `spec.apply`, relancer.
 Expected: le test « tente le DM AVANT apply » ÉCHOUE. Restaurer l'ordre, tout repasse au vert.
 
-- [ ] **Step 6: Prouver que le test d'upsert mord vraiment**
+- [x] **Step 6: Prouver que le test d'upsert mord vraiment**
 
 Commenter temporairement la ligne `await ctx.db.guild.upsert(...)`, relancer.
 Expected: le test « appelle db.guild.upsert AVANT createSanction » ÉCHOUE. Restaurer.
 
-- [ ] **Step 7: Lint + typecheck**
+- [x] **Step 7: Lint + typecheck**
 
 Run: `pnpm lint && pnpm typecheck`
 Expected: exit 0.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add apps/bot/src/modules/moderation/pipeline.ts apps/bot/src/modules/moderation/pipeline.test.ts
@@ -1283,7 +1283,7 @@ Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"
 
 `/history` ne passe pas par le pipeline : c'est une lecture, sans cible à sanctionner ni hiérarchie à vérifier. L'y forcer tordrait le contrat.
 
-- [ ] **Step 1: Écrire le test qui échoue**
+- [x] **Step 1: Écrire le test qui échoue**
 
 Créer `apps/bot/src/modules/moderation/history.test.ts` :
 
@@ -1333,12 +1333,12 @@ describe('buildHistoryEmbed', () => {
 });
 ```
 
-- [ ] **Step 2: Lancer le test pour vérifier qu'il échoue**
+- [x] **Step 2: Lancer le test pour vérifier qu'il échoue**
 
 Run: `pnpm --filter @cookiebot/bot exec vitest run src/modules/moderation/history.test.ts`
 Expected: FAIL — `Failed to resolve import "./history.js"`.
 
-- [ ] **Step 3: Écrire l'implémentation minimale**
+- [x] **Step 3: Écrire l'implémentation minimale**
 
 Créer `apps/bot/src/modules/moderation/history.ts` :
 
@@ -1408,17 +1408,17 @@ export async function handleHistory(
 }
 ```
 
-- [ ] **Step 4: Lancer le test pour vérifier qu'il passe**
+- [x] **Step 4: Lancer le test pour vérifier qu'il passe**
 
 Run: `pnpm --filter @cookiebot/bot exec vitest run src/modules/moderation/history.test.ts`
 Expected: PASS, 3 tests.
 
-- [ ] **Step 5: Lint + typecheck**
+- [x] **Step 5: Lint + typecheck**
 
 Run: `pnpm lint && pnpm typecheck`
 Expected: exit 0.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add apps/bot/src/modules/moderation/history.ts apps/bot/src/modules/moderation/history.test.ts
@@ -1444,7 +1444,7 @@ Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"
 
 Les permissions passent toutes par `setDefaultMemberPermissions` : Discord cache la commande aux non-habilités **et** refuse l'appel côté serveur. Ni config, ni table, ni ID en dur. Le module n'a donc **aucune** config.
 
-- [ ] **Step 1: Écrire le test qui échoue**
+- [x] **Step 1: Écrire le test qui échoue**
 
 Créer `apps/bot/src/modules/moderation/index.test.ts` :
 
@@ -1506,12 +1506,12 @@ describe('module moderation', () => {
 });
 ```
 
-- [ ] **Step 2: Lancer le test pour vérifier qu'il échoue**
+- [x] **Step 2: Lancer le test pour vérifier qu'il échoue**
 
 Run: `pnpm --filter @cookiebot/bot exec vitest run src/modules/moderation/index.test.ts`
 Expected: FAIL — `Failed to resolve import "./index.js"`.
 
-- [ ] **Step 3: Écrire l'implémentation minimale**
+- [x] **Step 3: Écrire l'implémentation minimale**
 
 Créer `apps/bot/src/modules/moderation/index.ts` :
 
@@ -1634,12 +1634,12 @@ const moderation: Module<ModerationConfig> = {
 export default moderation;
 ```
 
-- [ ] **Step 4: Lancer le test pour vérifier qu'il passe**
+- [x] **Step 4: Lancer le test pour vérifier qu'il passe**
 
 Run: `pnpm --filter @cookiebot/bot exec vitest run src/modules/moderation/index.test.ts`
 Expected: PASS, 9 tests (`it.each` en compte 4).
 
-- [ ] **Step 5: Mettre à jour le test de `loadModules` de la Task 1**
+- [x] **Step 5: Mettre à jour le test de `loadModules` de la Task 1**
 
 Dans `apps/bot/src/core/registry.test.ts`, le module `moderation` existe maintenant :
 
@@ -1647,14 +1647,14 @@ Dans `apps/bot/src/core/registry.test.ts`, le module `moderation` existe mainten
 expect(modules.map((m) => m.name).sort()).toEqual(['mod-logs', 'moderation', 'ping']);
 ```
 
-- [ ] **Step 6: Lancer toute la suite**
+- [x] **Step 6: Lancer toute la suite**
 
 Run: `pnpm --filter @cookiebot/bot test`
 Expected: PASS. Le nouveau total doit être 74 + 10 (permissions, `it.each` compris) + 4 (specs) + 4 (dm) + 10 (pipeline) + 3 (history) + 9 (index) + 1 (loadModules) = **115 tests bot**.
 
 Si le compte diffère, ne pas ajuster le chiffre : trouver le test manquant.
 
-- [ ] **Step 7: Documenter le module dans le README**
+- [x] **Step 7: Documenter le module dans le README**
 
 Dans `README.md`, section modules, ajouter une ligne au tableau :
 
@@ -1677,17 +1677,17 @@ Le mute est **hors périmètre** (sous-projet C2) : il faut le défaire plus tar
 donc survivre à un redémarrage.
 ```
 
-- [ ] **Step 8: Vérification finale**
+- [x] **Step 8: Vérification finale**
 
 Run: `pnpm lint && pnpm typecheck && pnpm test`
 Expected: exit 0 sur les trois, 3 packages typecheckés, aucune régression sur `shared` (42) ni `db` (12).
 
-- [ ] **Step 9: Déployer les commandes en dev et vérifier**
+- [x] **Step 9: Déployer les commandes en dev et vérifier**
 
 Run: `pnpm deploy:commands`
 Expected: les 4 nouvelles commandes apparaissent. Vérifier ensuite dans Discord que `/ban` est **invisible** pour un membre sans la permission « Bannir des membres ».
 
-- [ ] **Step 10: Commit**
+- [x] **Step 10: Commit**
 
 ```bash
 git add apps/bot/src/modules/moderation/index.ts apps/bot/src/modules/moderation/index.test.ts apps/bot/src/core/registry.test.ts README.md
