@@ -41,10 +41,11 @@ et doit être réveillé à la main depuis la console.
 
 ## Modules
 
-| Module     | Rôle                                                           |
-| ---------- | -------------------------------------------------------------- |
-| `ping`     | Commande `/ping`. Sert de gabarit à la convention Module.      |
-| `mod-logs` | Poste des embeds de log de modération dans un salon configuré. |
+| Module       | Rôle                                                                      |
+| ------------ | ------------------------------------------------------------------------- |
+| `ping`       | Commande `/ping`. Sert de gabarit à la convention Module.                 |
+| `moderation` | Commandes `/warn`, `/kick`, `/ban`, `/history` (vérifs permissions + DB). |
+| `mod-logs`   | Poste des embeds de log de modération dans un salon configuré.            |
 
 ### `mod-logs`
 
@@ -65,10 +66,10 @@ timeout. Les boosts et changements d'avatar sont ignorés.
 
 #### Couplage avec les sanctions
 
-`createSanction()` (dans `apps/bot/src/modules/sanctions/`) persiste la sanction
-puis la publie sur le channel Redis `cookiebot:sanctions:created`. `mod-logs` y
-souscrit. Aucun des deux modules n'importe l'autre : le contrat du fil vit dans
-`packages/shared/src/sanctionEvents.ts`.
+`createSanction()` (helper dans `apps/bot/src/lib/createSanction.ts`) persiste la
+sanction puis la publie sur le channel Redis `cookiebot:sanctions:created`.
+`mod-logs` y souscrit. Aucun des deux modules n'importe l'autre : le contrat du
+fil vit dans `packages/shared/src/sanctionEvents.ts`.
 
 La publication est best-effort. Une sanction persistée mais non loggée reste
 valide ; l'inverse ferait échouer un bannissement parce que Redis est tombé.
@@ -79,3 +80,49 @@ reçoit chaque message et posterait un embed en double. `GUILD_SHARD_INDEX` et
 (voir `.env.example`). Changer `GUILD_SHARD_COUNT` à chaud redistribue certaines
 guilds : leurs sanctions ne sont plus loggées par l'ancienne instance tant
 qu'une nouvelle sanction n'est pas créée.
+
+### `moderation`
+
+Quatre slash commands sans état : `/warn`, `/kick`, `/ban`, `/history`.
+Permissions requises par commande, via `setDefaultMemberPermissions` (Discord
+masque la commande aux non-habilités _et_ refuse l'appel côté serveur — pas
+besoin d'un second rideau) :
+
+| Commande   | Permission        | Rôle type                        |
+| ---------- | ----------------- | -------------------------------- |
+| `/warn`    | `ModerateMembers` | Avertissement écrit, persisté.   |
+| `/kick`    | `KickMembers`     | Expulsion.                       |
+| `/ban`     | `BanMembers`      | Bannissement (hackban autorisé). |
+| `/history` | `ModerateMembers` | Lecture de l'historique.         |
+
+`/ban` accepte un identifiant numérique — Discord sait bannir un utilisateur
+jamais vu sur le serveur (anti-raid).
+
+`/history` est éphémère et limité aux dix dernières sanctions d'un membre.
+
+Le module n'a pas de config : les permissions viennent de Discord, le salon de
+logs appartient à `mod-logs`. Un module ne lit jamais la config d'un autre.
+
+#### Pipeline
+
+Toutes les sanctions sauf `/history` passent par `executeSanction()` :
+
+1. `deferReply()` (la requête peut dépasser 3 s).
+2. Fetch de la cible — `Unknown Member` (code 10007) accepté uniquement si la
+   spec autorise explicitement la cible absente (`/ban`).
+3. `assertCanModerate()` (permissions + hiérarchie du bot et du modérateur).
+4. `tryDm()` best-effort, **avant** l'action : un DM après un ban ne passerait
+   plus (le membre n'est plus sur le serveur).
+5. `spec.apply()` — verb-discriminé, ne reçoit ni `ctx` ni `interaction`.
+6. `db.guild.upsert()` (FK) puis `createSanction()` (persistance + publication
+   Redis pour `mod-logs`).
+
+L'étape 5 est volontairement isolée : impossible d'y répondre à l'utilisateur
+ou d'y écrire en base par accident. Le contrat d'une spec est `(guild, userId,
+reason, opts) => Promise<void>`.
+
+Toute erreur du `apply` (permissions perdues, hiérarchie insuffisante côté
+serveur) interrompt la sanction : aucune ligne n'est écrite en base pour une
+action qui n'a pas eu lieu. Une erreur de _persistance_ (FK, panne Supabase)
+n'invalide pas l'action : le modérateur en est prévenu, le logger centralisé
+reçoit l'erreur.
