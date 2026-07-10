@@ -4,7 +4,7 @@ import type { Logger } from 'pino';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchTarget } from '../../lib/permissions.js';
 import type { ModerationConfig } from './config.js';
-import { apply, remove, sweepExpired } from './muteService.js';
+import { muteMember, remove, sweepExpired } from './muteService.js';
 
 vi.mock('../../lib/permissions.js', () => ({
   fetchTarget: vi.fn(),
@@ -92,7 +92,7 @@ beforeEach(() => {
   vi.mocked(mockCreate).mockReset();
 });
 
-describe('MuteService.apply', () => {
+describe('MuteService.muteMember', () => {
   const args = {
     guildId: GUILD_ID,
     targetUserId: TARGET_ID,
@@ -105,7 +105,7 @@ describe('MuteService.apply', () => {
     const { ctx, guild } = makeDeps();
     const target = makeMember(TARGET_ID, false);
 
-    const result = await apply(
+    const result = await muteMember(
       {
         ctx,
         getConfig: () => Promise.resolve({ mutedRoleId: null }),
@@ -125,7 +125,7 @@ describe('MuteService.apply', () => {
   it('refuse si la cible n\'est pas membre du serveur', async () => {
     const { ctx, guild } = makeDeps();
 
-    const result = await apply(
+    const result = await muteMember(
       {
         ctx,
         getConfig: () => Promise.resolve(config),
@@ -145,7 +145,7 @@ describe('MuteService.apply', () => {
     const { ctx, guild, logger } = makeDeps();
     const target = makeMember(TARGET_ID, false);
 
-    const result = await apply(
+    const result = await muteMember(
       {
         ctx,
         getConfig: () => Promise.resolve(config),
@@ -190,7 +190,7 @@ describe('MuteService.apply', () => {
     const { ctx, guild } = makeDeps();
     const target = makeMember(TARGET_ID, true);
 
-    await apply(
+    await muteMember(
       {
         ctx,
         getConfig: () => Promise.resolve(config),
@@ -222,7 +222,7 @@ describe('MuteService.apply', () => {
       expiresAt: new Date('2026-07-10T11:30:00.000Z'),
     };
 
-    const result = await apply(
+    const result = await muteMember(
       {
         ctx,
         getConfig: () => Promise.resolve(config),
@@ -257,7 +257,7 @@ describe('MuteService.apply', () => {
     const target = makeMember(TARGET_ID, false);
 
     await expect(
-      apply(
+      muteMember(
         {
           ctx,
           getConfig: () => Promise.resolve(config),
@@ -271,7 +271,7 @@ describe('MuteService.apply', () => {
     ).rejects.toThrow(/hors bornes/i);
 
     await expect(
-      apply(
+      muteMember(
         {
           ctx,
           getConfig: () => Promise.resolve(config),
@@ -291,7 +291,7 @@ describe('MuteService.apply', () => {
     vi.spyOn(target.roles, 'add').mockRejectedValue(new Error('Missing Permissions'));
 
     await expect(
-      apply(
+      muteMember(
         {
           ctx,
           getConfig: () => Promise.resolve(config),
@@ -312,7 +312,7 @@ describe('MuteService.apply', () => {
     const { ctx, guild, logger } = makeDeps({ throwOnCreate: true });
     const target = makeMember(TARGET_ID, false);
 
-    const result = await apply(
+    const result = await muteMember(
       {
         ctx,
         getConfig: () => Promise.resolve(config),

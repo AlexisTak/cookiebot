@@ -16,7 +16,7 @@ import {
   type ApplyArgs,
   type MuteDeps,
   type RemoveArgs,
-  apply,
+  muteMember,
   remove,
 } from './muteService.js';
 
@@ -39,7 +39,7 @@ const UNMUTE_MESSAGES = {
  *
  * Suit le squelette C1 : deferReply éphémère, fetch cible, refus de
  * permission en français, pas de DM (mute = visible par le rôle).
- * Délègue l'action et la persistance à `MuteService.apply`.
+ * Délègue l'action et la persistance à `MuteService.muteMember`.
  */
 export async function handleMute(
   ctx: ModuleContext,
@@ -128,7 +128,7 @@ export async function handleMute(
     reason,
   };
 
-  const result = await apply(deps, applyArgs, guild.name, target, existingMute);
+  const result = await muteMember(deps, applyArgs, guild.name, target, existingMute);
 
   switch (result.outcome) {
     case 'created':
