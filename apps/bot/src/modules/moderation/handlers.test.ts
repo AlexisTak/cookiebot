@@ -176,7 +176,7 @@ describe('handleMute', () => {
 
     await handleMute(ctx, interaction, makeDeps(ctx), vi.fn(() => Promise.resolve(config)));
 
-    expect(apply).toHaveBeenCalled();
+    expect(apply).toHaveBeenCalledTimes(1);
     const reply = (calls.at(-1)?.payload as { content: string }).content;
     expect(reply).toMatch(/muté/);
   });
@@ -222,7 +222,7 @@ describe('handleUnmute', () => {
 
     await handleUnmute(ctx, interaction, makeDeps(ctx), vi.fn(() => Promise.resolve(config)));
 
-    expect(remove).toHaveBeenCalled();
+    expect(remove).toHaveBeenCalledTimes(1);
     expect((calls.at(-1)?.payload as { content: string }).content).toMatch(/levé/i);
   });
 });
