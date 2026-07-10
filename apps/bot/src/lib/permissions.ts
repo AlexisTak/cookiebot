@@ -85,3 +85,22 @@ export function assertCanModerate(args: CanModerateArgs): void {
     throw new ModerationError('mod_hierarchy');
   }
 }
+
+/** Code d'erreur Discord « Unknown Member ». */
+const UNKNOWN_MEMBER = 10_007;
+
+/**
+ * Résout la cible, ou `null` si elle n'est pas membre du serveur.
+ *
+ * On ne rattrape QUE `10007`. Un `.catch(() => null)` nu confondrait
+ * « absent du serveur » et « Discord est en panne » : le bot bannirait par
+ * identifiant sur une coupure réseau. Toute autre erreur remonte.
+ */
+export async function fetchTarget(guild: Guild, userId: string): Promise<GuildMember | null> {
+  try {
+    return await guild.members.fetch(userId);
+  } catch (error) {
+    if ((error as { code?: unknown }).code === UNKNOWN_MEMBER) return null;
+    throw error;
+  }
+}
