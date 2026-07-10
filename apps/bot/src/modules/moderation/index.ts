@@ -1,5 +1,5 @@
 import type { Module, ModuleContext } from '@cookiebot/shared';
-import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+import { MessageFlags, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 import { moderationConfigSchema, type ModerationConfig } from './config.js';
 import { handleMute, handleUnmute } from './handlers.js';
 import { handleHistory } from './history.js';
@@ -155,7 +155,7 @@ const moderation: Module<ModerationConfig> = {
         if (guild === null) {
           void interaction.reply({
             content: 'Cette commande ne fonctionne que dans un serveur.',
-            flags: 64, // MessageFlags.Ephemeral
+            flags: MessageFlags.Ephemeral,
           });
           return Promise.resolve();
         }
@@ -170,7 +170,7 @@ const moderation: Module<ModerationConfig> = {
         if (guild === null) {
           void interaction.reply({
             content: 'Cette commande ne fonctionne que dans un serveur.',
-            flags: 64, // MessageFlags.Ephemeral
+            flags: MessageFlags.Ephemeral,
           });
           return Promise.resolve();
         }
