@@ -3,38 +3,23 @@ import type { CreateSanction, ModuleContext } from '@cookiebot/shared';
 import {
   MessageFlags,
   type ChatInputCommandInteraction,
-  type Guild,
   type GuildMember,
 } from 'discord.js';
 import { createSanction } from '../../lib/createSanction.js';
-import { ModerationError, REFUSAL_MESSAGES, assertCanModerate } from '../../lib/permissions.js';
+import {
+  ModerationError,
+  REFUSAL_MESSAGES,
+  assertCanModerate,
+  fetchTarget,
+} from '../../lib/permissions.js';
 import { tryDm } from './dm.js';
 import type { SanctionSpec } from './specs.js';
-
-/** Code d'erreur Discord « Unknown Member ». */
-const UNKNOWN_MEMBER = 10_007;
 
 const VERBS = { warn: 'averti', kick: 'expulsé', ban: 'banni' } as const;
 
 export interface ExecuteOptions {
   reason: string;
   deleteMessageDays?: number;
-}
-
-/**
- * Résout la cible, ou `null` si elle n'est pas membre du serveur.
- *
- * On ne rattrape QUE `10007`. Un `.catch(() => null)` nu confondrait « absent
- * du serveur » et « Discord est en panne » : le bot bannirait par identifiant
- * sur une coupure réseau. Toute autre erreur remonte.
- */
-async function fetchTarget(guild: Guild, userId: string): Promise<GuildMember | null> {
-  try {
-    return await guild.members.fetch(userId);
-  } catch (error) {
-    if ((error as { code?: unknown }).code === UNKNOWN_MEMBER) return null;
-    throw error;
-  }
 }
 
 /**
