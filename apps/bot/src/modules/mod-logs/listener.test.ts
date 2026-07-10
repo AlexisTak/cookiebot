@@ -36,10 +36,7 @@ interface Harness {
   ctx: ModuleContext<ModLogsConfig>;
 }
 
-function makeHarness(opts: {
-  configValue: ModLogsConfig;
-  isEnabled: boolean;
-}): Harness {
+function makeHarness(opts: { configValue: ModLogsConfig }): Harness {
   const sendMessage = vi.fn().mockResolvedValue(undefined);
   const configGet = vi.fn().mockResolvedValue(opts.configValue);
 
@@ -67,48 +64,57 @@ describe('handleSanctionCreated (gating)', () => {
     vi.clearAllMocks();
   });
 
-  it('poste un embed si module activé + logChannelId set + bon shard', async () => {
+  it('poste un embed si logChannelId set + bon shard', async () => {
     const { ctx, sendMessage } = makeHarness({
       configValue: { logChannelId: '12345678901234570' },
-      isEnabled: true,
     });
     await handleSanctionCreated({
       ctx,
       payload: { shardIndex: 0, sanction: baseSanction },
       myShardIndex: 0,
-      isEnabled: async () => true,
     });
     expect(sendMessage).toHaveBeenCalledTimes(1);
     const embed = sendMessage.mock.calls[0]?.[0] as { embeds: EmbedBuilder[] };
     expect(embed.embeds).toHaveLength(1);
   });
 
-  it('ne poste pas si logChannelId est null', async () => {
+  // Garde contre la régression du `moderatorTag: 'mod'` codé en dur : l'embed
+  // doit nommer le vrai modérateur, sans quoi le log ne répond pas à « qui a agi ».
+  it("l'embed mentionne le modérateur de la sanction", async () => {
     const { ctx, sendMessage } = makeHarness({
-      configValue: { logChannelId: null },
-      isEnabled: true,
+      configValue: { logChannelId: '12345678901234570' },
     });
     await handleSanctionCreated({
       ctx,
       payload: { shardIndex: 0, sanction: baseSanction },
       myShardIndex: 0,
-      isEnabled: async () => true,
+    });
+    const { embeds } = sendMessage.mock.calls[0]?.[0] as { embeds: EmbedBuilder[] };
+    expect(JSON.stringify(embeds[0]?.toJSON())).toContain(baseSanction.moderatorId);
+  });
+
+  it('ne poste pas si logChannelId est null', async () => {
+    const { ctx, sendMessage } = makeHarness({ configValue: { logChannelId: null } });
+    await handleSanctionCreated({
+      ctx,
+      payload: { shardIndex: 0, sanction: baseSanction },
+      myShardIndex: 0,
     });
     expect(sendMessage).not.toHaveBeenCalled();
   });
 
-  it('ne poste pas si isEnabled false (toggle off)', async () => {
-    const { ctx, sendMessage } = makeHarness({
+  it("ne poste pas si le payload vise un autre shard (pas de double-post)", async () => {
+    const { ctx, sendMessage, configGet } = makeHarness({
       configValue: { logChannelId: '12345678901234570' },
-      isEnabled: false,
     });
     await handleSanctionCreated({
       ctx,
-      payload: { shardIndex: 0, sanction: baseSanction },
+      payload: { shardIndex: 1, sanction: baseSanction },
       myShardIndex: 0,
-      isEnabled: async () => false,
     });
     expect(sendMessage).not.toHaveBeenCalled();
+    // Le court-circuit est AVANT la lecture de config : pas de commande Redis gâchée.
+    expect(configGet).not.toHaveBeenCalled();
   });
 
   it("logge et n'avale pas quand l'envoi échoue (Unknown Channel)", async () => {
@@ -148,7 +154,6 @@ describe('handleSanctionCreated (gating)', () => {
         ctx,
         payload: { shardIndex: 0, sanction: baseSanction },
         myShardIndex: 0,
-        isEnabled: async () => true,
       }),
     ).resolves.toBeUndefined();
     expect(errorLogger.error).toHaveBeenCalled();

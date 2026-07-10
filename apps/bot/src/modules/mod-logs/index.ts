@@ -18,7 +18,14 @@ const modLogs: Module<ModLogsConfig> = {
   async init(ctx) {
     // Multi-instance : on ne poste que si notre shardIndex correspond.
     // Défaut 0/1 → single instance, on poste tout.
+    // Un index NaN n'égalerait jamais celui d'un payload : le salon de logs
+    // resterait vide sans le moindre message d'erreur. On refuse de démarrer.
     const myShardIndex = parseInt(process.env.GUILD_SHARD_INDEX ?? '0', 10);
+    if (!Number.isInteger(myShardIndex) || myShardIndex < 0) {
+      throw new Error(
+        `GUILD_SHARD_INDEX invalide : ${process.env.GUILD_SHARD_INDEX ?? '(absent)'} (attendu : entier >= 0)`,
+      );
+    }
 
     // Une connexion dédiée au mode subscribe (cf. lib/redis.ts).
     const subscriber = createRedis('subscriber');

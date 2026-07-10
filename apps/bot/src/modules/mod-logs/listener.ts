@@ -16,20 +16,20 @@ export interface HandleSanctionArgs {
   ctx: ModuleContext<ModLogsConfig>;
   payload: SanctionCreatedPayload;
   myShardIndex: number;
-  isEnabled: (guildId: string) => Promise<boolean>;
 }
 
 export async function handleSanctionCreated(args: HandleSanctionArgs): Promise<void> {
-  const { ctx, payload, myShardIndex, isEnabled } = args;
+  const { ctx, payload, myShardIndex } = args;
 
   if (payload.shardIndex !== myShardIndex) return;
-  if (!(await isEnabled(payload.sanction.guildId))) return;
 
+  // Une seule lecture de config : « mod-logs actif sur cette guild » ⇔
+  // `logChannelId !== null`. Un second `isEnabled()` qui relisait la même clé
+  // coûtait un GET Redis de plus et ouvrait une fenêtre de course entre les deux.
   const config = await ctx.config.get(payload.sanction.guildId);
   if (config.logChannelId === null) return;
 
-  const embed = buildSanctionEmbed({ sanction: payload.sanction, moderatorTag: 'mod' });
-  await postEmbed(ctx, config.logChannelId, embed);
+  await postEmbed(ctx, config.logChannelId, buildSanctionEmbed({ sanction: payload.sanction }));
 }
 
 async function postEmbed(
@@ -77,17 +77,7 @@ export async function subscribeSanctions(
         // Revivifie les Date : `JSON.parse` seul rendrait `createdAt` en string,
         // et `buildSanctionEmbed` appelle `.getTime()` dessus.
         const payload = parseSanctionCreated(raw);
-        await handleSanctionCreated({
-          ctx,
-          payload,
-          myShardIndex,
-          isEnabled: async (guildId) => {
-            // Contrat : « mod-logs actif sur cette guild » ⇔ logChannelId non null.
-            // Pas de toggle séparé dans guild_module_state. Voir note de design.
-            const cfg = await ctx.config.get(guildId);
-            return cfg.logChannelId !== null;
-          },
-        });
+        await handleSanctionCreated({ ctx, payload, myShardIndex });
       } catch (error) {
         ctx.logger.error({ error, channel }, 'Payload sanctions illisible');
       }

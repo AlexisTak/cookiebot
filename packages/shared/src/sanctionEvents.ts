@@ -54,9 +54,27 @@ const sanctionCreatedWireSchema = z.object({
   }),
 });
 
-/** Calcule le shard responsable d'une guild. Stable : les snowflakes sont des entiers. */
+/**
+ * Calcule le shard responsable d'une guild. Stable : les snowflakes sont des entiers.
+ *
+ * `parseInt` sur un snowflake > 2^53 perd de la précision, mais de façon
+ * *déterministe* : publisher et subscriber calculent la même valeur, donc le
+ * routage reste cohérent même s'il n'est pas uniformément réparti.
+ *
+ * Lève si `shardCount` est invalide. Un `% 0` rendrait `NaN`, jamais égal à
+ * l'index d'aucune instance : plus aucune sanction ne serait logguée, en
+ * silence. Mieux vaut refuser de démarrer qu'observer un salon de logs vide
+ * sans comprendre pourquoi.
+ */
 export function shardIndexForGuild(guildId: string, shardCount: number): number {
-  return parseInt(guildId, 10) % shardCount;
+  if (!Number.isInteger(shardCount) || shardCount < 1) {
+    throw new Error(`GUILD_SHARD_COUNT invalide : ${shardCount} (attendu : entier >= 1)`);
+  }
+  const id = parseInt(guildId, 10);
+  if (Number.isNaN(id)) {
+    throw new Error(`guildId non numérique : ${guildId}`);
+  }
+  return id % shardCount;
 }
 
 export function serializeSanctionCreated(payload: SanctionCreatedPayload): string {
