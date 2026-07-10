@@ -128,3 +128,69 @@ export async function apply(
     return { outcome: 'persistence_failed' };
   }
 }
+
+export type RemoveOutcome = 'no_active_mute' | 'role_removed' | 'member_left';
+
+export interface RemoveArgs {
+  guildId: string;
+  targetUserId: string;
+  moderatorId: string;
+  reason?: string;
+}
+
+/**
+ * Lève un mute actif. Retire le rôle Discord si le membre est encore là.
+ * N'inscrit RIEN en base : la trace historique reste la ligne d'origine
+ * (findActiveMute ne la trouve plus après expires_at < now, et le sweep
+ * rattrapera si on a manqué l'expiration).
+ *
+ * Le retrait du rôle est observable par mod-logs via guildMemberUpdate.
+ */
+export async function remove(
+  deps: MuteDeps,
+  args: RemoveArgs,
+  guildName: string,
+  target: GuildMember | null,
+  activeMute: Sanction | null,
+): Promise<RemoveOutcome> {
+  if (activeMute === null) {
+    return 'no_active_mute';
+  }
+
+  if (target === null) {
+    deps.ctx.logger.info(
+      { muteId: activeMute.id, userId: args.targetUserId },
+      'Mute levé (membre parti)',
+    );
+    return 'member_left';
+  }
+
+  const config = await deps.getConfig(args.guildId);
+  if (config.mutedRoleId === null) {
+    // Pas de config pour lever : on log et on retourne comme si levé.
+    deps.ctx.logger.warn(
+      { guildId: args.guildId, userId: args.targetUserId, muteId: activeMute.id },
+      'Mute actif mais pas de rôle muet configuré',
+    );
+    return 'role_removed';
+  }
+
+  if (target.roles.cache.has(config.mutedRoleId)) {
+    await target.roles.remove(config.mutedRoleId, args.reason ?? 'unmute');
+  } else {
+    deps.ctx.logger.info(
+      { muteId: activeMute.id, userId: args.targetUserId },
+      'Mute levé (rôle déjà absent)',
+    );
+  }
+
+  deps.ctx.logger.info(
+    {
+      muteId: activeMute.id,
+      userId: args.targetUserId,
+      moderatorId: args.moderatorId,
+    },
+    'Mute levé',
+  );
+  return 'role_removed';
+}
