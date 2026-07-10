@@ -1678,6 +1678,22 @@ import { handleMute, handleUnmute } from './handlers.js';
 import type { ModerationConfig } from './config.js';
 
 vi.mock('../../lib/permissions.js', () => ({
+  ModerationError: class ModerationError extends Error {
+    readonly refusal: string;
+    constructor(refusal: string) {
+      super(refusal);
+      this.name = 'ModerationError';
+      this.refusal = refusal;
+    }
+  },
+  REFUSAL_MESSAGES: {
+    self: 'Tu ne peux pas te sanctionner toi-même.',
+    bot_self: 'Je ne peux pas me sanctionner moi-même.',
+    guild_owner: 'Le propriétaire du serveur ne peut pas être sanctionné.',
+    bot_missing_perm: "Je n'ai pas la permission Discord nécessaire pour cette action.",
+    bot_hierarchy: 'Mon rôle le plus élevé est en dessous de celui de la cible.',
+    mod_hierarchy: 'Ton rôle le plus élevé est en dessous de celui de la cible.',
+  },
   assertCanModerate: vi.fn(),
   fetchTarget: vi.fn(),
 }));
@@ -1736,7 +1752,15 @@ function makeCtx(): { ctx: ModuleContext; logger: Logger } {
   const logger = {
     info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn(),
   } as unknown as Logger;
-  return { ctx: { logger } as unknown as ModuleContext, logger };
+  const ctx = {
+    logger,
+    db: {
+      sanction: {
+        findActiveMute: vi.fn(() => Promise.resolve(null)),
+      },
+    },
+  } as unknown as ModuleContext;
+  return { ctx, logger };
 }
 
 function makeDeps(ctx: ModuleContext): MuteDeps {
@@ -1792,8 +1816,11 @@ describe('handleMute', () => {
     const { ctx } = makeCtx();
     const { interaction, calls } = makeInteraction();
     vi.mocked(fetchTarget).mockResolvedValue({ id: TARGET_ID } as GuildMember);
+    // B2 fix : handler n'attrape QUE ModerationError. Un Error plain re-throw
+    // et le test n'atteindrait pas editReply. On throw ModerationError pour
+    // que le handler intercepte et traduise en REFUSAL_MESSAGES['mod_hierarchy'].
     vi.mocked(assertCanModerate).mockImplementation(() => {
-      throw new Error('mod_hierarchy');
+      throw new ModerationError('mod_hierarchy');
     });
 
     await handleMute(ctx, interaction, makeDeps(ctx), vi.fn(() => Promise.resolve(config)));
@@ -1834,7 +1861,7 @@ describe('handleMute', () => {
 
     await handleMute(ctx, interaction, makeDeps(ctx), vi.fn(() => Promise.resolve({ mutedRoleId: null })));
 
-    expect((calls.at(-1)?.payload as { content: string }).content).toMatch(/configurer/i);
+    expect((calls.at(-1)?.payload as { content: string }).content).toMatch(/config/i);
   });
 });
 
@@ -1898,8 +1925,8 @@ const SUCCESS_MESSAGES = {
   config_missing: 'Configure un rôle muet dans le dashboard avant d’utiliser `/mute`.',
   not_member: 'Cette personne n’est pas membre du serveur.',
   persistence_failed: 'Mute appliqué, mais la sanction n’a pas pu être **enregistrée**. Signale-le à un administrateur.',
-  created: (userId: string, expiresAt: Date) =>
-    `Membre muté. Expire <t:${Math.floor(expiresAt.getTime() / 1000)}:R>.`,
+  created: (userId: string, expiresAt: Date | null) =>
+    `Membre muté. Expire <t:${Math.floor((expiresAt?.getTime() ?? Date.now()) / 1000)}:R>.`,
 } as const;
 
 const UNMUTE_MESSAGES = {
@@ -1958,6 +1985,11 @@ export async function handleMute(
     await interaction.editReply({
       content: "Impossible de vérifier la cible auprès de Discord. Aucune action n'a été prise.",
     });
+    return;
+  }
+
+  if (target === null) {
+    await interaction.editReply({ content: SUCCESS_MESSAGES.not_member });
     return;
   }
 
