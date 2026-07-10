@@ -1,6 +1,8 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { validateModules } from './registry.js';
+import { loadModules, validateModules } from './registry.js';
 
 const ok = {
   name: 'ping',
@@ -61,5 +63,17 @@ describe('validateModules', () => {
       ],
     };
     expect(() => validateModules([broken])).toThrowError(/pong/);
+  });
+});
+
+// `loadModules` importe `<dir>/<sous-dossier>/index.ts` pour CHAQUE sous-dossier
+// de `modules/`. Un helper rangé là sans `index.ts` fait échouer le boot, et
+// rien ne le dit : l'import est dynamique (invisible au typecheck) et aucun
+// test ne chargeait le vrai répertoire. Celui-ci le charge.
+describe('loadModules sur le répertoire réel', () => {
+  it('charge tous les modules de apps/bot/src/modules sans lever', async () => {
+    const here = path.dirname(fileURLToPath(import.meta.url));
+    const modules = await loadModules(path.join(here, '..', 'modules'));
+    expect(modules.map((m) => m.name).sort()).toEqual(['mod-logs', 'ping']);
   });
 });
