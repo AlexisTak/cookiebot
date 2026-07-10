@@ -175,15 +175,15 @@ export async function remove(
     return 'role_removed';
   }
 
-  if (target.roles.cache.has(config.mutedRoleId)) {
-    await target.roles.remove(config.mutedRoleId, args.reason ?? 'unmute');
-  } else {
+  if (!target.roles.cache.has(config.mutedRoleId)) {
     deps.ctx.logger.info(
       { muteId: activeMute.id, userId: args.targetUserId },
       'Mute levé (rôle déjà absent)',
     );
+    return 'role_removed';
   }
 
+  await target.roles.remove(config.mutedRoleId, args.reason ?? 'unmute');
   deps.ctx.logger.info(
     {
       muteId: activeMute.id,
