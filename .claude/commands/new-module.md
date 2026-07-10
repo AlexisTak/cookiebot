@@ -13,8 +13,8 @@ Crée un nouveau module de bot nommé **$1** (description : "$2") en délégant 
 2. Génère `apps/bot/src/modules/$1/index.ts` avec l'objet `Module` complet (name, description,
    configSchema zod, defaultConfig, commands, events, init).
 3. Crée les slash commands et listeners nécessaires.
-4. Si des tables Prisma manquent, NE les invente pas : liste-les et propose de lancer l'agent
-   `prisma-db-architect`.
+4. Si des tables manquent, NE les invente pas : liste-les et propose de lancer l'agent
+   `db-architect`.
 5. Ajoute le schéma zod de config dans `packages/shared` et prévois l'onglet de config dashboard.
 6. Termine par une note "Comment tester" + la liste des dépendances/migrations à ajouter.
 

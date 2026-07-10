@@ -111,7 +111,7 @@ Règles :
 ## Sous-agents disponibles (`.claude/agents/`)
 
 - `discord-module-builder` — crée un module complet suivant la convention ci-dessus.
-- `prisma-db-architect` — conçoit/fait évoluer le schéma Prisma et les migrations.
+- `db-architect` — conçoit/fait évoluer le schéma PostgreSQL et les migrations SQL.
 - `dashboard-builder` — pages Next.js de config, protégées par OAuth + rôles.
 - `security-mod-specialist` — automod, anti-raid, anti-scam, sanctions.
 - `integrations-specialist` — notifications réseaux sociaux, live tracker, clips.

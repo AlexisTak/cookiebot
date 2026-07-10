@@ -24,14 +24,14 @@ automatiquement.
 | Agent                     | Rôle                                                                     |
 | ------------------------- | ------------------------------------------------------------------------ |
 | `discord-module-builder`  | Crée un module du bot (leveling, tickets, welcome…) selon la convention. |
-| `prisma-db-architect`     | Conçoit/évolue le schéma Prisma + migrations.                            |
+| `db-architect`            | Conçoit/évolue le schéma PostgreSQL + migrations SQL.                    |
 | `dashboard-builder`       | Pages Next.js de config, protégées OAuth + rôles.                        |
 | `security-mod-specialist` | Automod, anti-raid, anti-scam, sanctions progressives.                   |
 | `integrations-specialist` | Notifs sociales, live tracker, clips, musique, IA.                       |
 | `code-reviewer`           | Revue de code : sécurité, secrets, ToS, permissions, perfs.              |
 
 Ils sont invoqués automatiquement selon la tâche, ou explicitement :
-« Utilise l'agent `prisma-db-architect` pour ajouter les tables de tickets ».
+« Utilise l'agent `db-architect` pour ajouter les tables de tickets ».
 
 ## Skills (`.claude/skills/`)
 
