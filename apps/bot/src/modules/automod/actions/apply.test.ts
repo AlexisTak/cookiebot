@@ -118,4 +118,15 @@ describe('applyActions', () => {
     await applyActions(ctx);
     expect(author.send).toHaveBeenCalledTimes(1);
   });
+
+  it("skip le mute si parseDuration throw (config invalide)", async () => {
+    // Bypass zod schema to simulate a malformed duration that reaches runtime.
+    const config = { ...automodConfigSchema.parse({}), mute: { enabled: true, duration: 'not-a-duration' } };
+    const ctx = makeCtx({ outcomes: [sampleOutcome], configGet: vi.fn().mockResolvedValue(config) });
+    await expect(applyActions(ctx)).resolves.not.toThrow();
+    expect(ctx.ctx.logger.warn).toHaveBeenCalledWith(
+      expect.objectContaining({ guildId: 'g-1' }),
+      expect.stringContaining('mute.duration invalide'),
+    );
+  });
 });
