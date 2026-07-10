@@ -24,10 +24,10 @@ import { Client, GatewayIntentBits, Partials } from 'discord.js';
 const client = new Client({
   intents: [
     GatewayIntentBits.Guilds,
-    GatewayIntentBits.GuildMembers,        // arrivées/départs, vérif membres
+    GatewayIntentBits.GuildMembers, // arrivées/départs, vérif membres
     GatewayIntentBits.GuildMessages,
-    GatewayIntentBits.MessageContent,      // automod, IA, XP par message
-    GatewayIntentBits.GuildVoiceStates,    // temps vocal, musique
+    GatewayIntentBits.MessageContent, // automod, IA, XP par message
+    GatewayIntentBits.GuildVoiceStates, // temps vocal, musique
     GatewayIntentBits.GuildMessageReactions,
   ],
   partials: [Partials.Message, Partials.Channel, Partials.Reaction],
@@ -45,10 +45,11 @@ import { SlashCommandBuilder } from 'discord.js';
 export const data = new SlashCommandBuilder()
   .setName('sondage')
   .setDescription('Créer un sondage')
-  .addStringOption(o => o.setName('question').setDescription('La question').setRequired(true));
+  .addStringOption((o) => o.setName('question').setDescription('La question').setRequired(true));
 ```
 
 Pièges :
+
 - Un nom de commande doit être en minuscules, sans espace.
 - Les choix/options ont des limites (25 choix max, 25 options max).
 
@@ -75,14 +76,22 @@ if (interaction.isChatInputCommand()) {
 
 ```ts
 import {
-  ActionRowBuilder, ButtonBuilder, ButtonStyle,
-  StringSelectMenuBuilder, ModalBuilder, TextInputBuilder, TextInputStyle,
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  StringSelectMenuBuilder,
+  ModalBuilder,
+  TextInputBuilder,
+  TextInputStyle,
 } from 'discord.js';
 
 // Boutons de notif sociale
 const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
   new ButtonBuilder().setLabel('▶ Regarder').setStyle(ButtonStyle.Link).setURL(videoUrl),
-  new ButtonBuilder().setCustomId('like:'+id).setLabel('❤️ Liker').setStyle(ButtonStyle.Secondary),
+  new ButtonBuilder()
+    .setCustomId('like:' + id)
+    .setLabel('❤️ Liker')
+    .setStyle(ButtonStyle.Secondary),
 );
 ```
 
@@ -109,8 +118,9 @@ Avant ban/kick/mute : vérifier que le bot a la permission ET que son rôle est 
 
 ```ts
 const me = interaction.guild!.members.me!;
-if (!me.permissions.has(PermissionFlagsBits.BanMembers)) return /* refuse proprement */;
-if (target.roles.highest.position >= me.roles.highest.position) return /* hiérarchie insuffisante */;
+if (!me.permissions.has(PermissionFlagsBits.BanMembers)) return; /* refuse proprement */
+if (target.roles.highest.position >= me.roles.highest.position)
+  return; /* hiérarchie insuffisante */
 ```
 
 ## 7. Chargeur auto de commandes/events

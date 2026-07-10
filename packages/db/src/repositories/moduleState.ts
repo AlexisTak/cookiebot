@@ -1,9 +1,7 @@
 import type { Sql } from 'postgres';
 import type { ModuleStateRepo } from '@cookiebot/shared';
 
-export function createModuleStateRepo(
-  sql: Sql,
-): { moduleState: ModuleStateRepo } {
+export function createModuleStateRepo(sql: Sql): { moduleState: ModuleStateRepo } {
   return {
     moduleState: {
       async listEnabled(guildId: string): Promise<string[]> {

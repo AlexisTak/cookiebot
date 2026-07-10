@@ -41,10 +41,10 @@ et doit être réveillé à la main depuis la console.
 
 ## Modules
 
-| Module     | Rôle                                                                 |
-| ---------- | -------------------------------------------------------------------- |
-| `ping`     | Commande `/ping`. Sert de gabarit à la convention Module.            |
-| `mod-logs` | Poste des embeds de log de modération dans un salon configuré.       |
+| Module     | Rôle                                                           |
+| ---------- | -------------------------------------------------------------- |
+| `ping`     | Commande `/ping`. Sert de gabarit à la convention Module.      |
+| `mod-logs` | Poste des embeds de log de modération dans un salon configuré. |
 
 ### `mod-logs`
 

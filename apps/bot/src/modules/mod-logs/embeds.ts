@@ -212,10 +212,7 @@ export function buildSanctionEmbed(input: SanctionEmbedInput): EmbedBuilder {
           },
           {
             name: 'Expire le',
-            value:
-              s.expiresAt !== null
-                ? `<t:${Math.floor(s.expiresAt.getTime() / 1000)}:F>`
-                : '∅',
+            value: s.expiresAt !== null ? `<t:${Math.floor(s.expiresAt.getTime() / 1000)}:F>` : '∅',
             inline: true,
           },
         )
@@ -244,8 +241,7 @@ export function buildSanctionEmbed(input: SanctionEmbedInput): EmbedBuilder {
           { name: 'Raison', value: s.reason },
           {
             name: 'Suppression',
-            value:
-              s.deleteMessageDays !== null ? `${s.deleteMessageDays} jours` : 'aucune',
+            value: s.deleteMessageDays !== null ? `${s.deleteMessageDays} jours` : 'aucune',
             inline: true,
           },
         )

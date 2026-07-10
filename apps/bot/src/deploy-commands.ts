@@ -30,9 +30,7 @@ async function main(): Promise<void> {
   const isProd = env.NODE_ENV === 'production';
 
   if (!isProd && env.DISCORD_DEV_GUILD_ID === undefined) {
-    throw new Error(
-      'DISCORD_DEV_GUILD_ID est requis hors production. Voir .env.example.',
-    );
+    throw new Error('DISCORD_DEV_GUILD_ID est requis hors production. Voir .env.example.');
   }
 
   const route = isProd
@@ -42,7 +40,11 @@ async function main(): Promise<void> {
   await rest.put(route, { body: commands });
 
   logger.info(
-    { scope: isProd ? 'global' : 'guild', count: commands.length, commands: commands.map((c) => c.name) },
+    {
+      scope: isProd ? 'global' : 'guild',
+      count: commands.length,
+      commands: commands.map((c) => c.name),
+    },
     'Commandes déployées',
   );
 }

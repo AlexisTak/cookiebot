@@ -34,7 +34,7 @@ let service: ModuleStateService;
 
 beforeEach(() => {
   deps = makeDeps();
-  service = new ModuleStateService(deps as never as ConstructorParameters<typeof ModuleStateService>[0]);
+  service = new ModuleStateService(deps as never);
 });
 
 describe('ModuleStateService.isEnabled', () => {

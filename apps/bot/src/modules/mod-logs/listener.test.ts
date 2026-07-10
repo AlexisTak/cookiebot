@@ -103,7 +103,7 @@ describe('handleSanctionCreated (gating)', () => {
     expect(sendMessage).not.toHaveBeenCalled();
   });
 
-  it("ne poste pas si le payload vise un autre shard (pas de double-post)", async () => {
+  it('ne poste pas si le payload vise un autre shard (pas de double-post)', async () => {
     const { ctx, sendMessage, configGet } = makeHarness({
       configValue: { logChannelId: '12345678901234570' },
     });

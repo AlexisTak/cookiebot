@@ -49,7 +49,7 @@ async function postEmbed(
       ctx.logger.warn({ channelId }, 'Salon de logs non envoyable');
       return;
     }
-    await (channel as { send: (options: { embeds: typeof embed[] }) => Promise<unknown> }).send({
+    await (channel as { send: (options: { embeds: (typeof embed)[] }) => Promise<unknown> }).send({
       embeds: [embed],
     });
   } catch (error) {

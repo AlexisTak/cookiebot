@@ -23,6 +23,7 @@
 ## Task 1: Migration `0002_sanctions.sql`
 
 **Files:**
+
 - Create: `packages/db/migrations/0002_sanctions.sql`
 
 - [ ] **Step 1: Create the migration file with the full schema**
@@ -101,6 +102,7 @@ git commit -m "feat(db): ajoute la migration 0002_sanctions"
 ## Task 2: Extend `Db` interface with `SanctionRepo` in `packages/shared/src/db.ts`
 
 **Files:**
+
 - Modify: `packages/shared/src/db.ts:12-30`
 
 - [ ] **Step 1: Add the new types and repo interface**
@@ -192,6 +194,7 @@ git commit -m "feat(shared): ajoute SanctionRepo à l'interface Db"
 ## Task 3: Create zod schema `packages/shared/src/sanction.ts`
 
 **Files:**
+
 - Create: `packages/shared/src/sanction.ts`
 
 - [ ] **Step 1: Create the schema file**
@@ -284,6 +287,7 @@ git commit -m "feat(shared): ajoute le schéma zod pour CreateSanction"
 ## Task 4: Re-export `sanction.ts` from `packages/shared/src/index.ts`
 
 **Files:**
+
 - Modify: `packages/shared/src/index.ts:1-8`
 
 - [ ] **Step 1: Add the re-export**
@@ -318,6 +322,7 @@ git commit -m "feat(shared): re-exporte le schéma sanction"
 ## Task 5: Write zod schema tests `packages/shared/src/sanction.test.ts`
 
 **Files:**
+
 - Create: `packages/shared/src/sanction.test.ts`
 
 - [ ] **Step 1: Create the test file with 10 failing tests**
@@ -490,6 +495,7 @@ git commit -m "test(shared): couvre la validation zod de CreateSanction"
 ## Task 6: Implement `createSanctionRepo` in `packages/db/src/repositories/sanction.ts`
 
 **Files:**
+
 - Create: `packages/db/src/repositories/sanction.ts`
 
 - [ ] **Step 1: Create the repo file**
@@ -632,6 +638,7 @@ git commit -m "feat(db): ajoute le dépôt SanctionRepo"
 ## Task 7: Wire `createSanctionRepo` into `createDb` in `packages/db/src/client.ts`
 
 **Files:**
+
 - Modify: `packages/db/src/client.ts:3-5, 42-46`
 
 - [ ] **Step 1: Add the import**
@@ -652,13 +659,13 @@ import { createSanctionRepo } from './repositories/sanction.js';
 In the same file, replace the return object (lines 42-47):
 
 ```ts
-  return {
-    ...createGuildRepo(sql),
-    ...createGuildConfigRepo(sql),
-    ...createModuleStateRepo(sql),
-    ...createSanctionRepo(sql),
-    $close: () => sql.end({ timeout: 5 }),
-  };
+return {
+  ...createGuildRepo(sql),
+  ...createGuildConfigRepo(sql),
+  ...createModuleStateRepo(sql),
+  ...createSanctionRepo(sql),
+  $close: () => sql.end({ timeout: 5 }),
+};
 ```
 
 - [ ] **Step 3: Verify typecheck passes**
@@ -683,6 +690,7 @@ git commit -m "feat(db): câble SanctionRepo dans createDb"
 ## Task 8: Write repo tests `packages/db/src/repositories/sanction.test.ts`
 
 **Files:**
+
 - Create: `packages/db/src/repositories/sanction.test.ts`
 
 - [ ] **Step 1: Create a vitest config for the `db` package that loads test env vars**
@@ -717,11 +725,7 @@ Write `packages/db/src/repositories/sanction.test.ts` with exactly this content:
 import { describe, expect, it, beforeEach } from 'vitest';
 import type { Sql } from 'postgres';
 import { createSanctionRepo } from './sanction.js';
-import type {
-  Sanction,
-  CreateSanctionInput,
-  SanctionType,
-} from '@cookiebot/shared';
+import type { Sanction, CreateSanctionInput, SanctionType } from '@cookiebot/shared';
 
 /**
  * `postgres.js` expose `sql` comme un *tagged template function* qui
@@ -987,10 +991,12 @@ git commit -m "test(db): couvre SanctionRepo avec un faux Sql"
 
 Run: `pnpm test`
 Expected output (last lines):
+
 ```
 Test Files  N passed (N)
      Tests  75 passed (75)
 ```
+
 Per-package breakdown after this plan: shared 10+10 = 20 (6 env + 10 sanction zod + 4 type tests in `types.test-d.ts`), db 2+10 = 12 (2 client + 10 sanction repo), bot 43. Total 75.
 
 - [ ] **Step 2: Run typecheck across the monorepo**
@@ -1002,6 +1008,7 @@ Expected: exit 0 across all packages, no errors.
 
 Run: `git log --oneline feat/socle ^main` and `git diff --stat main...feat/socle`
 Expected:
+
 - New file: `packages/db/migrations/0002_sanctions.sql`
 - New file: `packages/shared/src/sanction.ts`
 - New file: `packages/shared/src/sanction.test.ts`
@@ -1017,6 +1024,7 @@ Expected:
 > This step requires the user's Supabase console — they apply the migration manually per CLAUDE.md. Do NOT script `psql` or run the SQL via `pnpm`. The task is: report to the user that the migration is ready, with the path, and remind them to apply it from the Supabase SQL editor.
 
 Send the user:
+
 - Path: `packages/db/migrations/0002_sanctions.sql`
 - Reminder: "Apply this from the Supabase SQL editor. Verify with `select count(*) from sanction;` (should return 0)."
 
@@ -1029,12 +1037,14 @@ If any of the previous commits needed to align with the spec (e.g., a test list 
 ## Out of Scope Reminder
 
 This plan delivers the **data layer only**:
+
 - ✅ Table + indexes + CHECK constraints
 - ✅ Zod-validated DTO
 - ✅ Typed `SanctionRepo` with 4 methods
 - ✅ 20 unit tests (10 zod, 10 repo)
 
 This plan does NOT deliver:
+
 - ❌ A moderation module (sub-project C)
 - ❌ Logs (sub-project B)
 - ❌ Anti-raid (sub-project D)

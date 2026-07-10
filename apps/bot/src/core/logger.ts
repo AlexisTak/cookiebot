@@ -17,9 +17,7 @@ const isDev = env.NODE_ENV === 'development';
 
 export const logger: Logger = pino({
   level: env.LOG_LEVEL,
-  ...(isDev
-    ? { transport: { target: 'pino-pretty', options: { colorize: true } } }
-    : {}),
+  ...(isDev ? { transport: { target: 'pino-pretty', options: { colorize: true } } } : {}),
   hooks: {
     logMethod(args, method, level) {
       // 50 = error, 60 = fatal

@@ -17,10 +17,7 @@ const ping: Module<PingConfig> = {
   commands: [
     {
       name: 'ping',
-      data: new SlashCommandBuilder()
-        .setName('ping')
-        .setDescription('Répond pong')
-        .toJSON(),
+      data: new SlashCommandBuilder().setName('ping').setDescription('Répond pong').toJSON(),
       async execute(ctx, interaction) {
         if (interaction.guildId === null) {
           await interaction.reply({

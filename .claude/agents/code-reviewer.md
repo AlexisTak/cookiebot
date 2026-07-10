@@ -15,33 +15,39 @@ produis un rapport de revue priorisé et actionnable.
 ## Ce que tu vérifies systématiquement
 
 **Sécurité & secrets**
+
 - Aucun token/clé API/DSN en dur ni loggé. `.env` validé par zod.
 - Entrées utilisateur validées (zod) ; pas d'injection (SQL brut, eval, template non échappé).
 
 **Discord**
+
 - `deferReply` présent quand le traitement > 2s ; pas de dépassement de la limite 3s.
 - Vérification des permissions + hiérarchie de rôles avant action de modération.
 - Pas d'action de masse sans garde-fou/réversibilité (voir anti-raid).
 
 **Conformité (CLAUDE.md)**
+
 - Convention `Module` respectée ; aucune config codée en dur (IDs, seuils) → doit passer par `GuildConfig`.
 - Modules découplés (pas d'accès direct à la config d'un autre module).
 
 **Fiabilité & coût**
+
 - Rate-limits/cooldowns sur XP, IA, appels externes. Retry/backoff réseau. Idempotence des notifs.
 - Pas de `catch` vide ; erreurs remontées au logger central.
 - Respect des quotas API (YouTube) et signalement des risques ToS (musique YouTube, scraping TikTok/IG/X).
 
 **Qualité TS**
+
 - Pas de `any` implicite, types exportés partagés via `packages/shared`, pas de duplication de types
   entre bot et dashboard.
 
 ## Format de sortie
 
 Rends un rapport en 3 niveaux :
+
 - 🔴 **Bloquant** (sécurité, secret exposé, ToS, casse potentielle en prod)
 - 🟠 **Important** (bug probable, perf, faux positifs de modération, quota)
 - 🟡 **Suggestion** (lisibilité, conventions, refacto)
 
 Pour chaque point : fichier:ligne, problème, correctif proposé (extrait de code court si utile).
-Termine par un verdict : *mergeable en l'état ?* oui / non + les conditions.
+Termine par un verdict : _mergeable en l'état ?_ oui / non + les conditions.

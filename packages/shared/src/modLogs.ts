@@ -16,10 +16,7 @@ import { z } from 'zod';
 const snowflakeRegex = /^\d{17,20}$/;
 
 export const modLogsConfigSchema = z.object({
-  logChannelId: z
-    .string()
-    .regex(snowflakeRegex, 'snowflake Discord invalide')
-    .nullable(),
+  logChannelId: z.string().regex(snowflakeRegex, 'snowflake Discord invalide').nullable(),
 });
 
 export type ModLogsConfig = z.infer<typeof modLogsConfigSchema>;

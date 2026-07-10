@@ -38,6 +38,7 @@ async function bootstrap(): Promise<void> {
   await config.listen();
   const state = new ModuleStateService({ db, redis, logger });
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- registre hétérogène : voir AnyModule dans shared/types.ts
   const contexts = new Map<string, ModuleContext<any>>(
     modules.map((module) => [
       module.name,
@@ -55,7 +56,9 @@ async function bootstrap(): Promise<void> {
   new Router({ client, modules, state, contexts, logger }).register();
 
   const shutdown = async (): Promise<void> => {
-    client.destroy();
+    // `client.destroy()` rend une Promise : sans `await`, le process peut
+    // sortir avant que la connexion Discord soit réellement fermée.
+    await client.destroy();
     await db.$close();
     redis.disconnect();
     subscriber.disconnect();

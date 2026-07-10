@@ -1,4 +1,3 @@
-import type { Logger } from 'pino';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { ConfigService } from './config.js';
@@ -46,7 +45,7 @@ let service: ConfigService;
 
 beforeEach(() => {
   deps = makeDeps();
-  service = new ConfigService(deps as never as ConstructorParameters<typeof ConfigService>[0]);
+  service = new ConfigService(deps as never);
 });
 
 describe('ConfigService.get', () => {
@@ -107,19 +106,16 @@ describe('ConfigService.set', () => {
 
     await service.forModule(testModule).set('guild-1', { times: 5 });
 
-    expect(deps.db.guildConfig.upsert).toHaveBeenCalledWith(
-      'guild-1',
-      'demo',
-      { greeting: 'bonjour', times: 5 },
-    );
+    expect(deps.db.guildConfig.upsert).toHaveBeenCalledWith('guild-1', 'demo', {
+      greeting: 'bonjour',
+      times: 5,
+    });
   });
 
   it('rejette un patch qui rend la config invalide', async () => {
     deps.db.guildConfig.find.mockResolvedValue(null);
 
-    await expect(
-      service.forModule(testModule).set('guild-1', { times: 1.5 }),
-    ).rejects.toThrow();
+    await expect(service.forModule(testModule).set('guild-1', { times: 1.5 })).rejects.toThrow();
     expect(deps.db.guildConfig.upsert).not.toHaveBeenCalled();
   });
 

@@ -1,11 +1,7 @@
 import { describe, expect, it, beforeEach } from 'vitest';
 import type { Sql } from 'postgres';
 import { createSanctionRepo } from './sanction.js';
-import type {
-  Sanction,
-  CreateSanctionInput,
-  SanctionType,
-} from '@cookiebot/shared';
+import type { CreateSanctionInput, SanctionType } from '@cookiebot/shared';
 
 /**
  * `postgres.js` expose `sql` comme un *tagged template function* qui
