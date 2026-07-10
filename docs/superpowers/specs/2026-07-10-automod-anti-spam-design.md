@@ -23,7 +23,7 @@ L'étape 2 de la feuille de route CLAUDE.md est « Modération (automod, anti-ra
 | | `massCaps` | messageCreate / messageUpdate | > 70 % de majuscules sur un message de > 20 caractères |
 | | `characterFlood` | messageCreate / messageUpdate | Spam de caractères identiques (≥ 10 fois le même caractère) |
 | | `lineFlood` | messageCreate / messageUpdate | ≥ 3 lignes consécutives quasi-identiques (similarité > 80 %) |
-| **Anti-scam** | `scamLinks` | messageCreate / messageUpdate | Regex sur les URLs : discord.gift, discord-app.com, .ru/.tk/.ml, plus liste noire custom |
+| **Anti-scam** | `scamLinks` | messageCreate / messageUpdate | Regex builtin : discord.gift, discord-app.com, .ru/.tk/.ml, plus une liste noire custom de sous-chaînes littérales |
 | **Ghost-ping** | `ghostPing` | messageDelete | Message avec @everyone/@here supprimé dans les 5 secondes suivant son envoi |
 
 ### Exclus (livraisons futures)
@@ -99,8 +99,19 @@ export const automodConfigSchema = z.object({
     enabled: z.boolean().default(true),
     duration: z.string().regex(/^\d+[smhd]$/).default('15m'),
   }).default({}),
-  /** Liste noire custom (regex strings, max 200 chars chacune). */
-  scamLinkPatterns: z.array(z.string().min(1).max(200)).default([]),
+  /**
+   * Liste noire custom : sous-chaînes littérales, jamais des regex.
+   * Une regex fournie par un admin serait exécutée contre chaque message sur un
+   * process partagé entre guilds, où un backtracking catastrophique bloquerait
+   * l'event loop. Une sous-chaîne se compare en temps linéaire.
+   * Normalisée (trim + lowercase) et dédupliquée ; min 4 chars (`com` matcherait
+   * presque tout, et la règle supprime puis mute), max 200 ; 50 entrées max.
+   */
+  scamLinkBlocklist: z
+    .array(z.string().transform((s) => s.trim().toLowerCase()).pipe(z.string().min(4).max(200)))
+    .max(50)
+    .transform((entries) => [...new Set(entries)])
+    .default([]),
 });
 
 export type AutomodConfig = z.infer<typeof automodConfigSchema>;
@@ -117,7 +128,7 @@ export const automodDefaultConfig: AutomodConfig = {
     ghostPing: true,
   },
   mute: { enabled: true, duration: '15m' },
-  scamLinkPatterns: [],
+  scamLinkBlocklist: [],
 };
 ```
 
@@ -128,7 +139,9 @@ export const automodDefaultConfig: AutomodConfig = {
 - La durée du mute réutilise le parseur de `apps/bot/src/modules/moderation/duration.ts` (C2)
 - Le `default()` dans zod = si une clé manque dans le JSON, valeur par défaut
 
-**Sauvegarde :** éditable via `ctx.config.set(guildId, patch)` (pattern C2), exposé par `/automod set <key> <value>`. Pas de SQL direct.
+**Sauvegarde :** éditable via `ctx.config.set(guildId, patch)` (pattern C2), exposé par les subcommands de `/automod` (cf. §7). Pas de SQL direct.
+
+`ctx.config.set` valide le résultat fusionné contre `automodConfigSchema` et lève une `ZodError` si la config est invalide. Les subcommands valident donc en amont, pour répondre à l'admin plutôt que de laisser l'interaction sans réponse.
 
 ## 5. Interface `Rule` + `RuleEngine`
 
@@ -289,10 +302,17 @@ export async function applyActions({
 /automod status           # Affiche config actuelle, règles actives, salons désactivés
 /automod rule <name> <on|off>   # Active/désactive une règle
 /automod bypass-role <add|remove> <@role>   # Ajoute/retire un rôle bypass
-/automod disable-channel <#channel>   # Ajoute un salon à la liste noire
-/automod enable-channel <#channel>    # Retire un salon de la liste noire
+/automod disable-channel <#channel>   # Désactive l'automod dans un salon
+/automod enable-channel <#channel>    # Réactive l'automod dans un salon
 /automod mute <on|off> <duration>     # Configure le mute automatique
+/automod scam-add <entry>             # Ajoute une sous-chaîne à la liste noire
+/automod scam-remove <entry>          # Retire une sous-chaîne de la liste noire
+/automod scam-list                    # Affiche la liste noire custom
 ```
+
+Les trois dernières commandes manquaient à la première version de cette spec :
+le tableau des règles promettait une « liste noire custom » sans lui donner de
+surface de configuration, si bien que le champ restait vide et inutilisable.
 
 **Permissions :** `ManageGuild` (cohérent avec C1 : kick/ban demandent des permissions élevées).
 
@@ -339,8 +359,10 @@ export async function applyActions({
 |--------|-----------|
 | Faux positifs sur l'anti-spam (membre légitime qui CAPS LOCK pour l'emphase) | Seuils généreux (>5 mentions, >70% caps, ≥10 char répété), bypass par rôle, opt-out par salon |
 | Liste noire scamLinks incomplète | Liste noire custom par guild (config), documentée pour extension communautaire |
+| **ReDoS via la liste noire custom** | Les entrées sont des **sous-chaînes littérales**, jamais des regex. Une regex fournie par un admin serait compilée et exécutée contre chaque message, sur un process partagé entre toutes les guilds : un backtracking catastrophique (`(a+)+$`) y bloquerait l'event loop pour tout le monde. `includes` est linéaire, donc le risque disparaît par construction plutôt que d'être atténué. |
+| **Mute de masse via une entrée trop large** | Une entrée comme `com` matcherait presque tous les liens, et la règle supprime puis mute. Minimum de 4 caractères imposé par le schéma, et `/automod scam-list` permet d'auditer. |
 | Mute abuse si l'automod mute trop | `mute.enabled: false` par config, message DM informatif, audit dans mod-logs |
-| Performance : regex sur tous les messages | Coût de la rule exposé dans l'interface (`'low' | 'high'`), seules les rules activées sont évaluées |
+| Performance : regex sur tous les messages | Coût de la rule exposé dans l'interface (`'low' | 'high'`), seules les rules activées sont évaluées. La liste noire est plafonnée à 50 entrées pour borner la boucle. |
 | Concurrence : 10 règles déclenchées sur le même message | `applyActions` est idempotent (delete + mute + log + DM = tous best-effort) |
 
 ## 12. Plan d'exécution (SDD)

@@ -187,8 +187,19 @@ export const automodConfigSchema = z.object({
       duration: z.string().regex(/^\d+[smhd]$/).default('15m'),
     })
     .default({}),
-  /** Liste noire custom (regex strings, max 200 chars chacune). */
-  scamLinkPatterns: z.array(z.string().min(1).max(200)).default([]),
+  /**
+   * Liste noire custom : sous-chaînes littérales, jamais des regex.
+   * Une regex fournie par un admin serait exécutée contre chaque message sur un
+   * process partagé entre guilds, où un backtracking catastrophique bloquerait
+   * l'event loop. Une sous-chaîne se compare en temps linéaire.
+   * Normalisée (trim + lowercase) et dédupliquée ; min 4 chars (`com` matcherait
+   * presque tout, et la règle supprime puis mute), max 200 ; 50 entrées max.
+   */
+  scamLinkBlocklist: z
+    .array(z.string().transform((s) => s.trim().toLowerCase()).pipe(z.string().min(4).max(200)))
+    .max(50)
+    .transform((entries) => [...new Set(entries)])
+    .default([]),
 });
 
 export type AutomodConfig = z.infer<typeof automodConfigSchema>;
@@ -205,7 +216,7 @@ export const automodDefaultConfig: AutomodConfig = {
     ghostPing: true,
   },
   mute: { enabled: true, duration: '15m' },
-  scamLinkPatterns: [],
+  scamLinkBlocklist: [],
 };
 ```
 
@@ -224,7 +235,7 @@ describe('automodConfigSchema', () => {
     expect(parsed.rules.massMention).toBe(true);
     expect(parsed.mute.enabled).toBe(true);
     expect(parsed.mute.duration).toBe('15m');
-    expect(parsed.scamLinkPatterns).toEqual([]);
+    expect(parsed.scamLinkBlocklist).toEqual([]);
   });
 
   it('valide le defaultConfig tel quel', () => {
@@ -247,20 +258,40 @@ describe('automodConfigSchema', () => {
     expect(() => automodConfigSchema.parse({ mute: { duration } })).not.toThrow();
   });
 
-  it('accepte une liste custom de patterns scamLink', () => {
+  it('accepte une liste noire custom', () => {
     const parsed = automodConfigSchema.parse({
-      scamLinkPatterns: ['malicious\\.example', 'phish[0-9]+\\.com'],
+      scamLinkBlocklist: ['malicious.example', 'free-nitro.xyz'],
     });
-    expect(parsed.scamLinkPatterns).toHaveLength(2);
+    expect(parsed.scamLinkBlocklist).toHaveLength(2);
   });
 
-  it('rejette un pattern vide', () => {
-    expect(() => automodConfigSchema.parse({ scamLinkPatterns: [''] })).toThrow();
+  it('normalise les entrées (trim + lowercase)', () => {
+    const parsed = automodConfigSchema.parse({ scamLinkBlocklist: ['  FREE-Nitro.XYZ  '] });
+    expect(parsed.scamLinkBlocklist).toEqual(['free-nitro.xyz']);
   });
 
-  it('rejette un pattern > 200 chars', () => {
-    const longPattern = 'a'.repeat(201);
-    expect(() => automodConfigSchema.parse({ scamLinkPatterns: [longPattern] })).toThrow();
+  it('déduplique les entrées après normalisation', () => {
+    const parsed = automodConfigSchema.parse({
+      scamLinkBlocklist: ['free-nitro.xyz', 'FREE-NITRO.XYZ', ' free-nitro.xyz '],
+    });
+    expect(parsed.scamLinkBlocklist).toEqual(['free-nitro.xyz']);
+  });
+
+  it('rejette une entrée vide', () => {
+    expect(() => automodConfigSchema.parse({ scamLinkBlocklist: [''] })).toThrow();
+  });
+
+  it('rejette une entrée < 4 chars', () => {
+    expect(() => automodConfigSchema.parse({ scamLinkBlocklist: ['com'] })).toThrow();
+  });
+
+  it('rejette une entrée > 200 chars', () => {
+    expect(() => automodConfigSchema.parse({ scamLinkBlocklist: ['a'.repeat(201)] })).toThrow();
+  });
+
+  it('rejette une liste noire de plus de 50 entrées', () => {
+    const tooMany = Array.from({ length: 51 }, (_, i) => `entry-${i}.xyz`);
+    expect(() => automodConfigSchema.parse({ scamLinkBlocklist: tooMany })).toThrow();
   });
 
   it('accepte désactiver une règle spécifique', () => {
@@ -1036,7 +1067,7 @@ Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"
 - `https?://[a-z0-9.-]+\.(ru|tk|ml|ga|cf|gq)(/|$)` (TLDs douteux)
 - Whitelist : `discord.com`, `discord.gg`, `youtube.com`, `youtu.be`, `github.com`, `twitter.com`, `x.com`, `twitch.tv`
 
-**Custom patterns** : la liste `config.scamLinkPatterns` (regex strings) est aussi testée.
+**Liste noire custom** : la liste `config.scamLinkBlocklist` (sous-chaînes littérales, jamais des regex) est aussi testée.
 
 - [ ] **Step 1: Implémenter `scamLinks`**
 
@@ -1079,24 +1110,19 @@ export const scamLinksRule: Rule = {
       }
     }
 
-    // Teste les patterns custom (sur le contenu brut).
-    // `automodConfigSchema` garantit qu'ils compilent (zod refine).
-    for (const pattern of ctx.config.scamLinkPatterns) {
-      try {
-        const customRegex = new RegExp(pattern, 'i');
-        if (customRegex.test(content)) {
-          return {
-            rule: 'scamLinks',
-            severity: 'high',
-            reason: `Pattern custom déclenché : ${pattern}`,
-            deleteMessage: true,
-            muteRecommended: true,
-          };
-        }
-      } catch {
-        // Défense pour les lignes écrites avant la validation zod. La règle est
-        // pure (pas de ctx.logger), d'où l'absence de log ici.
-      }
+    // Teste la liste noire custom. Ce sont des sous-chaînes littérales, jamais
+    // des regex : `includes` est linéaire, donc pas de ReDoS possible sur le
+    // chemin chaud. Les entrées sont déjà trim + lowercase (cf. `config.ts`).
+    const haystack = content.toLowerCase();
+    const hit = ctx.config.scamLinkBlocklist.find((entry) => haystack.includes(entry));
+    if (hit !== undefined) {
+      return {
+        rule: 'scamLinks',
+        severity: 'high',
+        reason: `Entrée de la liste noire détectée : ${hit}`,
+        deleteMessage: true,
+        muteRecommended: true,
+      };
     }
 
     return null;
@@ -1114,12 +1140,12 @@ import { scamLinksRule } from './scamLinks.js';
 import { automodConfigSchema } from '../config.js';
 import type { RuleContext } from './type.js';
 
-function makeCtx(content: string, scamLinkPatterns: string[] = []): RuleContext {
+function makeCtx(content: string, scamLinkBlocklist: string[] = []): RuleContext {
   return {
     message: { content } as Message,
     author: {} as never,
     guild: {} as never,
-    config: automodConfigSchema.parse({ scamLinkPatterns }),
+    config: automodConfigSchema.parse({ scamLinkBlocklist }),
   };
 }
 
@@ -1155,10 +1181,23 @@ describe('scamLinksRule', () => {
     expect(scamLinksRule.evaluate(makeCtx('https://free-nitro.tk/claim'))).not.toBeNull();
   });
 
-  it('détecte un pattern custom', () => {
-    const out = scamLinksRule.evaluate(makeCtx('Va sur example.com', ['example\\.com']));
+  it('détecte une entrée de la liste noire custom', () => {
+    const out = scamLinksRule.evaluate(makeCtx('Va sur example.com', ['example.com']));
     expect(out).not.toBeNull();
-    expect(out?.reason).toContain('example\\.com');
+    expect(out?.reason).toContain('example.com');
+  });
+
+  it('compare la liste noire sans tenir compte de la casse', () => {
+    expect(scamLinksRule.evaluate(makeCtx('Va sur EXAMPLE.COM', ['example.com']))).not.toBeNull();
+  });
+
+  it('traite les entrées comme des littéraux, pas des regex', () => {
+    // `.` est un métacaractère regex : en littéral il ne matche que lui-même.
+    expect(scamLinksRule.evaluate(makeCtx('Va sur examplezcom', ['example.com']))).toBeNull();
+  });
+
+  it("ne déclenche pas sur une entrée absente du contenu", () => {
+    expect(scamLinksRule.evaluate(makeCtx('Message anodin', ['free-nitro.xyz']))).toBeNull();
   });
 });
 ```
@@ -1182,7 +1221,8 @@ git commit -m "feat(automod): règle scamLinks (regex builtin + patterns custom)
 3 patterns internes : discord.gift (nitro scam), discord-app.com
 (phishing), TLDs douteux (.ru/.tk/.ml/.ga/.cf/.gq). Whitelist des
 domaines de confiance (Discord, YouTube, GitHub, Twitter/X, Twitch).
-Patterns custom par guild via config.scamLinkPatterns. 8 tests verts.
+Liste noire custom par guild via config.scamLinkBlocklist (sous-chaînes
+littérales, pas de regex : pas de ReDoS sur le chemin chaud). 11 tests verts.
 
 Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"
 ```
@@ -1593,7 +1633,7 @@ Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"
 - Create: `apps/bot/src/modules/automod/index.ts`
 - Create: `apps/bot/src/modules/automod/index.test.ts`
 
-**Note :** les subcommands de la commande `/automod` permettent de voir et modifier la config. Voici les 6 subcommands :
+**Note :** les subcommands de la commande `/automod` permettent de voir et modifier la config. Voici les 9 subcommands :
 
 1. `status` (ephemeral) : affiche la config actuelle du guild.
 2. `rule <name> <on|off>` (ephemeral) : active/désactive une règle.
@@ -1601,10 +1641,18 @@ Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"
 4. `disable-channel <#channel>` (ephemeral) : ajoute un salon à `disabledChannels`.
 5. `enable-channel <#channel>` (ephemeral) : retire un salon de `disabledChannels`.
 6. `mute <on|off> <duration>` (ephemeral) : configure le mute.
+7. `scam-add <entry>` (ephemeral) : ajoute une sous-chaîne à `scamLinkBlocklist`.
+8. `scam-remove <entry>` (ephemeral) : retire une sous-chaîne de `scamLinkBlocklist`.
+9. `scam-list` (ephemeral) : affiche la liste noire custom.
+
+Les trois dernières valident l'entrée en amont (longueur, doublon, plafond)
+plutôt que de laisser `ctx.config.set` lever une `ZodError` : celle-ci
+laisserait l'interaction sans réponse et Discord afficherait « l'application
+n'a pas répondu ».
 
 **Permission :** `ManageGuild`.
 
-- [ ] **Step 1: Implémenter les 6 subcommands**
+- [ ] **Step 1: Implémenter les 9 subcommands**
 
 ```ts
 // apps/bot/src/modules/automod/commands/automod.ts
@@ -1626,7 +1674,7 @@ async function status(ctx: ModuleContext<AutomodConfig>, interaction: ChatInputC
     `**Mute automatique :** ${config.mute.enabled ? `oui (${config.mute.duration})` : 'non'}`,
     `**Rôles bypass :** ${config.bypassRoleIds.length === 0 ? '(aucun)' : config.bypassRoleIds.map((id) => `<@&${id}>`).join(', ')}`,
     `**Salons désactivés :** ${config.disabledChannels.length === 0 ? '(aucun)' : config.disabledChannels.map((id) => `<#${id}>`).join(', ')}`,
-    `**Patterns custom scamLinks :** ${config.scamLinkPatterns.length}`,
+    `**Liste noire custom :** ${config.scamLinkBlocklist.length} entrée(s) — voir \`/automod scam-list\``,
   ];
   await interaction.reply({ content: lines.join('\n'), flags: MessageFlags.Ephemeral });
 }
@@ -1693,6 +1741,80 @@ async function muteConfig(ctx: ModuleContext<AutomodConfig>, interaction: ChatIn
   await interaction.reply({ content: `Mute ${enabled ? 'activé' : 'désactivé'}${duration ? ` (${duration})` : ''}.`, flags: MessageFlags.Ephemeral });
 }
 
+/** Bornes dupliquées depuis `automodConfigSchema` pour répondre à l'admin
+ *  avant que `ctx.config.set` ne throw une ZodError illisible. */
+const BLOCKLIST_MIN_LENGTH = 4;
+const BLOCKLIST_MAX_LENGTH = 200;
+const BLOCKLIST_MAX_ENTRIES = 50;
+
+async function scamAdd(ctx: ModuleContext<AutomodConfig>, interaction: ChatInputCommandInteraction): Promise<void> {
+  const guildId = interaction.guildId;
+  if (guildId === null) return;
+  const entry = interaction.options.getString('entry', true).trim().toLowerCase();
+
+  if (entry.length < BLOCKLIST_MIN_LENGTH || entry.length > BLOCKLIST_MAX_LENGTH) {
+    await interaction.reply({
+      content:
+        `L'entrée doit faire entre ${BLOCKLIST_MIN_LENGTH} et ${BLOCKLIST_MAX_LENGTH} caractères. ` +
+        `Une entrée trop courte (\`com\`) matcherait presque tous les messages.`,
+      flags: MessageFlags.Ephemeral,
+    });
+    return;
+  }
+
+  const config = await ctx.config.get(guildId);
+  if (config.scamLinkBlocklist.includes(entry)) {
+    await interaction.reply({ content: `\`${entry}\` est déjà dans la liste noire.`, flags: MessageFlags.Ephemeral });
+    return;
+  }
+  if (config.scamLinkBlocklist.length >= BLOCKLIST_MAX_ENTRIES) {
+    await interaction.reply({
+      content: `La liste noire est pleine (${BLOCKLIST_MAX_ENTRIES} entrées). Retirez-en une avant d'ajouter.`,
+      flags: MessageFlags.Ephemeral,
+    });
+    return;
+  }
+
+  await ctx.config.set(guildId, { scamLinkBlocklist: [...config.scamLinkBlocklist, entry] });
+  await interaction.reply({
+    content:
+      `\`${entry}\` ajouté à la liste noire. Tout message contenant cette sous-chaîne ` +
+      `sera supprimé et son auteur mute.`,
+    flags: MessageFlags.Ephemeral,
+  });
+}
+
+async function scamRemove(ctx: ModuleContext<AutomodConfig>, interaction: ChatInputCommandInteraction): Promise<void> {
+  const guildId = interaction.guildId;
+  if (guildId === null) return;
+  const entry = interaction.options.getString('entry', true).trim().toLowerCase();
+  const config = await ctx.config.get(guildId);
+
+  if (!config.scamLinkBlocklist.includes(entry)) {
+    await interaction.reply({ content: `\`${entry}\` n'est pas dans la liste noire.`, flags: MessageFlags.Ephemeral });
+    return;
+  }
+
+  await ctx.config.set(guildId, { scamLinkBlocklist: config.scamLinkBlocklist.filter((e) => e !== entry) });
+  await interaction.reply({ content: `\`${entry}\` retiré de la liste noire.`, flags: MessageFlags.Ephemeral });
+}
+
+async function scamList(ctx: ModuleContext<AutomodConfig>, interaction: ChatInputCommandInteraction): Promise<void> {
+  const guildId = interaction.guildId;
+  if (guildId === null) return;
+  const config = await ctx.config.get(guildId);
+
+  if (config.scamLinkBlocklist.length === 0) {
+    await interaction.reply({ content: 'La liste noire custom est vide.', flags: MessageFlags.Ephemeral });
+    return;
+  }
+  const entries = config.scamLinkBlocklist.map((e) => `- ${e}`).join('\n');
+  await interaction.reply({
+    content: `**Liste noire custom (${config.scamLinkBlocklist.length}/${BLOCKLIST_MAX_ENTRIES}) :**\n\`\`\`\n${entries}\n\`\`\``,
+    flags: MessageFlags.Ephemeral,
+  });
+}
+
 const HANDLERS: Record<string, SubcommandHandler> = {
   status,
   rule: toggleRule,
@@ -1700,6 +1822,9 @@ const HANDLERS: Record<string, SubcommandHandler> = {
   'disable-channel': disableChannel,
   'enable-channel': enableChannel,
   mute: muteConfig,
+  'scam-add': scamAdd,
+  'scam-remove': scamRemove,
+  'scam-list': scamList,
 };
 
 export const automodCommand = {
@@ -1748,6 +1873,20 @@ export const automodCommand = {
         ))
         .addStringOption((o) => o.setName('duration').setDescription('Durée (ex: 15m, 1h, 7d)').setRequired(false).setMaxLength(32)),
     )
+    .addSubcommand((s) =>
+      s.setName('scam-add').setDescription('Ajoute une sous-chaîne à la liste noire custom')
+        .addStringOption((o) =>
+          o.setName('entry').setDescription('Sous-chaîne littérale (ex: free-nitro.xyz)').setRequired(true)
+            .setMinLength(BLOCKLIST_MIN_LENGTH).setMaxLength(BLOCKLIST_MAX_LENGTH),
+        ),
+    )
+    .addSubcommand((s) =>
+      s.setName('scam-remove').setDescription('Retire une sous-chaîne de la liste noire custom')
+        .addStringOption((o) =>
+          o.setName('entry').setDescription('Sous-chaîne à retirer').setRequired(true).setMaxLength(BLOCKLIST_MAX_LENGTH),
+        ),
+    )
+    .addSubcommand((s) => s.setName('scam-list').setDescription('Affiche la liste noire custom'))
     .toJSON(),
   execute: async (ctx: ModuleContext<AutomodConfig>, interaction: ChatInputCommandInteraction): Promise<void> => {
     const subcommand = interaction.options.getSubcommand();
@@ -1869,9 +2008,12 @@ describe('module automod', () => {
     expect(commandNamed('automod').data.default_member_permissions).toBe(PermissionFlagsBits.ManageGuild.toString());
   });
 
-  it('expose 6 subcommands', () => {
+  it('expose 9 subcommands', () => {
     const subs = commandNamed('automod').data.options;
-    expect(subs?.map((s) => s.name).sort()).toEqual(['bypass-role', 'disable-channel', 'enable-channel', 'mute', 'rule', 'status']);
+    expect(subs?.map((s) => s.name).sort()).toEqual([
+      'bypass-role', 'disable-channel', 'enable-channel', 'mute', 'rule',
+      'scam-add', 'scam-list', 'scam-remove', 'status',
+    ]);
   });
 
   it('expose le defaultConfig qui passe le schema', () => {
@@ -1913,12 +2055,13 @@ Expected: 248 (état actuel) + 56 (automod) = 304 tests verts.
 
 ```bash
 git add apps/bot/src/modules/automod/commands/automod.ts apps/bot/src/modules/automod/index.ts apps/bot/src/modules/automod/index.test.ts
-git commit -m "feat(automod): module manifest + commande /automod (6 subcommands)
+git commit -m "feat(automod): module manifest + commande /automod (9 subcommands)
 
 Le module init attache 3 listeners Discord (messageCreate, messageUpdate,
 messageDelete) et délègue au RuleEngine puis à applyActions. La
-commande /automod expose 6 subcommands : status, rule, bypass-role,
-disable-channel, enable-channel, mute. Permission ManageGuild. 6 tests
+commande /automod expose 9 subcommands : status, rule, bypass-role,
+disable-channel, enable-channel, mute, scam-add, scam-remove,
+scam-list. Permission ManageGuild. 6 tests
 du manifest + 56 tests au total dans le module.
 
 Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"
@@ -2025,7 +2168,7 @@ Puis mettre à jour `.superpowers/sdd/progress.md` avec la section D1.
 **Estimation totale :**
 - **10 commits** (1 par tâche, fréquents, TDD strict)
 - **56 tests nouveaux** (10 + 8 + 21 + 8 + 5 + 8 + 6 = 66 ; cible ≥ 65)
-- **1 commande slash** : `/automod` (6 subcommands)
+- **1 commande slash** : `/automod` (9 subcommands)
 - **6 règles** : 4 anti-spam + 1 anti-scam + 1 ghost-ping
 - **0 migration SQL**
 - **0 nouvelle dépendance npm**
