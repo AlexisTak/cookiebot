@@ -5,3 +5,6 @@ dist/
 *.log
 logs/
 .superpowers/
+
+# Cache du serveur MCP Serena
+.serena/
