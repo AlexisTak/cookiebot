@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchTarget } from '../../lib/permissions.js';
 import { createSanction } from '../../lib/createSanction.js';
 import type { ModerationConfig } from './config.js';
-import { apply } from './muteService.js';
+import { apply, remove } from './muteService.js';
 
 vi.mock('../../lib/permissions.js', () => ({
   fetchTarget: vi.fn(),
@@ -318,6 +318,104 @@ describe('MuteService.apply', () => {
     expect(logger.error).toHaveBeenCalledWith(
       expect.objectContaining({ error: expect.any(Error) }),
       'Sanction appliquée mais non enregistrée',
+    );
+  });
+});
+
+describe('MuteService.remove', () => {
+  const args = {
+    guildId: GUILD_ID,
+    targetUserId: TARGET_ID,
+    moderatorId: MOD_ID,
+    reason: 'excused',
+  };
+  const activeMute: Sanction = {
+    id: 'm-1',
+    guildId: GUILD_ID,
+    userId: TARGET_ID,
+    moderatorId: MOD_ID,
+    type: 'mute',
+    reason: 'spam',
+    durationSeconds: 3600,
+    deleteMessageDays: null,
+    createdAt: new Date('2026-07-10T11:00:00.000Z'),
+    expiresAt: new Date('2026-07-10T12:00:00.000Z'),
+  };
+
+  it('refuse si aucun mute actif', async () => {
+    const { ctx, guild } = makeDeps();
+    const target = makeMember(TARGET_ID, true);
+
+    const result = await remove(
+      { ctx, getConfig: () => Promise.resolve(config), now: () => FIXED_NOW, fetchGuild: () => Promise.resolve(guild) },
+      args,
+      guild.name,
+      target,
+      null,
+    );
+
+    expect(result).toBe('no_active_mute');
+    expect(target.roles.remove).not.toHaveBeenCalled();
+  });
+
+  it('retire le rôle si présent, ne crée pas de ligne sanction', async () => {
+    const { ctx, guild, logger } = makeDeps();
+    const target = makeMember(TARGET_ID, true);
+
+    const result = await remove(
+      { ctx, getConfig: () => Promise.resolve(config), now: () => FIXED_NOW, fetchGuild: () => Promise.resolve(guild) },
+      args,
+      guild.name,
+      target,
+      activeMute,
+    );
+
+    expect(target.roles.remove).toHaveBeenCalledWith(ROLE_ID, 'excused');
+    expect(mockCreate).not.toHaveBeenCalled(); // AUCUNE insertion
+    expect(result).toBe('role_removed');
+    expect(logger.info).toHaveBeenCalledWith(
+      expect.objectContaining({ muteId: 'm-1', userId: TARGET_ID, moderatorId: MOD_ID }),
+      'Mute levé',
+    );
+  });
+
+  it('log un info et continue si le rôle est déjà absent', async () => {
+    const { ctx, guild, logger } = makeDeps();
+    const target = makeMember(TARGET_ID, false);
+
+    const result = await remove(
+      { ctx, getConfig: () => Promise.resolve(config), now: () => FIXED_NOW, fetchGuild: () => Promise.resolve(guild) },
+      args,
+      guild.name,
+      target,
+      activeMute,
+    );
+
+    expect(target.roles.remove).not.toHaveBeenCalled();
+    expect(mockCreate).not.toHaveBeenCalled();
+    expect(result).toBe('role_removed');
+    expect(logger.info).toHaveBeenCalledWith(
+      expect.objectContaining({ muteId: 'm-1' }),
+      'Mute levé (rôle déjà absent)',
+    );
+  });
+
+  it("member_left si la cible n'est plus dans la guild (mais on loggue quand même)", async () => {
+    const { ctx, guild, logger } = makeDeps();
+
+    const result = await remove(
+      { ctx, getConfig: () => Promise.resolve(config), now: () => FIXED_NOW, fetchGuild: () => Promise.resolve(guild) },
+      args,
+      guild.name,
+      null,
+      activeMute,
+    );
+
+    expect(result).toBe('member_left');
+    expect(mockCreate).not.toHaveBeenCalled();
+    expect(logger.info).toHaveBeenCalledWith(
+      expect.objectContaining({ muteId: 'm-1' }),
+      'Mute levé (membre parti)',
     );
   });
 });
