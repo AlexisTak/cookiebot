@@ -1,0 +1,19 @@
+# Fins de ligne normalisées en LF, dans le dépôt ET dans la copie de travail.
+#
+# Sans ce fichier, `core.autocrlf=true` (le défaut de Git for Windows) écrit
+# des CRLF au checkout tandis que Git stocke des LF. Prettier attend des LF
+# (`endOfLine: "lf"`, son défaut) : `prettier --check .` échouait alors sur
+# la totalité du dépôt, y compris sur `.prettierrc.json` lui-même.
+#
+# `eol=lf` l'emporte sur la config locale de chaque poste : le réglage suit
+# le dépôt, pas la machine.
+* text=auto eol=lf
+
+# Fichiers binaires : jamais de conversion.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary

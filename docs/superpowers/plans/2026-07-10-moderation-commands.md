@@ -25,15 +25,15 @@
 
 ## Structure des fichiers
 
-| Fichier | Responsabilité |
-| ------- | -------------- |
-| `apps/bot/src/lib/createSanction.ts` | *(déplacé)* Publisher sanction — helper, pas un module. |
-| `apps/bot/src/lib/permissions.ts` | `assertCanModerate`, `ModerationError`, `ModerationRefusal`. Pur, sans dépendance au module. |
-| `apps/bot/src/modules/moderation/specs.ts` | `SanctionSpec` + les 3 specs déclaratives (`warnSpec`, `kickSpec`, `banSpec`). |
-| `apps/bot/src/modules/moderation/dm.ts` | `tryDm` — best-effort, ne lève jamais, rend `boolean`. |
-| `apps/bot/src/modules/moderation/pipeline.ts` | `executeSanction` — la séquence, et elle seule. |
-| `apps/bot/src/modules/moderation/history.ts` | `/history` — lecture seule, hors pipeline. |
-| `apps/bot/src/modules/moderation/index.ts` | Le `Module` : 4 commandes, config vide. |
+| Fichier                                       | Responsabilité                                                                               |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `apps/bot/src/lib/createSanction.ts`          | _(déplacé)_ Publisher sanction — helper, pas un module.                                      |
+| `apps/bot/src/lib/permissions.ts`             | `assertCanModerate`, `ModerationError`, `ModerationRefusal`. Pur, sans dépendance au module. |
+| `apps/bot/src/modules/moderation/specs.ts`    | `SanctionSpec` + les 3 specs déclaratives (`warnSpec`, `kickSpec`, `banSpec`).               |
+| `apps/bot/src/modules/moderation/dm.ts`       | `tryDm` — best-effort, ne lève jamais, rend `boolean`.                                       |
+| `apps/bot/src/modules/moderation/pipeline.ts` | `executeSanction` — la séquence, et elle seule.                                              |
+| `apps/bot/src/modules/moderation/history.ts`  | `/history` — lecture seule, hors pipeline.                                                   |
+| `apps/bot/src/modules/moderation/index.ts`    | Le `Module` : 4 commandes, config vide.                                                      |
 
 ---
 
@@ -42,12 +42,14 @@
 **Pourquoi d'abord :** `loadModules(dir)` importe `<dir>/<sous-dossier>/index.ts` pour **chaque** sous-dossier. `apps/bot/src/modules/sanctions/` n'a pas d'`index.ts` : le bot lève `ERR_MODULE_NOT_FOUND` au boot. Invisible au typecheck (import dynamique) et à la suite de tests actuelle. `createSanction` est un helper, pas un module : sa place est `lib/`.
 
 **Files:**
+
 - Create: `apps/bot/src/lib/createSanction.ts` (contenu déplacé, inchangé)
 - Create: `apps/bot/src/lib/createSanction.test.ts` (contenu déplacé, import corrigé)
 - Delete: `apps/bot/src/modules/sanctions/createSanction.ts`, `apps/bot/src/modules/sanctions/createSanction.test.ts`, et le dossier `apps/bot/src/modules/sanctions/`
 - Test: `apps/bot/src/core/registry.test.ts` (ajout d'un test)
 
 **Interfaces:**
+
 - Consomme : rien.
 - Produit : `createSanction(ctx: ModuleContext, input: CreateSanction): Promise<Sanction>`, désormais importable via `../../lib/createSanction.js` depuis un module.
 
@@ -123,10 +125,12 @@ Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"
 ## Task 2 : Le helper de permissions
 
 **Files:**
+
 - Create: `apps/bot/src/lib/permissions.ts`
 - Test: `apps/bot/src/lib/permissions.test.ts`
 
 **Interfaces:**
+
 - Consomme : rien (pur, hors types discord.js).
 - Produit :
   - `type ModerationRefusal = 'self' | 'bot_self' | 'guild_owner' | 'bot_missing_perm' | 'bot_hierarchy' | 'mod_hierarchy'`
@@ -172,7 +176,8 @@ function guild(opts: { me: GuildMember | null; ownerId?: string }): Guild {
     members: { me: opts.me },
     roles: {
       // discord.js : différence de positions, 0 si égales.
-      comparePositions: (a: { position: number }, b: { position: number }) => a.position - b.position,
+      comparePositions: (a: { position: number }, b: { position: number }) =>
+        a.position - b.position,
     },
   } as unknown as Guild;
 }
@@ -186,7 +191,7 @@ function refusalOf(fn: () => void): string {
     if (error instanceof ModerationError) return error.refusal;
     throw error;
   }
-  throw new Error('assertCanModerate a autorisé alors qu\'un refus était attendu');
+  throw new Error("assertCanModerate a autorisé alors qu'un refus était attendu");
 }
 
 describe('assertCanModerate', () => {
@@ -384,12 +389,7 @@ import type { Guild, GuildMember } from 'discord.js';
  * information qu'il ne pouvait pas déjà voir dans le client Discord.
  */
 export type ModerationRefusal =
-  | 'self'
-  | 'bot_self'
-  | 'guild_owner'
-  | 'bot_missing_perm'
-  | 'bot_hierarchy'
-  | 'mod_hierarchy';
+  'self' | 'bot_self' | 'guild_owner' | 'bot_missing_perm' | 'bot_hierarchy' | 'mod_hierarchy';
 
 export const REFUSAL_MESSAGES: Record<ModerationRefusal, string> = {
   self: 'Tu ne peux pas te sanctionner toi-même.',
@@ -500,10 +500,12 @@ Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"
 ## Task 3 : Les specs déclaratives
 
 **Files:**
+
 - Create: `apps/bot/src/modules/moderation/specs.ts`
 - Test: `apps/bot/src/modules/moderation/specs.test.ts`
 
 **Interfaces:**
+
 - Consomme : rien.
 - Produit :
   - `type StatelessSanctionType = 'warn' | 'kick' | 'ban'`
@@ -678,10 +680,12 @@ Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"
 ## Task 4 : `tryDm` — best-effort, ne lève jamais
 
 **Files:**
+
 - Create: `apps/bot/src/modules/moderation/dm.ts`
 - Test: `apps/bot/src/modules/moderation/dm.test.ts`
 
 **Interfaces:**
+
 - Consomme : `StatelessSanctionType` de `./specs.js`.
 - Produit : `tryDm(args: { client: Client; logger: Logger; userId: string; guildName: string; type: StatelessSanctionType; reason: string }): Promise<boolean>`
 
@@ -724,7 +728,7 @@ describe('tryDm', () => {
     expect(await tryDm({ ...base, client: clientWith(send) })).toBe(false);
   });
 
-  it('rend false quand le fetch de l\'utilisateur échoue, sans lever', async () => {
+  it("rend false quand le fetch de l'utilisateur échoue, sans lever", async () => {
     const client = {
       users: { fetch: vi.fn().mockRejectedValue(new Error('Unknown User')) },
     } as unknown as Client;
@@ -732,10 +736,14 @@ describe('tryDm', () => {
   });
 
   // Jamais de catch vide : l'échec est tracé.
-  it('loggue l\'échec', async () => {
+  it("loggue l'échec", async () => {
     const warn = vi.fn();
     const send = vi.fn().mockRejectedValue(new Error('closed'));
-    await tryDm({ ...base, logger: { ...logger, warn } as unknown as Logger, client: clientWith(send) });
+    await tryDm({
+      ...base,
+      logger: { ...logger, warn } as unknown as Logger,
+      client: clientWith(send),
+    });
     expect(warn).toHaveBeenCalled();
   });
 });
@@ -822,10 +830,12 @@ Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"
 Le cœur du sous-projet, et donc l'essentiel des tests.
 
 **Files:**
+
 - Create: `apps/bot/src/modules/moderation/pipeline.ts`
 - Test: `apps/bot/src/modules/moderation/pipeline.test.ts`
 
 **Interfaces:**
+
 - Consomme :
   - `assertCanModerate`, `ModerationError`, `REFUSAL_MESSAGES` de `../../lib/permissions.js`
   - `createSanction` de `../../lib/createSanction.js`
@@ -882,7 +892,8 @@ function harness(o: HarnessOpts = {}) {
     },
     bans: { create: vi.fn() },
     roles: {
-      comparePositions: (a: { position: number }, b: { position: number }) => a.position - b.position,
+      comparePositions: (a: { position: number }, b: { position: number }) =>
+        a.position - b.position,
     },
   };
 
@@ -964,7 +975,7 @@ describe('executeSanction', () => {
     expect(calls.indexOf('tryDm')).toBeLessThan(calls.indexOf('apply'));
   });
 
-  it('un DM en échec n\'empêche pas la sanction', async () => {
+  it("un DM en échec n'empêche pas la sanction", async () => {
     vi.mocked(tryDm).mockResolvedValue(false);
     const h = harness();
     await executeSanction(h.ctx, h.interaction, h.spec, opts);
@@ -987,7 +998,7 @@ describe('executeSanction', () => {
     expect(calls.indexOf('upsert')).toBeLessThan(calls.indexOf('createSanction'));
   });
 
-  it('insertion en échec → action faite, modérateur prévenu, pas d\'exception', async () => {
+  it("insertion en échec → action faite, modérateur prévenu, pas d'exception", async () => {
     vi.mocked(createSanction).mockRejectedValue(new Error('FK violation'));
     const h = harness();
     await expect(executeSanction(h.ctx, h.interaction, h.spec, opts)).resolves.toBeUndefined();
@@ -1010,7 +1021,10 @@ describe('executeSanction', () => {
 
   it('cible absente + requiresPresentMember=false → hackban autorisé', async () => {
     const notFound = Object.assign(new Error('Unknown Member'), { code: 10007 });
-    const h = harness({ requiresPresentMember: false, fetchTarget: () => Promise.reject(notFound) });
+    const h = harness({
+      requiresPresentMember: false,
+      fetchTarget: () => Promise.reject(notFound),
+    });
     await executeSanction(h.ctx, h.interaction, h.spec, opts);
     expect(h.spec.apply).toHaveBeenCalled();
   });
@@ -1184,17 +1198,24 @@ export async function executeSanction(
 
   const verb = { warn: 'averti', kick: 'expulsé', ban: 'banni' }[spec.type];
   const notes: string[] = [];
-  if (!dmDelivered) notes.push('la personne n\'a pas pu être prévenue en DM');
+  if (!dmDelivered) notes.push("la personne n'a pas pu être prévenue en DM");
 
   try {
     // `sanction.guild_id references guild(id)` : sans cet upsert, l'insertion
     // viole la contrainte de clé étrangère sur un serveur jamais vu.
     await ctx.db.guild.upsert(guild.id, guild.name);
-    await createSanction(ctx, buildInput(spec, {
-      guildId: guild.id,
-      userId: targetUser.id,
-      moderatorId: interaction.user.id,
-    }, opts));
+    await createSanction(
+      ctx,
+      buildInput(
+        spec,
+        {
+          guildId: guild.id,
+          userId: targetUser.id,
+          moderatorId: interaction.user.id,
+        },
+        opts,
+      ),
+    );
   } catch (error) {
     ctx.logger.error(
       { error, type: spec.type, userId: targetUser.id },
@@ -1249,10 +1270,12 @@ Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"
 ## Task 6 : `/history` — lecture seule
 
 **Files:**
+
 - Create: `apps/bot/src/modules/moderation/history.ts`
 - Test: `apps/bot/src/modules/moderation/history.test.ts`
 
 **Interfaces:**
+
 - Consomme : `ctx.db.sanction.listByUser(guildId, userId, limit)`.
 - Produit :
   - `buildHistoryEmbed(userId: string, sanctions: Sanction[]): EmbedBuilder`
@@ -1305,7 +1328,7 @@ describe('buildHistoryEmbed', () => {
   it('tronque un motif très long', () => {
     const long = { ...warn, reason: 'x'.repeat(500) };
     const embed = buildHistoryEmbed(USER_ID, [long]).toJSON();
-    expect((embed.fields?.[0]?.value.length ?? 0)).toBeLessThan(1024);
+    expect(embed.fields?.[0]?.value.length ?? 0).toBeLessThan(1024);
   });
 });
 ```
@@ -1409,11 +1432,13 @@ Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"
 ## Task 7 : Le module et ses 4 commandes
 
 **Files:**
+
 - Create: `apps/bot/src/modules/moderation/index.ts`
 - Test: `apps/bot/src/modules/moderation/index.test.ts`
 - Modify: `README.md` (section modules)
 
 **Interfaces:**
+
 - Consomme : `executeSanction` (`./pipeline.js`), `handleHistory` (`./history.js`), `warnSpec`/`kickSpec`/`banSpec` (`./specs.js`).
 - Produit : `export default moderation: Module<Record<string, never>>`.
 
@@ -1449,7 +1474,7 @@ describe('module moderation', () => {
     ]);
   });
 
-  it('n\'a aucune config', () => {
+  it("n'a aucune config", () => {
     expect(moderation.defaultConfig).toEqual({});
   });
 
@@ -1473,8 +1498,7 @@ describe('module moderation', () => {
   // Plafond de l'API Discord, déjà encodé dans createSanctionSchema.
   it('delete_days est borné 0..7 sur ban', () => {
     const option = commandNamed('ban').data.options?.find((o) => o.name === 'delete_days') as
-      | { min_value?: number; max_value?: number; required?: boolean }
-      | undefined;
+      { min_value?: number; max_value?: number; required?: boolean } | undefined;
     expect(option?.min_value).toBe(0);
     expect(option?.max_value).toBe(7);
     expect(option?.required ?? false).toBe(false);
