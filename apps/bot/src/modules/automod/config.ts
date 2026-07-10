@@ -27,32 +27,31 @@ export const automodConfigSchema = z.object({
     })
     .default({}),
   /**
-   * Liste noire custom (regex strings, max 200 chars chacune).
+   * Liste noire custom : sous-chaînes littérales, pas des regex.
    *
-   * Le pattern est validé ici, à la frontière, plutôt qu'au moment où la règle
-   * l'exécute : `scamLinksRule` est une fonction pure sans accès au logger, donc
-   * une regex invalide y serait avalée en silence et la règle ne se déclencherait
-   * jamais sans que personne ne le sache. En refusant à l'écriture, l'admin voit
-   * l'erreur immédiatement dans la réponse de `/automod`.
+   * Une regex fournie par un admin serait compilée et exécutée contre le contenu
+   * de chaque message, sur un process partagé entre toutes les guilds : une regex
+   * à backtracking catastrophique (`(a+)+$`) y bloquerait l'event loop pour tout
+   * le monde. Une sous-chaîne littérale se compare en temps linéaire, donc le
+   * problème n'existe pas par construction.
+   *
+   * Les entrées sont normalisées (trim + lowercase) pour que la comparaison dans
+   * `scamLinksRule` puisse être une simple `includes` sur le contenu lowercase.
+   *
+   * `min(4)` évite qu'une entrée trop courte (`com`, `.fr`) ne matche presque
+   * tous les messages : la règle supprime et mute, donc une entrée trop large
+   * provoquerait un mute de masse. `max(50)` borne le coût de la boucle sur le
+   * chemin chaud.
    */
-  scamLinkPatterns: z
+  scamLinkBlocklist: z
     .array(
       z
         .string()
-        .min(1)
-        .max(200)
-        .refine(
-          (pattern) => {
-            try {
-              new RegExp(pattern);
-              return true;
-            } catch {
-              return false;
-            }
-          },
-          { message: 'regex invalide' },
-        ),
+        .transform((s) => s.trim().toLowerCase())
+        .pipe(z.string().min(4).max(200)),
     )
+    .max(50)
+    .transform((entries) => [...new Set(entries)])
     .default([]),
 });
 
@@ -70,5 +69,5 @@ export const automodDefaultConfig: AutomodConfig = {
     ghostPing: true,
   },
   mute: { enabled: true, duration: '15m' },
-  scamLinkPatterns: [],
+  scamLinkBlocklist: [],
 };

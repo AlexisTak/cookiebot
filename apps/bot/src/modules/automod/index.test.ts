@@ -23,9 +23,12 @@ describe('module automod', () => {
     expect(commandNamed('automod').data.default_member_permissions).toBe(PermissionFlagsBits.ManageGuild.toString());
   });
 
-  it('expose 6 subcommands', () => {
+  it('expose 9 subcommands', () => {
     const subs = commandNamed('automod').data.options;
-    expect(subs?.map((s) => s.name).sort()).toEqual(['bypass-role', 'disable-channel', 'enable-channel', 'mute', 'rule', 'status']);
+    expect(subs?.map((s) => s.name).sort()).toEqual([
+      'bypass-role', 'disable-channel', 'enable-channel', 'mute', 'rule',
+      'scam-add', 'scam-list', 'scam-remove', 'status',
+    ]);
   });
 
   it('init est une fonction', () => {

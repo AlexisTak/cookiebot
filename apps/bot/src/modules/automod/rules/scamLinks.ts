@@ -27,31 +27,24 @@ export const scamLinksRule: Rule = {
       }
     }
 
-    // Teste les patterns custom (sur le contenu brut).
-    for (const pattern of ctx.config.scamLinkPatterns) {
-      try {
-        const customRegex = new RegExp(pattern, 'i');
-        if (customRegex.test(content)) {
-          return {
-            rule: 'scamLinks',
-            severity: 'high',
-            reason: `Pattern custom déclenché : ${pattern}`,
-            deleteMessage: true,
-            muteRecommended: true,
-          };
-        }
-      } catch {
-        // `automodConfigSchema` refuse déjà les regex qui ne compilent pas, donc
-        // ce catch ne devrait jamais se déclencher. Il reste pour les lignes
-        // écrites en base avant cette validation : une regex morte doit ignorer
-        // ce pattern, pas faire tomber l'automod pour tout le serveur. La règle
-        // est pure (pas de `ctx.logger`), d'où l'absence de log ici.
-      }
+    // Teste la liste noire custom. Ce sont des sous-chaînes littérales, jamais
+    // des regex : `includes` est linéaire, donc pas de ReDoS possible sur le
+    // chemin chaud. Les entrées sont déjà trim + lowercase (cf. `config.ts`).
+    const haystack = content.toLowerCase();
+    const hit = ctx.config.scamLinkBlocklist.find((entry) => haystack.includes(entry));
+    if (hit !== undefined) {
+      return {
+        rule: 'scamLinks',
+        severity: 'high',
+        reason: `Entrée de la liste noire détectée : ${hit}`,
+        deleteMessage: true,
+        muteRecommended: true,
+      };
     }
 
-    // Aucune correspondance sur les patterns builtin ni custom : on ne signale
-    // pas. Les builtin couvrent les scams connus ; un domaine inconnu non matché
-    // par un pattern n'est pas une preuve de scam.
+    // Aucune correspondance sur les patterns builtin ni sur la liste noire : on
+    // ne signale pas. Les builtin couvrent les scams connus ; un domaine inconnu
+    // non matché n'est pas une preuve de scam.
     return null;
   },
 };

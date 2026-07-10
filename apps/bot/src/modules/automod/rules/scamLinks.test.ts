@@ -5,12 +5,12 @@ import { scamLinksRule } from './scamLinks.js';
 import { automodConfigSchema } from '../config.js';
 import type { RuleContext } from './type.js';
 
-function makeCtx(content: string, scamLinkPatterns: string[] = []): RuleContext {
+function makeCtx(content: string, scamLinkBlocklist: string[] = []): RuleContext {
   return {
     message: { content } as Message,
     author: {} as never,
     guild: {} as never,
-    config: automodConfigSchema.parse({ scamLinkPatterns }),
+    config: automodConfigSchema.parse({ scamLinkBlocklist }),
   };
 }
 
@@ -46,9 +46,23 @@ describe('scamLinksRule', () => {
     expect(scamLinksRule.evaluate(makeCtx('https://free-nitro.tk/claim'))).not.toBeNull();
   });
 
-  it('détecte un pattern custom', () => {
-    const out = scamLinksRule.evaluate(makeCtx('Va sur example.com', ['example\\.com']));
+  it('détecte une entrée de la liste noire custom', () => {
+    const out = scamLinksRule.evaluate(makeCtx('Va sur example.com', ['example.com']));
     expect(out).not.toBeNull();
-    expect(out?.reason).toContain('example\\.com');
+    expect(out?.reason).toContain('example.com');
+  });
+
+  it('compare la liste noire sans tenir compte de la casse', () => {
+    expect(scamLinksRule.evaluate(makeCtx('Va sur EXAMPLE.COM', ['example.com']))).not.toBeNull();
+  });
+
+  it('traite les entrées comme des littéraux, pas des regex', () => {
+    // `.` est un métacaractère regex : en littéral il ne matche que lui-même.
+    // Sans ça, `examplezcom` déclencherait un faux positif.
+    expect(scamLinksRule.evaluate(makeCtx('Va sur examplezcom', ['example.com']))).toBeNull();
+  });
+
+  it("ne déclenche pas sur une entrée absente du contenu", () => {
+    expect(scamLinksRule.evaluate(makeCtx('Message anodin', ['free-nitro.xyz']))).toBeNull();
   });
 });

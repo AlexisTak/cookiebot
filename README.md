@@ -150,7 +150,7 @@ chaque suppression.
 - **anti-spam** : > 5 mentions, > 70 % de majuscules (sur > 20 chars),
   ≥ 10 caractères identiques, ≥ 3 lignes quasi-identiques
 - **anti-scam** : discord.gift, discord-app.com, TLDs douteux
-  (.ru/.tk/.ml/.ga/.cf/.gq), liste noire custom
+  (.ru/.tk/.ml/.ga/.cf/.gq), plus une liste noire custom par serveur
 - **ghost-ping** : `@everyone`/`@here` supprimé dans les 5 secondes
 
 **Actions appliquées (best-effort) :**
@@ -161,5 +161,21 @@ chaque suppression.
 
 **Exemptions :** les bots sont toujours ignorés, les rôles bypass sont
 configurables, et chaque salon peut être désactivé individuellement (opt-out).
+
+**Liste noire custom :** ce sont des **sous-chaînes littérales**, pas des
+regex — `free-nitro.xyz` matche, `free.*\.xyz` est traité comme du texte brut.
+La comparaison est insensible à la casse. Ce choix est délibéré : une regex
+fournie par un admin serait exécutée contre chaque message sur un process
+partagé entre toutes les guilds, où un backtracking catastrophique bloquerait
+l'event loop pour tout le monde.
+
+Une entrée fait au moins 4 caractères (`com` matcherait presque tout, et la
+règle supprime puis mute), au plus 200, et la liste est plafonnée à 50 entrées.
+
+```bash
+/automod scam-add free-nitro.xyz    # ajoute une entrée
+/automod scam-remove free-nitro.xyz # retire une entrée
+/automod scam-list                  # affiche la liste
+```
 
 **Configuration :** commande `/automod` (permission `ManageGuild`).

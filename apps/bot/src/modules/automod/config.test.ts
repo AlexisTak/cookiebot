@@ -10,7 +10,7 @@ describe('automodConfigSchema', () => {
     expect(parsed.rules.massMention).toBe(true);
     expect(parsed.mute.enabled).toBe(true);
     expect(parsed.mute.duration).toBe('15m');
-    expect(parsed.scamLinkPatterns).toEqual([]);
+    expect(parsed.scamLinkBlocklist).toEqual([]);
   });
 
   it('valide le defaultConfig tel quel', () => {
@@ -33,32 +33,43 @@ describe('automodConfigSchema', () => {
     expect(() => automodConfigSchema.parse({ mute: { duration } })).not.toThrow();
   });
 
-  it('accepte une liste custom de patterns scamLink', () => {
+  it('accepte une liste noire custom', () => {
     const parsed = automodConfigSchema.parse({
-      scamLinkPatterns: ['malicious\\.example', 'phish[0-9]+\\.com'],
+      scamLinkBlocklist: ['malicious.example', 'free-nitro.xyz'],
     });
-    expect(parsed.scamLinkPatterns).toHaveLength(2);
+    expect(parsed.scamLinkBlocklist).toHaveLength(2);
   });
 
-  it('rejette un pattern vide', () => {
-    expect(() => automodConfigSchema.parse({ scamLinkPatterns: [''] })).toThrow();
+  it('normalise les entrées (trim + lowercase)', () => {
+    const parsed = automodConfigSchema.parse({ scamLinkBlocklist: ['  FREE-Nitro.XYZ  '] });
+    expect(parsed.scamLinkBlocklist).toEqual(['free-nitro.xyz']);
   });
 
-  it('rejette un pattern > 200 chars', () => {
-    const longPattern = 'a'.repeat(201);
-    expect(() => automodConfigSchema.parse({ scamLinkPatterns: [longPattern] })).toThrow();
+  it('déduplique les entrées après normalisation', () => {
+    const parsed = automodConfigSchema.parse({
+      scamLinkBlocklist: ['free-nitro.xyz', 'FREE-NITRO.XYZ', ' free-nitro.xyz '],
+    });
+    expect(parsed.scamLinkBlocklist).toEqual(['free-nitro.xyz']);
   });
 
-  it('rejette un pattern qui ne compile pas comme regex', () => {
-    // Sans cette validation, la règle avalerait la regex morte en silence et ne
-    // se déclencherait jamais, sans que l'admin en soit informé.
-    expect(() => automodConfigSchema.parse({ scamLinkPatterns: ['[unclosed'] })).toThrow();
-    expect(() => automodConfigSchema.parse({ scamLinkPatterns: ['a{2,1}'] })).toThrow();
+  it('rejette une entrée vide', () => {
+    expect(() => automodConfigSchema.parse({ scamLinkBlocklist: [''] })).toThrow();
   });
 
-  it('accepte un pattern regex valide', () => {
-    const parsed = automodConfigSchema.parse({ scamLinkPatterns: ['free-nitro\\.[a-z]+'] });
-    expect(parsed.scamLinkPatterns).toEqual(['free-nitro\\.[a-z]+']);
+  it('rejette une entrée < 4 chars', () => {
+    // `com` matcherait presque tous les messages : la règle supprime et mute,
+    // donc une entrée trop large provoquerait un mute de masse.
+    expect(() => automodConfigSchema.parse({ scamLinkBlocklist: ['com'] })).toThrow();
+  });
+
+  it('rejette une entrée > 200 chars', () => {
+    expect(() => automodConfigSchema.parse({ scamLinkBlocklist: ['a'.repeat(201)] })).toThrow();
+  });
+
+  it('rejette une liste noire de plus de 50 entrées', () => {
+    // Borne le coût de la boucle sur le chemin chaud (chaque message).
+    const tooMany = Array.from({ length: 51 }, (_, i) => `entry-${i}.xyz`);
+    expect(() => automodConfigSchema.parse({ scamLinkBlocklist: tooMany })).toThrow();
   });
 
   it('accepte désactiver une règle spécifique', () => {

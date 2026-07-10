@@ -23,7 +23,7 @@ async function status(ctx: ModuleContext<AutomodConfig>, interaction: ChatInputC
     `**Mute automatique :** ${config.mute.enabled ? `oui (${config.mute.duration})` : 'non'}`,
     `**Rôles bypass :** ${config.bypassRoleIds.length === 0 ? '(aucun)' : config.bypassRoleIds.map((id) => `<@&${id}>`).join(', ')}`,
     `**Salons désactivés :** ${config.disabledChannels.length === 0 ? '(aucun)' : config.disabledChannels.map((id) => `<#${id}>`).join(', ')}`,
-    `**Patterns custom scamLinks :** ${config.scamLinkPatterns.length}`,
+    `**Liste noire custom :** ${config.scamLinkBlocklist.length} entrée(s) — voir \`/automod scam-list\``,
   ];
   await interaction.reply({ content: lines.join('\n'), flags: MessageFlags.Ephemeral });
 }
@@ -84,6 +84,80 @@ async function muteConfig(ctx: ModuleContext<AutomodConfig>, interaction: ChatIn
   await interaction.reply({ content: `Mute ${enabled ? 'activé' : 'désactivé'}${duration ? ` (${duration})` : ''}.`, flags: MessageFlags.Ephemeral });
 }
 
+/** Bornes dupliquées depuis `automodConfigSchema` pour répondre à l'admin
+ *  avant que `ctx.config.set` ne throw une ZodError illisible. */
+const BLOCKLIST_MIN_LENGTH = 4;
+const BLOCKLIST_MAX_LENGTH = 200;
+const BLOCKLIST_MAX_ENTRIES = 50;
+
+async function scamAdd(ctx: ModuleContext<AutomodConfig>, interaction: ChatInputCommandInteraction): Promise<void> {
+  const guildId = interaction.guildId;
+  if (guildId === null) return;
+  const entry = interaction.options.getString('entry', true).trim().toLowerCase();
+
+  if (entry.length < BLOCKLIST_MIN_LENGTH || entry.length > BLOCKLIST_MAX_LENGTH) {
+    await interaction.reply({
+      content:
+        `L'entrée doit faire entre ${BLOCKLIST_MIN_LENGTH} et ${BLOCKLIST_MAX_LENGTH} caractères. ` +
+        `Une entrée trop courte (\`com\`) matcherait presque tous les messages.`,
+      flags: MessageFlags.Ephemeral,
+    });
+    return;
+  }
+
+  const config = await ctx.config.get(guildId);
+  if (config.scamLinkBlocklist.includes(entry)) {
+    await interaction.reply({ content: `\`${entry}\` est déjà dans la liste noire.`, flags: MessageFlags.Ephemeral });
+    return;
+  }
+  if (config.scamLinkBlocklist.length >= BLOCKLIST_MAX_ENTRIES) {
+    await interaction.reply({
+      content: `La liste noire est pleine (${BLOCKLIST_MAX_ENTRIES} entrées). Retirez-en une avant d'ajouter.`,
+      flags: MessageFlags.Ephemeral,
+    });
+    return;
+  }
+
+  await ctx.config.set(guildId, { scamLinkBlocklist: [...config.scamLinkBlocklist, entry] });
+  await interaction.reply({
+    content:
+      `\`${entry}\` ajouté à la liste noire. Tout message contenant cette sous-chaîne ` +
+      `sera supprimé et son auteur mute.`,
+    flags: MessageFlags.Ephemeral,
+  });
+}
+
+async function scamRemove(ctx: ModuleContext<AutomodConfig>, interaction: ChatInputCommandInteraction): Promise<void> {
+  const guildId = interaction.guildId;
+  if (guildId === null) return;
+  const entry = interaction.options.getString('entry', true).trim().toLowerCase();
+  const config = await ctx.config.get(guildId);
+
+  if (!config.scamLinkBlocklist.includes(entry)) {
+    await interaction.reply({ content: `\`${entry}\` n'est pas dans la liste noire.`, flags: MessageFlags.Ephemeral });
+    return;
+  }
+
+  await ctx.config.set(guildId, { scamLinkBlocklist: config.scamLinkBlocklist.filter((e) => e !== entry) });
+  await interaction.reply({ content: `\`${entry}\` retiré de la liste noire.`, flags: MessageFlags.Ephemeral });
+}
+
+async function scamList(ctx: ModuleContext<AutomodConfig>, interaction: ChatInputCommandInteraction): Promise<void> {
+  const guildId = interaction.guildId;
+  if (guildId === null) return;
+  const config = await ctx.config.get(guildId);
+
+  if (config.scamLinkBlocklist.length === 0) {
+    await interaction.reply({ content: 'La liste noire custom est vide.', flags: MessageFlags.Ephemeral });
+    return;
+  }
+  const entries = config.scamLinkBlocklist.map((e) => `- ${e}`).join('\n');
+  await interaction.reply({
+    content: `**Liste noire custom (${config.scamLinkBlocklist.length}/${BLOCKLIST_MAX_ENTRIES}) :**\n\`\`\`\n${entries}\n\`\`\``,
+    flags: MessageFlags.Ephemeral,
+  });
+}
+
 const HANDLERS: Record<string, SubcommandHandler> = {
   status,
   rule: toggleRule,
@@ -91,6 +165,9 @@ const HANDLERS: Record<string, SubcommandHandler> = {
   'disable-channel': disableChannel,
   'enable-channel': enableChannel,
   mute: muteConfig,
+  'scam-add': scamAdd,
+  'scam-remove': scamRemove,
+  'scam-list': scamList,
 };
 
 export const automodCommand = {
@@ -139,6 +216,20 @@ export const automodCommand = {
         ))
         .addStringOption((o) => o.setName('duration').setDescription('Durée (ex: 15m, 1h, 7d)').setRequired(false).setMaxLength(32)),
     )
+    .addSubcommand((s) =>
+      s.setName('scam-add').setDescription('Ajoute une sous-chaîne à la liste noire custom')
+        .addStringOption((o) =>
+          o.setName('entry').setDescription('Sous-chaîne littérale (ex: free-nitro.xyz)').setRequired(true)
+            .setMinLength(BLOCKLIST_MIN_LENGTH).setMaxLength(BLOCKLIST_MAX_LENGTH),
+        ),
+    )
+    .addSubcommand((s) =>
+      s.setName('scam-remove').setDescription('Retire une sous-chaîne de la liste noire custom')
+        .addStringOption((o) =>
+          o.setName('entry').setDescription('Sous-chaîne à retirer').setRequired(true).setMaxLength(BLOCKLIST_MAX_LENGTH),
+        ),
+    )
+    .addSubcommand((s) => s.setName('scam-list').setDescription('Affiche la liste noire custom'))
     .toJSON(),
   execute: async (ctx: ModuleContext<AutomodConfig>, interaction: ChatInputCommandInteraction): Promise<void> => {
     const subcommand = interaction.options.getSubcommand();
