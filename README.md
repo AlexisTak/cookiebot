@@ -44,7 +44,7 @@ et doit être réveillé à la main depuis la console.
 | Module       | Rôle                                                                      |
 | ------------ | ------------------------------------------------------------------------- |
 | `ping`       | Commande `/ping`. Sert de gabarit à la convention Module.                 |
-| `moderation` | Commandes `/warn`, `/kick`, `/ban`, `/history` (vérifs permissions + DB). |
+| `moderation` | Commandes `/warn`, `/kick`, `/ban`, `/history`, `/mute`, `/unmute`.       |
 | `mod-logs`   | Poste des embeds de log de modération dans un salon configuré.            |
 
 ### `mod-logs`
@@ -83,7 +83,7 @@ qu'une nouvelle sanction n'est pas créée.
 
 ### `moderation`
 
-Quatre slash commands sans état : `/warn`, `/kick`, `/ban`, `/history`.
+Six slash commands : `/warn`, `/kick`, `/ban`, `/history`, `/mute`, `/unmute`.
 Permissions requises par commande, via `setDefaultMemberPermissions` (Discord
 masque la commande aux non-habilités _et_ refuse l'appel côté serveur — pas
 besoin d'un second rideau) :
@@ -94,14 +94,27 @@ besoin d'un second rideau) :
 | `/kick`    | `KickMembers`     | Expulsion.                       |
 | `/ban`     | `BanMembers`      | Bannissement (hackban autorisé). |
 | `/history` | `ModerateMembers` | Lecture de l'historique.         |
+| `/mute`    | `ModerateMembers` | Exclusion temporaire via rôle.   |
+| `/unmute`  | `ModerateMembers` | Levée d'exclusion.               |
 
 `/ban` accepte un identifiant numérique — Discord sait bannir un utilisateur
 jamais vu sur le serveur (anti-raid).
 
 `/history` est éphémère et limité aux dix dernières sanctions d'un membre.
 
-Le module n'a pas de config : les permissions viennent de Discord, le salon de
-logs appartient à `mod-logs`. Un module ne lit jamais la config d'un autre.
+`/mute` exige la configuration d'un rôle muet par serveur (champ
+`mutedRoleId` de la config du module, modifiable depuis le dashboard).
+Sans rôle configuré, `/mute` explique comment faire. La durée s'exprime
+en chaîne relative : `1h30m`, `7d`, `2w`, `1y`, maximum 1 an. `/unmute`
+refuse si la cible n'a pas de mute actif.
+
+Le bot lance un sweeper périodique (5 min, démarrage-safe) qui lève
+automatiquement le rôle muet quand `expires_at` passe. Le bot n'a pas
+besoin de tourner à l'instant T de l'expiration : au prochain sweep
+(ou au boot suivant), le rôle part.
+
+Le module n'a pas d'autre config : les permissions viennent de Discord, le salon
+de logs appartient à `mod-logs`. Un module ne lit jamais la config d'un autre.
 
 #### Pipeline
 

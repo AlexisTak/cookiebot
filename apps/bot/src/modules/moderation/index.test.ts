@@ -1,7 +1,14 @@
 import { PermissionFlagsBits } from 'discord.js';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { validateModules } from '../../core/registry.js';
+import { moderationConfigSchema } from './config.js';
 import moderation from './index.js';
+
+vi.mock('./sweeper.js', () => ({
+  createMuteSweeper: vi.fn(() => ({ start: vi.fn(), sweepOnce: vi.fn(() => Promise.resolve(0)) })),
+}));
+
+const { createMuteSweeper } = await import('./sweeper.js');
 
 function commandNamed(name: string) {
   const command = moderation.commands?.find((c) => c.name === name);
@@ -14,19 +21,21 @@ describe('module moderation', () => {
     expect(validateModules([moderation])).toHaveLength(1);
   });
 
-  it('expose warn, kick, ban, history', () => {
+  it('expose warn, kick, ban, history, mute, unmute', () => {
     expect(moderation.commands?.map((c) => c.name).sort()).toEqual([
       'ban',
       'history',
       'kick',
+      'mute',
+      'unmute',
       'warn',
     ]);
   });
 
-  // Les permissions viennent de Discord ; le salon de logs appartient à
-  // mod-logs. Un module ne lit jamais la config d'un autre.
-  it('n’a aucune config', () => {
-    expect(moderation.defaultConfig).toEqual({});
+  // La config du module (rôle muet) est documentée en C2 — le test d'intégration
+  // sur la valeur exacte vit dans le bloc `module moderation (C2)`.
+  it('expose une config par défaut non vide', () => {
+    expect(moderation.defaultConfig).toEqual({ mutedRoleId: null });
   });
 
   // Discord cache la commande aux non-habilités ET refuse l'appel côté serveur.
@@ -58,5 +67,40 @@ describe('module moderation', () => {
     expect(option?.min_value).toBe(0);
     expect(option?.max_value).toBe(7);
     expect(option?.required ?? false).toBe(false);
+  });
+});
+
+describe('module moderation (C2)', () => {
+  it('expose 6 commandes : warn, kick, ban, history, mute, unmute', () => {
+    expect(moderation.commands?.map((c) => c.name).sort()).toEqual([
+      'ban', 'history', 'kick', 'mute', 'unmute', 'warn',
+    ]);
+  });
+
+  it.each([
+    ['mute', PermissionFlagsBits.ModerateMembers],
+    ['unmute', PermissionFlagsBits.ModerateMembers],
+  ])('%s exige ModerateMembers par défaut', (name, permission) => {
+    expect(commandNamed(name).data.default_member_permissions).toBe(permission.toString());
+  });
+
+  it('a une config { mutedRoleId } avec default null', () => {
+    expect(moderationConfigSchema.parse(moderation.defaultConfig)).toEqual({ mutedRoleId: null });
+  });
+
+  it('la config par défaut passe le schema', () => {
+    expect(() => moderationConfigSchema.parse(moderation.defaultConfig)).not.toThrow();
+  });
+
+  it('init démarre le sweeper', async () => {
+    const ctx = { logger: { info: vi.fn() } } as never;
+    await moderation.init?.(ctx);
+    expect(createMuteSweeper).toHaveBeenCalled();
+    const sweeper = vi.mocked(createMuteSweeper).mock.results[0]?.value as {
+      start: ReturnType<typeof vi.fn>;
+      sweepOnce: ReturnType<typeof vi.fn>;
+    };
+    expect(sweeper.start).toHaveBeenCalled();
+    expect(sweeper.sweepOnce).toHaveBeenCalled();
   });
 });

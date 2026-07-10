@@ -1,17 +1,11 @@
-import type { Module } from '@cookiebot/shared';
+import type { Module, ModuleContext } from '@cookiebot/shared';
 import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
-import { z } from 'zod';
+import { moderationConfigSchema, type ModerationConfig } from './config.js';
+import { handleMute, handleUnmute } from './handlers.js';
 import { handleHistory } from './history.js';
 import { executeSanction } from './pipeline.js';
 import { banSpec, kickSpec, warnSpec } from './specs.js';
-
-/**
- * Le module n'a AUCUNE config : les permissions viennent de Discord via
- * `setDefaultMemberPermissions`, et le salon de logs appartient à mod-logs.
- * Un module ne lit jamais la config d'un autre.
- */
-const configSchema = z.object({});
-type ModerationConfig = z.infer<typeof configSchema>;
+import { createMuteSweeper } from './sweeper.js';
 
 const REASON_MAX = 500;
 
@@ -20,14 +14,9 @@ function withUser(builder: SlashCommandBuilder, description: string): SlashComma
   return builder;
 }
 
-/** Le motif est obligatoire : un log de modération sans motif ne vaut rien. */
 function withReason(builder: SlashCommandBuilder): SlashCommandBuilder {
   builder.addStringOption((o) =>
-    o
-      .setName('reason')
-      .setDescription('Motif de la sanction')
-      .setRequired(true)
-      .setMaxLength(REASON_MAX),
+    o.setName('reason').setDescription('Motif de la sanction').setRequired(true).setMaxLength(REASON_MAX),
   );
   return builder;
 }
@@ -61,7 +50,6 @@ const banBuilder = withReason(
     'Membre ou identifiant à bannir',
   ),
 );
-// Plafond imposé par l'API Discord, déjà encodé dans createSanctionSchema.
 banBuilder.addIntegerOption((o) =>
   o
     .setName('delete_days')
@@ -76,16 +64,58 @@ const historyData = withUser(
   new SlashCommandBuilder()
     .setName('history')
     .setDescription("Affiche l'historique de sanctions d'un membre")
-    // L'historique des sanctions d'un membre n'est pas public.
     .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers),
   'Membre à consulter',
 ).toJSON();
 
+const muteData = withReason(
+  withUser(
+    new SlashCommandBuilder()
+      .setName('mute')
+      .setDescription('Mute un membre pour une durée donnée')
+      .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers),
+    'Membre à muter',
+  ),
+)
+  .addStringOption((o) =>
+    o
+      .setName('duration')
+      .setDescription("Durée de l'exclusion (ex: 1h30m, 7d, 2w, 1y)")
+      .setRequired(true)
+      .setMinLength(1)
+      .setMaxLength(32),
+  )
+  .toJSON();
+
+const unmuteData = withUser(
+  new SlashCommandBuilder()
+    .setName('unmute')
+    .setDescription('Lève le mute actif d’un membre')
+    .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers),
+  'Membre à démuter',
+)
+  .addStringOption((o) =>
+    o
+      .setName('reason')
+      .setDescription('Raison (optionnel, loggée)')
+      .setRequired(false)
+      .setMaxLength(REASON_MAX),
+  )
+  .toJSON();
+
+/**
+ * Récupère la config du module depuis `ctx.config`. Helper local qui
+ * colle au contrat MuteDeps (getConfig prend un guildId).
+ */
+async function getConfig(ctx: ModuleContext<ModerationConfig>, guildId: string): Promise<ModerationConfig> {
+  return ctx.config.get(guildId);
+}
+
 const moderation: Module<ModerationConfig> = {
   name: 'moderation',
-  description: 'Commandes de modération sans état : /warn, /kick, /ban, /history.',
-  configSchema,
-  defaultConfig: {},
+  description: 'Commandes de modération : /warn, /kick, /ban, /history, /mute, /unmute.',
+  configSchema: moderationConfigSchema,
+  defaultConfig: { mutedRoleId: null },
   commands: [
     {
       name: 'warn',
@@ -117,7 +147,55 @@ const moderation: Module<ModerationConfig> = {
       data: historyData,
       execute: (ctx, interaction) => handleHistory(ctx, interaction),
     },
+    {
+      name: 'mute',
+      data: muteData,
+      execute: (ctx, interaction) => {
+        const guild = interaction.guild;
+        if (guild === null) {
+          void interaction.reply({
+            content: 'Cette commande ne fonctionne que dans un serveur.',
+            flags: 64, // MessageFlags.Ephemeral
+          });
+          return Promise.resolve();
+        }
+        return handleMute(ctx, interaction, makeMuteDeps(ctx, guild.id), (id) => getConfig(ctx, id));
+      },
+    },
+    {
+      name: 'unmute',
+      data: unmuteData,
+      execute: (ctx, interaction) => {
+        const guild = interaction.guild;
+        if (guild === null) {
+          void interaction.reply({
+            content: 'Cette commande ne fonctionne que dans un serveur.',
+            flags: 64, // MessageFlags.Ephemeral
+          });
+          return Promise.resolve();
+        }
+        return handleUnmute(ctx, interaction, makeMuteDeps(ctx, guild.id), (id) => getConfig(ctx, id));
+      },
+    },
   ],
+  init: async (ctx) => {
+    const sweeper = createMuteSweeper(makeMuteDeps(ctx, ''));
+    await sweeper.sweepOnce();
+    sweeper.start();
+    ctx.logger.info('Sweeper de mutes démarré (intervalle 5 min)');
+  },
 };
+
+function makeMuteDeps(ctx: ModuleContext<ModerationConfig>, _guildId: string) {
+  return {
+    ctx,
+    getConfig: (id: string) => ctx.config.get(id),
+    now: () => new Date(),
+    fetchGuild: async (id: string) => {
+      const client = ctx.client as unknown as { guilds: { fetch: (id: string) => Promise<unknown> } };
+      return (await client.guilds.fetch(id)) as never;
+    },
+  };
+}
 
 export default moderation;
