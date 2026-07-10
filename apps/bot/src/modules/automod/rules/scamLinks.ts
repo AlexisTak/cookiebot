@@ -41,7 +41,11 @@ export const scamLinksRule: Rule = {
           };
         }
       } catch {
-        // Pattern invalide : on l'ignore silencieusement.
+        // `automodConfigSchema` refuse déjà les regex qui ne compilent pas, donc
+        // ce catch ne devrait jamais se déclencher. Il reste pour les lignes
+        // écrites en base avant cette validation : une regex morte doit ignorer
+        // ce pattern, pas faire tomber l'automod pour tout le serveur. La règle
+        // est pure (pas de `ctx.logger`), d'où l'absence de log ici.
       }
     }
 

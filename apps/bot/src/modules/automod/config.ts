@@ -26,8 +26,34 @@ export const automodConfigSchema = z.object({
       duration: z.string().regex(/^\d+[smhd]$/).default('15m'),
     })
     .default({}),
-  /** Liste noire custom (regex strings, max 200 chars chacune). */
-  scamLinkPatterns: z.array(z.string().min(1).max(200)).default([]),
+  /**
+   * Liste noire custom (regex strings, max 200 chars chacune).
+   *
+   * Le pattern est validé ici, à la frontière, plutôt qu'au moment où la règle
+   * l'exécute : `scamLinksRule` est une fonction pure sans accès au logger, donc
+   * une regex invalide y serait avalée en silence et la règle ne se déclencherait
+   * jamais sans que personne ne le sache. En refusant à l'écriture, l'admin voit
+   * l'erreur immédiatement dans la réponse de `/automod`.
+   */
+  scamLinkPatterns: z
+    .array(
+      z
+        .string()
+        .min(1)
+        .max(200)
+        .refine(
+          (pattern) => {
+            try {
+              new RegExp(pattern);
+              return true;
+            } catch {
+              return false;
+            }
+          },
+          { message: 'regex invalide' },
+        ),
+    )
+    .default([]),
 });
 
 export type AutomodConfig = z.infer<typeof automodConfigSchema>;

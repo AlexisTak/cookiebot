@@ -49,6 +49,18 @@ describe('automodConfigSchema', () => {
     expect(() => automodConfigSchema.parse({ scamLinkPatterns: [longPattern] })).toThrow();
   });
 
+  it('rejette un pattern qui ne compile pas comme regex', () => {
+    // Sans cette validation, la règle avalerait la regex morte en silence et ne
+    // se déclencherait jamais, sans que l'admin en soit informé.
+    expect(() => automodConfigSchema.parse({ scamLinkPatterns: ['[unclosed'] })).toThrow();
+    expect(() => automodConfigSchema.parse({ scamLinkPatterns: ['a{2,1}'] })).toThrow();
+  });
+
+  it('accepte un pattern regex valide', () => {
+    const parsed = automodConfigSchema.parse({ scamLinkPatterns: ['free-nitro\\.[a-z]+'] });
+    expect(parsed.scamLinkPatterns).toEqual(['free-nitro\\.[a-z]+']);
+  });
+
   it('accepte désactiver une règle spécifique', () => {
     const parsed = automodConfigSchema.parse({
       rules: { massMention: false, massCaps: true },
