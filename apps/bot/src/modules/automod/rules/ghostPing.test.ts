@@ -1,6 +1,6 @@
 // apps/bot/src/modules/automod/rules/ghostPing.test.ts
 import type { Message, PartialMessage } from 'discord.js';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { ghostPingRule } from './ghostPing.js';
 import type { RuleContext } from './type.js';
 

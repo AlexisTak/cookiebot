@@ -1,5 +1,4 @@
 // apps/bot/src/modules/automod/engine.ts
-import type { AutomodConfig } from './config.js';
 import type { Rule, RuleContext, RuleEvent, RuleOutcome } from './rules/type.js';
 
 /**
@@ -14,9 +13,9 @@ export class RuleEngine {
   constructor(private readonly rules: ReadonlyArray<Rule>) {}
 
   /** Pour les events `messageCreate` et `messageUpdate`. */
-  async evaluateMessage(ctx: RuleContext): Promise<RuleOutcome[]> {
-    if (this.isExempt(ctx)) return [];
-    return this.runRules(ctx, 'messageCreate');
+  evaluateMessage(ctx: RuleContext): Promise<RuleOutcome[]> {
+    if (this.isExempt(ctx)) return Promise.resolve([]);
+    return Promise.resolve(this.runRules(ctx, 'messageCreate'));
   }
 
   /** Pour l'event `messageDelete`. Synchrone : pas d'attente Discord requise. */
