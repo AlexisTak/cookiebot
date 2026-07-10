@@ -24,7 +24,7 @@ describe('massCapsRule', () => {
   });
 
   it('retourne un outcome pour > 70% caps', () => {
-    const content = 'A'.repeat(15) + 'a'.repeat(5); // 75% caps
+    const content = 'A'.repeat(16) + 'a'.repeat(5); // 21 chars, 76% caps
     const out = massCapsRule.evaluate(makeCtx(content));
     expect(out).not.toBeNull();
     expect(out?.rule).toBe('massCaps');

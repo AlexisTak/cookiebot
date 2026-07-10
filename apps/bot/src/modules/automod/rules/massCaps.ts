@@ -14,7 +14,7 @@ export const massCapsRule: Rule = {
   cost: 'low',
   evaluate(ctx: RuleContext): RuleOutcome | null {
     const content = ctx.message.content ?? '';
-    if (content.length < MIN_LENGTH) return null;
+    if (content.length <= MIN_LENGTH) return null;
     let letters = 0;
     let caps = 0;
     for (const c of content) {
