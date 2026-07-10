@@ -74,6 +74,6 @@ describe('loadModules sur le répertoire réel', () => {
   it('charge tous les modules de apps/bot/src/modules sans lever', async () => {
     const here = path.dirname(fileURLToPath(import.meta.url));
     const modules = await loadModules(path.join(here, '..', 'modules'));
-    expect(modules.map((m) => m.name).sort()).toEqual(['mod-logs', 'ping']);
+    expect(modules.map((m) => m.name).sort()).toEqual(['mod-logs', 'moderation', 'ping']);
   });
 });
