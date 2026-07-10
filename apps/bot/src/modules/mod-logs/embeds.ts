@@ -57,9 +57,14 @@ export interface MemberUpdateInput {
   after: string;
 }
 
+/**
+ * Pas de `moderatorTag` : la `Sanction` porte déjà `moderatorId`, et un champ
+ * que l'appelant ne peut pas remplir honnêtement finit rempli avec une
+ * constante. L'embed mentionne le modérateur — Discord résout l'affichage,
+ * sans appel API supplémentaire.
+ */
 export interface SanctionEmbedInput {
   sanction: Sanction;
-  moderatorTag: string;
 }
 
 const COLOR_RED = 0xed4245;
@@ -76,8 +81,13 @@ function formatDuration(seconds: number): string {
   return `${Math.floor(seconds / 86400)}j`;
 }
 
-function footerText(userId: string, channelId: string, guildId: string): string {
-  return `${userId} • ${channelId} • ${guildId}`;
+/**
+ * `channelId` est absent des embeds qui ne concernent pas un salon (membre,
+ * sanction). Le segment est alors omis, et non rempli d'une sentinelle `'0'`
+ * qui s'afficherait telle quelle dans le footer.
+ */
+function footerText(userId: string, channelId: string | null, guildId: string): string {
+  return [userId, channelId, guildId].filter((s) => s !== null).join(' • ');
 }
 
 export function buildMessageDeleteEmbed(input: MessageDeleteInput): EmbedBuilder {
@@ -122,7 +132,7 @@ export function buildMemberAddEmbed(input: MemberAddInput): EmbedBuilder {
       value: `<t:${Math.floor(input.accountCreatedAt.getTime() / 1000)}:F>`,
       inline: false,
     })
-    .setFooter({ text: footerText(input.userId, '0', input.guildId) })
+    .setFooter({ text: footerText(input.userId, null, input.guildId) })
     .setTimestamp(new Date());
 }
 
@@ -147,7 +157,7 @@ export function buildMemberRemoveEmbed(input: MemberRemoveInput): EmbedBuilder {
     .setColor(COLOR_GRAY)
     .setDescription(`**${input.userTag}** a quitté le serveur.`)
     .addFields(fields)
-    .setFooter({ text: footerText(input.userId, '0', input.guildId) })
+    .setFooter({ text: footerText(input.userId, null, input.guildId) })
     .setTimestamp(new Date());
 }
 
@@ -166,21 +176,24 @@ export function buildMemberUpdateEmbed(input: MemberUpdateInput): EmbedBuilder {
       { name: 'Avant', value: input.before || '∅', inline: true },
       { name: 'Après', value: input.after || '∅', inline: true },
     )
-    .setFooter({ text: footerText(input.userId, '0', input.guildId) })
+    .setFooter({ text: footerText(input.userId, null, input.guildId) })
     .setTimestamp(new Date());
 }
 
 export function buildSanctionEmbed(input: SanctionEmbedInput): EmbedBuilder {
   const s = input.sanction;
-  const baseFooter = footerText(s.userId, '0', s.guildId);
+  const baseFooter = footerText(s.userId, null, s.guildId);
 
   switch (s.type) {
     case 'warn':
       return new EmbedBuilder()
         .setTitle('Sanction : avertissement')
         .setColor(COLOR_YELLOW)
-        .setDescription(`**${input.moderatorTag}** a averti <@${s.userId}>.`)
-        .addFields({ name: 'Raison', value: s.reason })
+        .setDescription(`<@${s.moderatorId}> a averti <@${s.userId}>.`)
+        .addFields(
+          { name: 'Modérateur', value: `<@${s.moderatorId}>`, inline: true },
+          { name: 'Raison', value: s.reason },
+        )
         .setFooter({ text: baseFooter })
         .setTimestamp(s.createdAt);
 
@@ -188,8 +201,9 @@ export function buildSanctionEmbed(input: SanctionEmbedInput): EmbedBuilder {
       return new EmbedBuilder()
         .setTitle('Sanction : mute')
         .setColor(COLOR_ORANGE)
-        .setDescription(`**${input.moderatorTag}** a mute <@${s.userId}>.`)
+        .setDescription(`<@${s.moderatorId}> a mute <@${s.userId}>.`)
         .addFields(
+          { name: 'Modérateur', value: `<@${s.moderatorId}>`, inline: true },
           { name: 'Raison', value: s.reason },
           {
             name: 'Durée',
@@ -212,8 +226,11 @@ export function buildSanctionEmbed(input: SanctionEmbedInput): EmbedBuilder {
       return new EmbedBuilder()
         .setTitle('Sanction : expulsion')
         .setColor(COLOR_RED)
-        .setDescription(`**${input.moderatorTag}** a expulsé <@${s.userId}>.`)
-        .addFields({ name: 'Raison', value: s.reason })
+        .setDescription(`<@${s.moderatorId}> a expulsé <@${s.userId}>.`)
+        .addFields(
+          { name: 'Modérateur', value: `<@${s.moderatorId}>`, inline: true },
+          { name: 'Raison', value: s.reason },
+        )
         .setFooter({ text: baseFooter })
         .setTimestamp(s.createdAt);
 
@@ -221,8 +238,9 @@ export function buildSanctionEmbed(input: SanctionEmbedInput): EmbedBuilder {
       return new EmbedBuilder()
         .setTitle('Sanction : bannissement')
         .setColor(COLOR_RED_DARK)
-        .setDescription(`**${input.moderatorTag}** a banni <@${s.userId}>.`)
+        .setDescription(`<@${s.moderatorId}> a banni <@${s.userId}>.`)
         .addFields(
+          { name: 'Modérateur', value: `<@${s.moderatorId}>`, inline: true },
           { name: 'Raison', value: s.reason },
           {
             name: 'Suppression',

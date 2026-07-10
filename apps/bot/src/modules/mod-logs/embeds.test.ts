@@ -109,7 +109,6 @@ describe('buildSanctionEmbed (4 variantes)', () => {
   it('warn : title "Sanction : avertissement", jaune', () => {
     const embed = buildSanctionEmbed({
       sanction: baseSanction,
-      moderatorTag: 'modo',
     });
     expect(embed.data.title).toBe('Sanction : avertissement');
     expect(embed.data.color).toBe(0xfee75c);
@@ -118,7 +117,6 @@ describe('buildSanctionEmbed (4 variantes)', () => {
   it('mute : title "Sanction : mute", champ Durée présent', () => {
     const embed = buildSanctionEmbed({
       sanction: { ...baseSanction, type: 'mute', durationSeconds: 3600, expiresAt: new Date('2026-07-10T13:00:00Z') },
-      moderatorTag: 'modo',
     });
     expect(embed.data.title).toBe('Sanction : mute');
     expect(embed.data.color).toBe(0xfaa61a);
@@ -128,7 +126,6 @@ describe('buildSanctionEmbed (4 variantes)', () => {
   it('kick : title "Sanction : expulsion", rouge', () => {
     const embed = buildSanctionEmbed({
       sanction: { ...baseSanction, type: 'kick' },
-      moderatorTag: 'modo',
     });
     expect(embed.data.title).toBe('Sanction : expulsion');
     expect(embed.data.color).toBe(0xed4245);
@@ -137,7 +134,6 @@ describe('buildSanctionEmbed (4 variantes)', () => {
   it('ban : title "Sanction : bannissement", champ Suppression présent', () => {
     const embed = buildSanctionEmbed({
       sanction: { ...baseSanction, type: 'ban', deleteMessageDays: 3 },
-      moderatorTag: 'modo',
     });
     expect(embed.data.title).toBe('Sanction : bannissement');
     expect(embed.data.color).toBe(0x992d22);

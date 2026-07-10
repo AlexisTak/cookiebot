@@ -81,9 +81,23 @@ export const events: AnyRoutableEventHandler<ModLogsConfig>[] = [
   },
   {
     event: 'messageUpdate',
-    async execute(ctx, _before: Message | PartialMessage, after: Message | PartialMessage) {
+    async execute(ctx, before: Message | PartialMessage, after: Message | PartialMessage) {
       if (!('guildId' in after) || after.guildId === null) return;
       if (after.author === null || after.author.bot === true) return;
+
+      // Discord émet un `messageUpdate` quand il résout lui-même l'aperçu d'un
+      // lien, sans qu'un humain ait édité quoi que ce soit. Sans ce garde, tout
+      // message contenant une URL produit un embed « Message modifié » et noie
+      // le salon de logs. On compare le contenu : `null` (partial, hors cache)
+      // ne prouve pas l'égalité, on loggue alors par prudence.
+      if (
+        before.content !== null &&
+        after.content !== null &&
+        before.content === after.content
+      ) {
+        return;
+      }
+
       const ch = await getLogChannel(ctx, after.guildId);
       if (ch === null) return;
       await sendToLogChannel(
@@ -95,7 +109,7 @@ export const events: AnyRoutableEventHandler<ModLogsConfig>[] = [
           channelId: after.channelId,
           guildId: after.guildId,
           messageId: after.id,
-          lengthBefore: _before.content?.length ?? 0,
+          lengthBefore: before.content?.length ?? 0,
           lengthAfter: after.content?.length ?? 0,
         }),
       );
@@ -181,12 +195,24 @@ export const events: AnyRoutableEventHandler<ModLogsConfig>[] = [
  * Ces noms remontent du diff de caches calculé ici même : les `formatBefore` /
  * `formatAfter` ne peuvent pas les redériver depuis un seul des deux membres.
  */
-interface MemberUpdateChange {
+export interface MemberUpdateChange {
   kind: MemberUpdateChangeKind;
   roleNames: string[];
 }
 
-function detectChange(
+/**
+ * Détecte le changement de modération porté par un `guildMemberUpdate`.
+ *
+ * Renvoie `null` pour tout ce qui n'intéresse pas la modération (boost,
+ * avatar de guilde, bannière) : ces events sont ignorés, pas logués.
+ *
+ * **Limite connue** : un seul changement est renvoyé, dans l'ordre
+ * timeout > surnom > rôles. Un event qui modifie surnom ET rôles à la fois
+ * (édition en masse via l'API) ne loggue que le surnom. Discord émet le plus
+ * souvent des events séparés, donc le cas est rare ; il est accepté plutôt
+ * que de produire plusieurs embeds pour un seul event.
+ */
+export function detectChange(
   before: GuildMember | PartialGuildMember,
   after: GuildMember | PartialGuildMember,
 ): MemberUpdateChange | null {
