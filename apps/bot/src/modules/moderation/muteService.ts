@@ -42,10 +42,10 @@ export type ApplyOutcome =
  * Note : `assertCanModerate` n'est PAS appelé ici — le service n'a ni le
  * `Guild` complet ni le modérateur fetché. Cette vérification vit dans le
  * handler (Task 5), qui passe ces deux objets et bloque avant d'appeler
- * `apply`. Le service se concentre sur : bornes de durée, config, exécution
+ * `muteMember`. Le service se concentre sur : bornes de durée, config, exécution
  * de l'action Discord, persistance.
  */
-export async function apply(
+export async function muteMember(
   deps: MuteDeps,
   args: ApplyArgs,
   guildName: string,

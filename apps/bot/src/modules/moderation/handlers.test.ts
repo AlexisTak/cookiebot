@@ -3,7 +3,7 @@ import { type ChatInputCommandInteraction, type Guild, type GuildMember } from '
 import type { Logger } from 'pino';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ModerationError, assertCanModerate, fetchTarget } from '../../lib/permissions.js';
-import { apply, remove, type MuteDeps } from './muteService.js';
+import { muteMember, remove, type MuteDeps } from './muteService.js';
 import { handleMute, handleUnmute } from './handlers.js';
 import type { ModerationConfig } from './config.js';
 
@@ -28,7 +28,7 @@ vi.mock('../../lib/permissions.js', () => ({
   fetchTarget: vi.fn(),
 }));
 vi.mock('./muteService.js', () => ({
-  apply: vi.fn(),
+  muteMember: vi.fn(),
   remove: vi.fn(),
 }));
 
@@ -114,7 +114,7 @@ function makeDeps(ctx: ModuleContext): MuteDeps {
 beforeEach(() => {
   vi.mocked(fetchTarget).mockReset();
   vi.mocked(assertCanModerate).mockReset();
-  vi.mocked(apply).mockReset();
+  vi.mocked(muteMember).mockReset();
   vi.mocked(remove).mockReset();
 });
 
@@ -137,7 +137,7 @@ describe('handleMute', () => {
 
     expect(calls[0]?.name).toBe('deferReply');
     expect((calls[1]?.payload as { content: string }).content).toMatch(/invalide/i);
-    expect(apply).not.toHaveBeenCalled();
+    expect(muteMember).not.toHaveBeenCalled();
   });
 
   it('refuse si la cible n\'est pas membre', async () => {
@@ -148,7 +148,7 @@ describe('handleMute', () => {
     await handleMute(ctx, interaction, makeDeps(ctx), vi.fn(() => Promise.resolve(config)));
 
     expect((calls.at(-1)?.payload as { content: string }).content).toMatch(/membre/i);
-    expect(apply).not.toHaveBeenCalled();
+    expect(muteMember).not.toHaveBeenCalled();
   });
 
   it('refuse si assertCanModerate lève (mod_hierarchy)', async () => {
@@ -165,18 +165,18 @@ describe('handleMute', () => {
     await handleMute(ctx, interaction, makeDeps(ctx), vi.fn(() => Promise.resolve(config)));
 
     expect((calls.at(-1)?.payload as { content: string }).content).toMatch(/rôle/i);
-    expect(apply).not.toHaveBeenCalled();
+    expect(muteMember).not.toHaveBeenCalled();
   });
 
-  it('appelle apply et affiche la confirmation', async () => {
+  it('appelle muteMember et affiche la confirmation', async () => {
     const { ctx } = makeCtx();
     const { interaction, calls } = makeInteraction();
     vi.mocked(fetchTarget).mockResolvedValue({ id: TARGET_ID } as GuildMember);
-    vi.mocked(apply).mockResolvedValue({ outcome: 'created', sanction: { id: 'm-1' } as never });
+    vi.mocked(muteMember).mockResolvedValue({ outcome: 'created', sanction: { id: 'm-1' } as never });
 
     await handleMute(ctx, interaction, makeDeps(ctx), vi.fn(() => Promise.resolve(config)));
 
-    expect(apply).toHaveBeenCalledTimes(1);
+    expect(muteMember).toHaveBeenCalledTimes(1);
     const reply = (calls.at(-1)?.payload as { content: string }).content;
     expect(reply).toMatch(/muté/);
   });
@@ -185,7 +185,7 @@ describe('handleMute', () => {
     const { ctx } = makeCtx();
     const { interaction, calls } = makeInteraction();
     vi.mocked(fetchTarget).mockResolvedValue({ id: TARGET_ID } as GuildMember);
-    vi.mocked(apply).mockResolvedValue({ outcome: 'persistence_failed' });
+    vi.mocked(muteMember).mockResolvedValue({ outcome: 'persistence_failed' });
 
     await handleMute(ctx, interaction, makeDeps(ctx), vi.fn(() => Promise.resolve(config)));
 
@@ -196,7 +196,7 @@ describe('handleMute', () => {
     const { ctx } = makeCtx();
     const { interaction, calls } = makeInteraction();
     vi.mocked(fetchTarget).mockResolvedValue({ id: TARGET_ID } as GuildMember);
-    vi.mocked(apply).mockResolvedValue({ outcome: 'config_missing' });
+    vi.mocked(muteMember).mockResolvedValue({ outcome: 'config_missing' });
 
     await handleMute(ctx, interaction, makeDeps(ctx), vi.fn(() => Promise.resolve({ mutedRoleId: null })));
 
