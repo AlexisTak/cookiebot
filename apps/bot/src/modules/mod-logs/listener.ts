@@ -1,11 +1,16 @@
 import {
+  AUTOMOD_FIRED_CHANNEL,
   SANCTIONS_CHANNEL,
+  parseAutomodFired,
   parseSanctionCreated,
+  type AutomodFiredPayload,
   type ModLogsConfig,
   type ModuleContext,
   type SanctionCreatedPayload,
 } from '@cookiebot/shared';
+import { EmbedBuilder } from 'discord.js';
 import type { Redis } from 'ioredis';
+import { buildAutomodFiredEmbed } from './automodEmbeds.js';
 import { buildSanctionEmbed } from './embeds.js';
 
 // Le contrat du fil vit dans `shared` : ni sanctions ni mod-logs ne s'importent.
@@ -35,7 +40,7 @@ export async function handleSanctionCreated(args: HandleSanctionArgs): Promise<v
 async function postEmbed(
   ctx: ModuleContext<ModLogsConfig>,
   channelId: string,
-  embed: ReturnType<typeof buildSanctionEmbed>,
+  embed: EmbedBuilder,
 ): Promise<void> {
   try {
     const channel = await ctx.client.channels.fetch(channelId);
@@ -49,7 +54,7 @@ async function postEmbed(
       ctx.logger.warn({ channelId }, 'Salon de logs non envoyable');
       return;
     }
-    await (channel as { send: (options: { embeds: (typeof embed)[] }) => Promise<unknown> }).send({
+    await (channel as { send: (options: { embeds: EmbedBuilder[] }) => Promise<unknown> }).send({
       embeds: [embed],
     });
   } catch (error) {
@@ -86,5 +91,44 @@ export async function subscribeSanctions(
   return async () => {
     await subscriber.unsubscribe(SANCTIONS_CHANNEL);
     subscriber.disconnect();
+  };
+}
+
+export { AUTOMOD_FIRED_CHANNEL };
+export type { AutomodFiredPayload };
+
+export async function handleAutomodFired(args: {
+  ctx: ModuleContext<ModLogsConfig>;
+  payload: AutomodFiredPayload;
+  myShardIndex: number;
+}): Promise<void> {
+  const { ctx, payload, myShardIndex } = args;
+  if (payload.shardIndex !== myShardIndex) return;
+
+  const config = await ctx.config.get(payload.guildId);
+  if (config.logChannelId === null) return;
+
+  await postEmbed(ctx, config.logChannelId, buildAutomodFiredEmbed(payload));
+}
+
+/** S'abonne au canal automod et retourne une fonction de cleanup. */
+export async function subscribeAutomodFired(
+  ctx: ModuleContext<ModLogsConfig>,
+  subscriber: Redis,
+  myShardIndex: number,
+): Promise<() => Promise<void>> {
+  await subscriber.subscribe(AUTOMOD_FIRED_CHANNEL);
+  subscriber.on('message', (channel, raw) => {
+    if (channel !== AUTOMOD_FIRED_CHANNEL) return;
+    void (async () => {
+      try {
+        await handleAutomodFired({ ctx, payload: parseAutomodFired(raw), myShardIndex });
+      } catch (error) {
+        ctx.logger.error({ error, channel }, 'Payload automod illisible');
+      }
+    })();
+  });
+  return async () => {
+    await subscriber.unsubscribe(AUTOMOD_FIRED_CHANNEL);
   };
 }

@@ -5,7 +5,7 @@ import {
   type Module,
 } from '@cookiebot/shared';
 import { createRedis } from '../../lib/redis.js';
-import { subscribeSanctions } from './listener.js';
+import { subscribeAutomodFired, subscribeSanctions } from './listener.js';
 import { events } from './events.js';
 
 const modLogs: Module<ModLogsConfig> = {
@@ -31,7 +31,13 @@ const modLogs: Module<ModLogsConfig> = {
     const subscriber = createRedis('subscriber');
     await subscriber.connect();
 
-    const cleanup = await subscribeSanctions(ctx, subscriber, myShardIndex);
+    // Une seule connexion subscriber pour les deux canaux : ioredis multiplexe.
+    const cleanupSanctions = await subscribeSanctions(ctx, subscriber, myShardIndex);
+    const cleanupAutomod = await subscribeAutomodFired(ctx, subscriber, myShardIndex);
+    const cleanup = async (): Promise<void> => {
+      await cleanupAutomod();
+      await cleanupSanctions();
+    };
 
     // Cleanup best-effort sur arrêt du process.
     const onExit = (): void => {

@@ -1,6 +1,17 @@
 // apps/bot/src/modules/automod/actions/apply.ts
-import type { ModuleContext } from '@cookiebot/shared';
-import { EmbedBuilder, type Guild, type GuildMember, type Message, type PartialMessage } from 'discord.js';
+import {
+  AUTOMOD_FIRED_CHANNEL,
+  serializeAutomodFired,
+  shardIndexForGuild,
+  type ModuleContext,
+} from '@cookiebot/shared';
+import {
+  EmbedBuilder,
+  type Guild,
+  type GuildMember,
+  type Message,
+  type PartialMessage,
+} from 'discord.js';
 import { parseDuration } from '../../moderation/duration.js';
 import { type MuteDeps, muteMember } from '../../moderation/muteService.js';
 import type { AutomodConfig } from '../config.js';
@@ -19,7 +30,7 @@ export type ApplyContext = {
  *
  * Quatre actions best-effort, indépendantes, chacune isolée par un
  * `.catch` qui log sans propager :
- *  1. Publish Redis `cookiebot:automod:fired` (pickup par mod-logs).
+ *  1. Publish Redis `cookiebot:automod:fired` (consommé par mod-logs).
  *  2. Suppression du message si au moins une outcome le recommande.
  *  3. Mute via `MuteService.muteMember` (si la config l'autorise).
  *  4. DM explicatif à l'auteur (si ce n'est pas un bot).
@@ -39,10 +50,14 @@ export async function applyActions({
   if (outcomes.length === 0) return;
 
   // 1. Publish sur Redis pour mod-logs (best-effort, non bloquant).
+  // `shardIndex` permet au consommateur de filtrer : sans lui, chaque instance
+  // du bot posterait le même embed de log.
+  const shardCount = parseInt(process.env.GUILD_SHARD_COUNT ?? '1', 10);
   void ctx.redis
     .publish(
-      'cookiebot:automod:fired',
-      JSON.stringify({
+      AUTOMOD_FIRED_CHANNEL,
+      serializeAutomodFired({
+        shardIndex: shardIndexForGuild(guild.id, shardCount),
         guildId: guild.id,
         userId: author.id,
         channelId: message.channelId ?? null,

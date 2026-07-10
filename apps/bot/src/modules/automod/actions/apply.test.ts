@@ -25,7 +25,7 @@ function makeAuthor(bot = false): GuildMember {
 }
 
 function makeGuild(): Guild {
-  return { id: 'g-1', name: 'Test Guild' } as Guild;
+  return { id: '123456789012345678', name: 'Test Guild' } as Guild;
 }
 
 function makeCtx(
@@ -73,7 +73,18 @@ describe('applyActions', () => {
     const ctx = makeCtx({ outcomes: [sampleOutcome], publish });
     await applyActions(ctx);
     expect(publish).toHaveBeenCalledTimes(1);
-    expect(publish).toHaveBeenCalledWith('cookiebot:automod:fired', expect.stringContaining('massMention'));
+    expect(publish).toHaveBeenCalledWith(
+      'cookiebot:automod:fired',
+      expect.stringContaining('massMention'),
+    );
+  });
+
+  it('publie un payload qui porte un shardIndex', async () => {
+    const publish = vi.fn().mockResolvedValue(1);
+    const ctx = makeCtx({ outcomes: [sampleOutcome], publish });
+    await applyActions(ctx);
+    const [, raw] = publish.mock.calls[0] as [string, string];
+    expect(JSON.parse(raw)).toMatchObject({ shardIndex: expect.any(Number) });
   });
 
   it('delete le message si une outcome le recommande', async () => {
@@ -99,7 +110,10 @@ describe('applyActions', () => {
 
   it('skip le mute si mute.enabled est false', async () => {
     const config = automodConfigSchema.parse({ mute: { enabled: false } });
-    const ctx = makeCtx({ outcomes: [sampleOutcome], configGet: vi.fn().mockResolvedValue(config) });
+    const ctx = makeCtx({
+      outcomes: [sampleOutcome],
+      configGet: vi.fn().mockResolvedValue(config),
+    });
     await applyActions(ctx);
     // Pas d'erreur, le code path du mute n'est pas exécuté.
     expect(ctx.ctx.logger.warn).not.toHaveBeenCalled();
@@ -119,13 +133,19 @@ describe('applyActions', () => {
     expect(author.send).toHaveBeenCalledTimes(1);
   });
 
-  it("skip le mute si parseDuration throw (config invalide)", async () => {
+  it('skip le mute si parseDuration throw (config invalide)', async () => {
     // Bypass zod schema to simulate a malformed duration that reaches runtime.
-    const config = { ...automodConfigSchema.parse({}), mute: { enabled: true, duration: 'not-a-duration' } };
-    const ctx = makeCtx({ outcomes: [sampleOutcome], configGet: vi.fn().mockResolvedValue(config) });
+    const config = {
+      ...automodConfigSchema.parse({}),
+      mute: { enabled: true, duration: 'not-a-duration' },
+    };
+    const ctx = makeCtx({
+      outcomes: [sampleOutcome],
+      configGet: vi.fn().mockResolvedValue(config),
+    });
     await expect(applyActions(ctx)).resolves.not.toThrow();
     expect(ctx.ctx.logger.warn).toHaveBeenCalledWith(
-      expect.objectContaining({ guildId: 'g-1' }),
+      expect.objectContaining({ guildId: '123456789012345678' }),
       expect.stringContaining('mute.duration invalide'),
     );
   });
