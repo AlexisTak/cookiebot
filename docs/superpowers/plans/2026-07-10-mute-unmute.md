@@ -1218,13 +1218,12 @@ describe('MuteService.sweepExpired', () => {
     return { id, guildId: GUILD_ID, userId: TARGET_ID };
   }
 
-  it('retire le rôle pour chaque mute expiré, ignore les valides', async () => {
+  it('retire le rôle pour chaque mute expiré (le repo pré-filtre)', async () => {
     const { ctx, guild } = makeDeps();
     const member = makeMember(TARGET_ID, true);
     const rows = [
       makeExpiredRow('e-1'),
       makeExpiredRow('e-2'),
-      { id: 'valid', guildId: GUILD_ID, userId: '600000000000000000' }, // pas expiré
     ];
     (ctx.db.sanction as unknown as { listExpiredMutes: () => Promise<typeof rows> }).listExpiredMutes = vi.fn(() => Promise.resolve(rows));
 
@@ -1378,6 +1377,7 @@ async function removeMuteRole(
   roleId: string,
   userId: string,
   logger: { info: (...args: unknown[]) => void; error: (...args: unknown[]) => void },
+  muteId: string,
   reason?: string,
 ): Promise<boolean> {
   let member: GuildMember;
@@ -1385,10 +1385,10 @@ async function removeMuteRole(
     member = await guild.members.fetch(userId);
   } catch (error) {
     if ((error as { code?: unknown }).code === UNKNOWN_MEMBER) {
-      logger.info({ muteId: undefined, userId }, 'Mute expiré, membre parti');
+      logger.info({ muteId, userId }, 'Mute expiré, membre parti');
       return false;
     }
-    logger.error({ error, userId, guildId: guild.id }, 'Fetch membre impossible');
+    logger.error({ error, userId, guildId: guild.id, muteId }, 'Fetch membre impossible');
     return false;
   }
 
@@ -1442,6 +1442,7 @@ export async function sweepExpired(deps: MuteDeps): Promise<number> {
       config.mutedRoleId,
       row.userId,
       deps.ctx.logger,
+      row.id,
       'mute expiré',
     );
     if (removed) {
