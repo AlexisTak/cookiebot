@@ -26,15 +26,15 @@ Une commande sans état vérifie, agit, enregistre — et n'a rien à défaire p
 
 ## Décisions actées
 
-| # | Question | Décision |
-| - | -------- | -------- |
-| 1 | Mécanisme du mute | Rôle « Muted » géré par le bot → **reporté en C2** |
-| 2 | Découpage | C1 sans état / C2 mute |
-| 3 | Qui peut modérer | Permissions Discord natives (`setDefaultMemberPermissions`) |
-| 4 | `/ban` sur un absent | Oui (hackban), hiérarchie sautée explicitement |
-| 5 | Ordre action/persistance | Discord d'abord, base ensuite |
-| 6 | DM à la personne sanctionnée | Oui, best-effort, **avant** l'action |
-| 7 | Structure | Pipeline générique + specs déclaratives |
+| #   | Question                     | Décision                                                    |
+| --- | ---------------------------- | ----------------------------------------------------------- |
+| 1   | Mécanisme du mute            | Rôle « Muted » géré par le bot → **reporté en C2**          |
+| 2   | Découpage                    | C1 sans état / C2 mute                                      |
+| 3   | Qui peut modérer             | Permissions Discord natives (`setDefaultMemberPermissions`) |
+| 4   | `/ban` sur un absent         | Oui (hackban), hiérarchie sautée explicitement              |
+| 5   | Ordre action/persistance     | Discord d'abord, base ensuite                               |
+| 6   | DM à la personne sanctionnée | Oui, best-effort, **avant** l'action                        |
+| 7   | Structure                    | Pipeline générique + specs déclaratives                     |
 
 ## Rappel des règles non négociables (`CLAUDE.md`)
 
@@ -74,16 +74,11 @@ export interface SanctionOptions {
 }
 
 export interface SanctionSpec {
-  type: SanctionType;               // 'warn' | 'kick' | 'ban'
-  permission: bigint;               // PermissionFlagsBits.*
-  requiresPresentMember: boolean;   // false pour ban (hackban)
+  type: SanctionType; // 'warn' | 'kick' | 'ban'
+  permission: bigint; // PermissionFlagsBits.*
+  requiresPresentMember: boolean; // false pour ban (hackban)
   /** Applique l'effet Discord. Ne persiste rien, ne répond rien. */
-  apply(
-    guild: Guild,
-    userId: string,
-    reason: string,
-    opts: SanctionOptions,
-  ): Promise<void>;
+  apply(guild: Guild, userId: string, reason: string, opts: SanctionOptions): Promise<void>;
 }
 ```
 
@@ -93,18 +88,18 @@ pipeline garde le monopole de la séquence. La restriction de signature
 transforme une convention en garantie — l'écart devient inexprimable, le
 compilateur refuse.
 
-`/warn` a un `apply` vide : l'avertissement *est* l'enregistrement.
+`/warn` a un `apply` vide : l'avertissement _est_ l'enregistrement.
 
 ## Le helper de permissions
 
 ```ts
 export type ModerationRefusal =
-  | 'self'              // le modérateur se vise lui-même
-  | 'bot_self'          // la cible est le bot
-  | 'guild_owner'       // la cible est le propriétaire du serveur
-  | 'bot_missing_perm'  // le bot n'a pas la permission Discord
-  | 'bot_hierarchy'     // le rôle du bot n'est pas au-dessus de la cible
-  | 'mod_hierarchy';    // le rôle du modérateur n'est pas au-dessus de la cible
+  | 'self' // le modérateur se vise lui-même
+  | 'bot_self' // la cible est le bot
+  | 'guild_owner' // la cible est le propriétaire du serveur
+  | 'bot_missing_perm' // le bot n'a pas la permission Discord
+  | 'bot_hierarchy' // le rôle du bot n'est pas au-dessus de la cible
+  | 'mod_hierarchy'; // le rôle du modérateur n'est pas au-dessus de la cible
 
 export class ModerationError extends Error {
   constructor(readonly refusal: ModerationRefusal) {
@@ -117,7 +112,7 @@ export class ModerationError extends Error {
 export function assertCanModerate(args: {
   guild: Guild;
   moderator: GuildMember;
-  target: GuildMember | null;   // null = absent du serveur (hackban)
+  target: GuildMember | null; // null = absent du serveur (hackban)
   permission: bigint;
 }): void;
 ```
@@ -160,7 +155,7 @@ export async function executeSanction(
   ctx: ModuleContext,
   interaction: ChatInputCommandInteraction,
   spec: SanctionSpec,
-): Promise<void>
+): Promise<void>;
 ```
 
 Séquence, dans cet ordre exact :
@@ -169,7 +164,7 @@ Séquence, dans cet ordre exact :
    insertion dépassent les 3 s de Discord. Éphémère : la réponse ne concerne
    que le modérateur, mod-logs assure la trace publique.
 2. **Résoudre la cible.** `guild.members.fetch(userId)`, avec un `catch` qui ne
-   rattrape **que** le code Discord `10007` (*Unknown Member*) et renvoie
+   rattrape **que** le code Discord `10007` (_Unknown Member_) et renvoie
    `null`. Toute autre erreur remonte. Un `.catch(() => null)` nu confondrait
    « absent » et « Discord est en panne », et bannirait sur une panne réseau.
 3. **`assertCanModerate`.** Si `spec.requiresPresentMember` et cible `null`,
@@ -183,12 +178,12 @@ Séquence, dans cet ordre exact :
 
 ### Politique d'échec par étape
 
-| Étape | En cas d'échec |
-| ----- | -------------- |
-| `deferReply` | Abandon. |
-| fetch de la cible | Dépend du code : `10007` → `null` ; sinon l'erreur remonte. |
-| `tryDm` | On continue. Un DM fermé est le cas courant, pas une erreur. |
-| `spec.apply` | Abandon. **Rien n'est enregistré.** |
+| Étape                     | En cas d'échec                                                                              |
+| ------------------------- | ------------------------------------------------------------------------------------------- |
+| `deferReply`              | Abandon.                                                                                    |
+| fetch de la cible         | Dépend du code : `10007` → `null` ; sinon l'erreur remonte.                                 |
+| `tryDm`                   | On continue. Un DM fermé est le cas courant, pas une erreur.                                |
+| `spec.apply`              | Abandon. **Rien n'est enregistré.**                                                         |
 | upsert + `createSanction` | On continue. Loggue + prévient le modérateur : « sanction appliquée mais non enregistrée ». |
 
 Écrire ces politiques dans le pipeline plutôt que dans chaque commande est tout
@@ -224,11 +219,11 @@ Toutes les permissions passent par `setDefaultMemberPermissions` : Discord
 cache la commande aux non-habilités et refuse l'appel côté serveur. Ni config,
 ni table, ni ID codé en dur.
 
-| Commande | Permission | Cible absente | `apply` | Options |
-| -------- | ---------- | ------------- | ------- | ------- |
-| `/warn` | `ModerateMembers` | non | *(vide)* | `user`, `reason` |
-| `/kick` | `KickMembers` | non | `member.kick(reason)` | `user`, `reason` |
-| `/ban` | `BanMembers` | **oui** | `guild.bans.create(id, …)` | `user`, `reason`, `delete_days` |
+| Commande | Permission        | Cible absente | `apply`                    | Options                         |
+| -------- | ----------------- | ------------- | -------------------------- | ------------------------------- |
+| `/warn`  | `ModerateMembers` | non           | _(vide)_                   | `user`, `reason`                |
+| `/kick`  | `KickMembers`     | non           | `member.kick(reason)`      | `user`, `reason`                |
+| `/ban`   | `BanMembers`      | **oui**       | `guild.bans.create(id, …)` | `user`, `reason`, `delete_days` |
 
 - `reason` est **obligatoire** partout — un log de modération sans motif ne vaut
   rien — et borné à 1–500 caractères par `createSanctionSchema`.
