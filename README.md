@@ -179,3 +179,30 @@ règle supprime puis mute), au plus 200, et la liste est plafonnée à 50 entré
 ```
 
 **Configuration :** commande `/automod` (permission `ManageGuild`).
+
+### antiraid
+
+Détecte un raid et **prévient les modérateurs**. Le bot n'agit jamais seul.
+
+**Détection :** deux signaux, exigés ensemble.
+- un pic d'arrivées (par défaut 10 en 30 s) ;
+- un lot majoritairement composé de comptes récents (par défaut 70 % de comptes de moins de 24 h).
+
+Exiger les deux évite le faux positif classique : une vidéo virale produit un pic
+d'arrivées de comptes *anciens*, qui ne déclenche rien. L'âge d'un compte se lit
+dans son identifiant Discord, sans aucun appel API.
+
+**Alerte :** un message dans le salon configuré, avec quatre boutons —
+`Lockdown`, `Kick le lot`, `Ban le lot`, `Ignorer`. Kick et ban demandent une
+seconde confirmation, et ne visent **que les comptes récents** : un membre
+légitime arrivé pendant le raid n'est jamais sanctionné.
+
+**Lockdown :** monte le niveau de vérification du serveur et coupe les
+invitations. Il ne fait que renforcer — un serveur déjà en vérification maximale
+n'est jamais abaissé. Les membres présents continuent d'écrire.
+
+**Issue de secours :** `/antiraid unlock` lève le lockdown sans dépendre de
+l'alerte, si son bouton a expiré.
+
+**Configuration :** `/antiraid` (permission `ManageGuild`). Sans salon d'alerte
+configuré, le module reste inerte.

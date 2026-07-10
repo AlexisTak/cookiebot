@@ -1,8 +1,14 @@
 import {
+  ANTIRAID_DETECTED_CHANNEL,
+  ANTIRAID_RESOLVED_CHANNEL,
   AUTOMOD_FIRED_CHANNEL,
   SANCTIONS_CHANNEL,
+  parseAntiraidDetected,
+  parseAntiraidResolved,
   parseAutomodFired,
   parseSanctionCreated,
+  type AntiraidDetectedPayload,
+  type AntiraidResolvedPayload,
   type AutomodFiredPayload,
   type ModLogsConfig,
   type ModuleContext,
@@ -10,6 +16,7 @@ import {
 } from '@cookiebot/shared';
 import { EmbedBuilder } from 'discord.js';
 import type { Redis } from 'ioredis';
+import { buildAntiraidDetectedEmbed, buildAntiraidResolvedEmbed } from './antiraidEmbeds.js';
 import { buildAutomodFiredEmbed } from './automodEmbeds.js';
 import { buildSanctionEmbed } from './embeds.js';
 
@@ -130,5 +137,46 @@ export async function subscribeAutomodFired(
   });
   return async () => {
     await subscriber.unsubscribe(AUTOMOD_FIRED_CHANNEL);
+  };
+}
+
+export { ANTIRAID_DETECTED_CHANNEL, ANTIRAID_RESOLVED_CHANNEL };
+export type { AntiraidDetectedPayload, AntiraidResolvedPayload };
+
+/**
+ * S'abonne aux canaux antiraid (détection + résolution) et retourne
+ * une fonction de cleanup.
+ *
+ * Le cleanup NE ferme PAS la connexion : le canal `sanctions` la partage,
+ * et c'est `subscribeSanctions` qui la ferme en dernier.
+ */
+export async function subscribeAntiraid(
+  ctx: ModuleContext<ModLogsConfig>,
+  subscriber: Redis,
+  myShardIndex: number,
+): Promise<() => Promise<void>> {
+  await subscriber.subscribe(ANTIRAID_DETECTED_CHANNEL, ANTIRAID_RESOLVED_CHANNEL);
+  subscriber.on('message', (channel, raw) => {
+    if (channel !== ANTIRAID_DETECTED_CHANNEL && channel !== ANTIRAID_RESOLVED_CHANNEL) return;
+    void (async () => {
+      try {
+        const isDetected = channel === ANTIRAID_DETECTED_CHANNEL;
+        const payload = isDetected ? parseAntiraidDetected(raw) : parseAntiraidResolved(raw);
+        if (payload.shardIndex !== myShardIndex) return;
+
+        const config = await ctx.config.get(payload.guildId);
+        if (config.logChannelId === null) return;
+
+        const embed = isDetected
+          ? buildAntiraidDetectedEmbed(payload as AntiraidDetectedPayload)
+          : buildAntiraidResolvedEmbed(payload as AntiraidResolvedPayload);
+        await postEmbed(ctx, config.logChannelId, embed);
+      } catch (error) {
+        ctx.logger.error({ error, channel }, 'Payload antiraid illisible');
+      }
+    })();
+  });
+  return async () => {
+    await subscriber.unsubscribe(ANTIRAID_DETECTED_CHANNEL, ANTIRAID_RESOLVED_CHANNEL);
   };
 }
