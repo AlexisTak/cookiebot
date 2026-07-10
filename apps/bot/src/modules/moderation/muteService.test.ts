@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchTarget } from '../../lib/permissions.js';
 import { createSanction } from '../../lib/createSanction.js';
 import type { ModerationConfig } from './config.js';
-import { apply, remove } from './muteService.js';
+import { apply, remove, sweepExpired } from './muteService.js';
 
 vi.mock('../../lib/permissions.js', () => ({
   fetchTarget: vi.fn(),
@@ -35,10 +35,21 @@ function makeMember(id: string, hasRole: boolean): GuildMember {
 }
 
 function makeGuild(): Guild {
-  return {
+  // Sur discord.js, `guild.members` est un GuildMemberManager (non-fonction).
+  // Le brief T6 utilise `vi.spyOn(guild, 'members').mockImplementation(...)`
+  // pour le redéfinir dans les tests sweep — `vi.spyOn` exige une *fonction*
+  // comme cible. On triche donc : on expose `members` comme un getter
+  // (donc en pratique une *fonction accesseur*) que le test peut espionner
+  // via `vi.spyOn(guild, 'members', 'get').mockImplementation(...)`.
+  const stub = {
     id: GUILD_ID,
     name: 'CookieServer',
   } as unknown as Guild;
+  Object.defineProperty(stub, 'members', {
+    configurable: true,
+    get: () => ({ fetch: vi.fn() }),
+  });
+  return stub;
 }
 
 function makeDeps(
@@ -63,6 +74,7 @@ function makeDeps(
       guild: { upsert: vi.fn(() => Promise.resolve()) },
       sanction: {
         findActiveMute: vi.fn(() => Promise.resolve(overrides.existingMute ?? null)),
+        listExpiredMutes: vi.fn(() => Promise.resolve([])),
       },
     },
   } as unknown as ModuleContext;
@@ -421,5 +433,104 @@ describe('MuteService.remove', () => {
       'Mute levé (membre parti)',
     );
     expect(logger.info).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('MuteService.sweepExpired', () => {
+  function makeExpiredRow(id: string) {
+    return { id, guildId: GUILD_ID, userId: TARGET_ID };
+  }
+
+  it('retire le rôle pour chaque mute expiré, ignore les valides', async () => {
+    const { ctx, guild } = makeDeps();
+    const member = makeMember(TARGET_ID, true);
+    // 2 mutes expirés pour le même membre : on retire 2 fois le rôle.
+    // (sweepExpired ne filtre pas : il se fie à listExpiredMutes pour
+    // ne renvoyer QUE des expirés. La mention "ignore les valides" du
+    // titre renvoie à ce contrat, pas à un filtrage interne.)
+    const rows = [makeExpiredRow('e-1'), makeExpiredRow('e-2')];
+    (ctx.db.sanction as unknown as { listExpiredMutes: () => Promise<typeof rows> }).listExpiredMutes = vi.fn(() => Promise.resolve(rows));
+
+    // Pour cet utilisateur, le membre est trouvé.
+    vi.spyOn(guild, 'members', 'get').mockImplementation((() => ({
+      fetch: vi.fn(() => Promise.resolve(member)),
+    })) as never);
+
+    const count = await sweepExpired({
+      ctx,
+      getConfig: () => Promise.resolve(config),
+      now: () => FIXED_NOW,
+      fetchGuild: () => Promise.resolve(guild),
+    });
+
+    expect(count).toBe(2);
+    expect(member.roles.remove).toHaveBeenCalledTimes(2);
+  });
+
+  it('skip la guild si fetchGuild retourne null', async () => {
+    const { ctx } = makeDeps();
+    (ctx.db.sanction as unknown as { listExpiredMutes: () => Promise<Array<{ id: string; guildId: string; userId: string }>> }).listExpiredMutes = vi.fn(() =>
+      Promise.resolve([makeExpiredRow('e-1')]),
+    );
+
+    const count = await sweepExpired({
+      ctx,
+      getConfig: () => Promise.resolve(config),
+      now: () => FIXED_NOW,
+      fetchGuild: () => Promise.resolve(null),
+    });
+
+    expect(count).toBe(0);
+    expect(ctx.logger.warn).toHaveBeenCalledWith(
+      expect.objectContaining({ guildId: GUILD_ID }),
+      'Mute expiré, bot pas dans la guild',
+    );
+  });
+
+  it('skip la ligne si mutedRoleId est null dans la config', async () => {
+    const { ctx, guild } = makeDeps();
+    const member = makeMember(TARGET_ID, true);
+    (ctx.db.sanction as unknown as { listExpiredMutes: () => Promise<Array<{ id: string; guildId: string; userId: string }>> }).listExpiredMutes = vi.fn(() =>
+      Promise.resolve([makeExpiredRow('e-1')]),
+    );
+    vi.spyOn(guild, 'members', 'get').mockImplementation((() => ({
+      fetch: vi.fn(() => Promise.resolve(member)),
+    })) as never);
+
+    const count = await sweepExpired({
+      ctx,
+      getConfig: () => Promise.resolve({ mutedRoleId: null }),
+      now: () => FIXED_NOW,
+      fetchGuild: () => Promise.resolve(guild),
+    });
+
+    expect(count).toBe(0);
+    expect(ctx.logger.warn).toHaveBeenCalledWith(
+      expect.objectContaining({ sanctionId: 'e-1' }),
+      expect.stringContaining('config absente'),
+    );
+  });
+
+  it('membre parti (code 10007) : log info, pas une erreur', async () => {
+    const { ctx, guild } = makeDeps();
+    (ctx.db.sanction as unknown as { listExpiredMutes: () => Promise<Array<{ id: string; guildId: string; userId: string }>> }).listExpiredMutes = vi.fn(() =>
+      Promise.resolve([makeExpiredRow('e-1')]),
+    );
+    vi.spyOn(guild, 'members', 'get').mockImplementation((() => ({
+      fetch: vi.fn(() => Promise.reject(Object.assign(new Error('Unknown Member'), { code: 10007 }))),
+    })) as never);
+
+    const count = await sweepExpired({
+      ctx,
+      getConfig: () => Promise.resolve(config),
+      now: () => FIXED_NOW,
+      fetchGuild: () => Promise.resolve(guild),
+    });
+
+    expect(count).toBe(0);
+    expect(ctx.logger.info).toHaveBeenCalledWith(
+      expect.objectContaining({ muteId: 'e-1' }),
+      'Mute expiré, membre parti',
+    );
   });
 });

@@ -111,6 +111,19 @@ export function createSanctionRepo(sql: Sql): { sanction: SanctionRepo } {
             `;
         return rows.map(mapRow);
       },
+
+      async listExpiredMutes(limit: number) {
+        const rows = await sql<Array<{ id: string; guild_id: string; user_id: string }>>`
+          select id, guild_id, user_id
+          from sanction
+          where type = 'mute'
+            and expires_at is not null
+            and expires_at <= now()
+          order by expires_at asc
+          limit ${limit}
+        `;
+        return rows.map((r) => ({ id: r.id, guildId: r.guild_id, userId: r.user_id }));
+      },
     },
   };
 }

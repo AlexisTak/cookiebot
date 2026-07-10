@@ -62,6 +62,7 @@ export interface SanctionRepo {
   listByUser(guildId: string, userId: string, limit?: number): Promise<Sanction[]>;
   findActiveMute(guildId: string, userId: string): Promise<Sanction | null>;
   listByGuild(guildId: string, opts?: { since?: Date; limit?: number }): Promise<Sanction[]>;
+  listExpiredMutes(limit: number): Promise<Array<{ id: string; guildId: string; userId: string }>>;
 }
 
 export interface Db {
