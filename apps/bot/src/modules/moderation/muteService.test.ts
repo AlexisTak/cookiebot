@@ -3,7 +3,6 @@ import type { Guild, GuildMember } from 'discord.js';
 import type { Logger } from 'pino';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchTarget } from '../../lib/permissions.js';
-import { createSanction } from '../../lib/createSanction.js';
 import type { ModerationConfig } from './config.js';
 import { apply, remove, sweepExpired } from './muteService.js';
 

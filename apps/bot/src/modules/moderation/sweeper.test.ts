@@ -1,6 +1,6 @@
 import type { ModuleContext } from '@cookiebot/shared';
 import type { Logger } from 'pino';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createMuteSweeper } from './sweeper.js';
 
 vi.mock('./muteService.js', () => ({ sweepExpired: vi.fn() }));
