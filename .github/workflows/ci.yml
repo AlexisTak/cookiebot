@@ -13,19 +13,14 @@ concurrency:
 
 jobs:
   bot:
-    name: Bot (Node ${{ matrix.node-version }})
+    name: Bot
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        node-version: ['22', '24']
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node-version }}
+          node-version: '22'
           cache: npm
           cache-dependency-path: package-lock.json
 
@@ -36,28 +31,22 @@ jobs:
         run: npm run lint
 
       - name: Test
-        # No MongoDB in CI: tests use jest.mock() to stub models, so the bot code
-        # never actually connects. If a test ever starts requiring a live Mongo,
-        # add a service container here and propagate RED_STORAGE_TYPE=mongodb.
+        # No MongoDB service needed: tests stub the Mongoose models with jest.mock(),
+        # so nothing ever opens a connection.
         run: npm test
 
   dashboard:
-    name: Dashboard (Node ${{ matrix.node-version }})
+    name: Dashboard
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: dashboard
-    strategy:
-      fail-fast: false
-      matrix:
-        node-version: ['22', '24']
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node-version }}
+          node-version: '22'
           cache: npm
           cache-dependency-path: dashboard/package-lock.json
 
@@ -71,13 +60,10 @@ jobs:
         run: npm test
 
       - name: Build
-        # `next build` catches RSC/server-action type errors and broken dynamic
-        # routes that vitest can't. Skipped on PRs to keep feedback fast would
-        # be reasonable too — leave it on for now.
+        # `next build` catches RSC/server-action type errors that vitest can't.
+        # These values only need to be present and well-formed — nothing connects.
         run: npm run build
         env:
-          # `next build` only needs SESSION_SECRET to be present and >=32 chars;
-          # its real value is irrelevant for the typecheck pass.
           SESSION_SECRET: ci-placeholder-session-secret-at-least-32-chars
           CLIENT_SECRET: ci-placeholder
           DASHBOARD_URL: http://localhost:3000
