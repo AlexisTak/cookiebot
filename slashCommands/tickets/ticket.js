@@ -1,6 +1,7 @@
 const { SlashCommandBuilder, PermissionFlagsBits, ChannelType, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags } = require('discord.js');
 const TicketSchema = require('../../models/TicketSchema');
 const { getGuildConfig, updateGuildConfig } = require('../../utils/guildConfig');
+const { canCloseTicket } = require('../../utils/tickets');
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -87,10 +88,9 @@ module.exports = {
             if (!ticket)
                 return interaction.reply({ content: 'This command can only be used inside an open ticket channel.', flags: MessageFlags.Ephemeral });
 
-            const isSupport = interaction.member.permissions.has(PermissionFlagsBits.ManageChannels);
-            const isOwner = ticket.userId === interaction.user.id;
+            const config = await getGuildConfig(interaction.guild.id).catch(() => null);
 
-            if (!isSupport && !isOwner)
+            if (!canCloseTicket(interaction.member, interaction.user.id, ticket, config))
                 return interaction.reply({ content: 'You do not have permission to close this ticket.', flags: MessageFlags.Ephemeral });
 
             await interaction.reply({ content: `Ticket closed by ${interaction.user}. This channel will be deleted in 5 seconds.` });

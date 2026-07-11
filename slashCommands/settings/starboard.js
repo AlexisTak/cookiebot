@@ -1,5 +1,5 @@
 const { SlashCommandBuilder, PermissionFlagsBits, ChannelType, MessageFlags, EmbedBuilder } = require('discord.js');
-const { getGuildConfig, updateGuildConfig, ensureGuildConfig } = require('../../utils/guildConfig');
+const { getGuildConfig, updateGuildConfig, ensureGuildConfig, invalidateGuildConfig } = require('../../utils/guildConfig');
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -75,6 +75,8 @@ module.exports = {
             const guildData = await ensureGuildConfig(guild.id);
             guildData.starboardEnabled = !guildData.starboardEnabled;
             await guildData.save();
+            // save() bypasses updateGuildConfig, so drop the cached snapshot by hand.
+            invalidateGuildConfig(guild.id);
             const status = guildData.starboardEnabled ? '**Enabled**' : '**Disabled**';
             return interaction.editReply({
                 content: `The starboard is now ${status} for **${guild.name}**.`,

@@ -1,5 +1,6 @@
 const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits, MessageFlags } = require('discord.js');
 const GiveawaySchema = require('../../models/GiveawaySchema');
+const { scheduleIn } = require('../../utils/schedule');
 
 function formatTimeLeft(endsAt) {
     const ms = endsAt.getTime() - Date.now();
@@ -21,15 +22,8 @@ function parseDuration(str) {
     return value * units[match[2]];
 }
 
-// setTimeout delays beyond this overflow and fire immediately, so longer waits are chunked.
-const MAX_TIMEOUT_MS = 2 ** 31 - 1;
-
 function scheduleGiveawayEnd(client, giveaway, remaining) {
-    if (remaining > MAX_TIMEOUT_MS) {
-        setTimeout(() => scheduleGiveawayEnd(client, giveaway, remaining - MAX_TIMEOUT_MS), MAX_TIMEOUT_MS);
-        return;
-    }
-    setTimeout(() => endGiveaway(client, giveaway), Math.max(remaining, 0));
+    scheduleIn(() => endGiveaway(client, giveaway), remaining);
 }
 
 function giveawayEmbed(prize, hostId, endsAt, winnerCount, entrantCount = 0, ended = false, winners = [], requireRoleId = null) {
@@ -80,21 +74,47 @@ function pickWinners(entrants, hostId, count) {
     return winners;
 }
 
-async function endGiveaway(client, giveaway) {
-    let eligibleEntrants = giveaway.entrants;
+// Entrants who still hold the required role, if the giveaway has one.
+async function eligibleEntrants(client, giveaway) {
+    if (!giveaway.requireRoleId) return giveaway.entrants;
 
-    if (giveaway.requireRoleId) {
-        const guild = await client.guilds.fetch(giveaway.guildId).catch(() => null);
-        if (guild) {
-            const members = await guild.members.fetch({ user: giveaway.entrants }).catch(() => new Map());
-            eligibleEntrants = giveaway.entrants.filter(id => {
-                const member = members.get(id);
-                return member && member.roles.cache.has(giveaway.requireRoleId);
-            });
-        }
+    const guild = await client.guilds.fetch(giveaway.guildId).catch(() => null);
+    if (!guild) return giveaway.entrants;
+
+    const members = await guild.members.fetch({ user: giveaway.entrants }).catch(() => new Map());
+    return giveaway.entrants.filter(id => {
+        const member = members.get(id);
+        return member && member.roles.cache.has(giveaway.requireRoleId);
+    });
+}
+
+// Redraws the winners of an already-ended giveaway. Called both by /giveaway reroll and by the
+// dashboard through the internal API — keep it the single source of truth for how winners are picked.
+async function rerollGiveaway(client, giveaway) {
+    const winners = pickWinners(await eligibleEntrants(client, giveaway), giveaway.hostId, giveaway.winnerCount);
+
+    giveaway.winners = winners;
+    await giveaway.save();
+
+    const channel = await client.channels.fetch(giveaway.channelId).catch(() => null);
+    if (!channel) return winners;
+
+    const message = await channel.messages.fetch(giveaway.messageId).catch(() => null);
+    if (message) {
+        const embed = giveawayEmbed(giveaway.prize, giveaway.hostId, giveaway.endsAt, giveaway.winnerCount, giveaway.entrants.length, true, winners, giveaway.requireRoleId);
+        await message.edit({ embeds: [embed] }).catch(() => {});
     }
 
-    const winners = pickWinners(eligibleEntrants, giveaway.hostId, giveaway.winnerCount);
+    const mention = winners.length
+        ? `🎉 Reroll! Congratulations ${winners.map(id => `<@${id}>`).join(', ')}! You won **${giveaway.prize}**!`
+        : `No valid entrants for the reroll of **${giveaway.prize}**. (The host cannot win their own giveaway.)`;
+    await channel.send({ content: mention }).catch(() => {});
+
+    return winners;
+}
+
+async function endGiveaway(client, giveaway) {
+    const winners = pickWinners(await eligibleEntrants(client, giveaway), giveaway.hostId, giveaway.winnerCount);
 
     giveaway.ended = true;
     giveaway.winners = winners;
@@ -143,6 +163,7 @@ module.exports = {
     permissions: PermissionFlagsBits.ManageGuild,
 
     endGiveaway,
+    rerollGiveaway,
     scheduleGiveawayEnd,
 
     async execute(interaction, client) {
@@ -201,33 +222,7 @@ module.exports = {
             if (!giveaway.ended) return interaction.reply({ content: 'That giveaway has not ended yet. Use `/giveaway end` first.', flags: MessageFlags.Ephemeral });
 
             await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-
-            let eligibleEntrants = giveaway.entrants;
-            if (giveaway.requireRoleId) {
-                const members = await interaction.guild.members.fetch({ user: giveaway.entrants }).catch(() => new Map());
-                eligibleEntrants = giveaway.entrants.filter(id => {
-                    const member = members.get(id);
-                    return member && member.roles.cache.has(giveaway.requireRoleId);
-                });
-            }
-
-            const winners = pickWinners(eligibleEntrants, giveaway.hostId, giveaway.winnerCount);
-            giveaway.winners = winners;
-            await giveaway.save();
-
-            const channel = await client.channels.fetch(giveaway.channelId).catch(() => null);
-            if (channel) {
-                const message = await channel.messages.fetch(giveaway.messageId).catch(() => null);
-                if (message) {
-                    const embed = giveawayEmbed(giveaway.prize, giveaway.hostId, giveaway.endsAt, giveaway.winnerCount, giveaway.entrants.length, true, winners, giveaway.requireRoleId);
-                    await message.edit({ embeds: [embed] }).catch(() => {});
-                }
-
-                const mention = winners.length
-                    ? `🎉 Reroll! Congratulations ${winners.map(id => `<@${id}>`).join(', ')}! You won **${giveaway.prize}**!`
-                    : `No valid entrants for the reroll of **${giveaway.prize}**. (The host cannot win their own giveaway.)`;
-                await channel.send({ content: mention }).catch(() => {});
-            }
+            await rerollGiveaway(client, giveaway);
 
             return interaction.editReply({ content: 'Reroll complete.' });
         }

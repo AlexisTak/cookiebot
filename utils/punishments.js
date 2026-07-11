@@ -1,9 +1,7 @@
 const PunishmentSchema = require('../models/PunishmentSchema');
+const { scheduleIn } = require('./schedule');
 const log = require('./log');
 const logger = log.scope('punishments');
-
-// setTimeout delays beyond this overflow and fire immediately, so longer waits are chunked.
-const MAX_TIMEOUT_MS = 2 ** 31 - 1;
 
 function parseDuration(str) {
     const match = str.match(/^(\d+)(s|m|h|d)$/i);
@@ -44,15 +42,10 @@ async function liftBan(client, punishment) {
 
 // Schedule a single punishment to be lifted. Called both on creation and on bot restart.
 function schedulePunishment(client, punishment, remaining = punishment.expiresAt.getTime() - Date.now()) {
-    if (remaining > MAX_TIMEOUT_MS) {
-        setTimeout(() => schedulePunishment(client, punishment, remaining - MAX_TIMEOUT_MS), MAX_TIMEOUT_MS);
-        return;
-    }
-
-    setTimeout(() => {
+    scheduleIn(() => {
         if (punishment.type === 'mute') liftMute(client, punishment).catch(err => logger.error('liftMute error:', err));
         else liftBan(client, punishment).catch(err => logger.error('liftBan error:', err));
-    }, Math.max(remaining, 0));
+    }, remaining);
 }
 
 // Restore all active timed punishments after a bot restart.

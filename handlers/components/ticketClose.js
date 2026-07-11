@@ -1,5 +1,7 @@
-const { PermissionFlagsBits, MessageFlags } = require('discord.js');
+const { MessageFlags } = require('discord.js');
 const TicketSchema = require('../../models/TicketSchema');
+const { getGuildConfig } = require('../../utils/guildConfig');
+const { canCloseTicket } = require('../../utils/tickets');
 const log = require('../../utils/log');
 const logger = log.scope('ticket');
 
@@ -13,10 +15,9 @@ module.exports = {
         if (!ticket)
             return interaction.reply({ content: 'This ticket is already closed.', flags: MessageFlags.Ephemeral });
 
-        const isSupport = interaction.member.permissions.has(PermissionFlagsBits.ManageChannels);
-        const isOwner = ticket.userId === interaction.user.id;
+        const config = await getGuildConfig(interaction.guild.id).catch(() => null);
 
-        if (!isSupport && !isOwner)
+        if (!canCloseTicket(interaction.member, interaction.user.id, ticket, config))
             return interaction.reply({ content: 'You do not have permission to close this ticket.', flags: MessageFlags.Ephemeral });
 
         await interaction.reply({ content: `Ticket closed by ${interaction.user}. This channel will be deleted in 5 seconds.` });

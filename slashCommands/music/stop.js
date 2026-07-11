@@ -1,5 +1,6 @@
 const { SlashCommandBuilder, EmbedBuilder, MessageFlags } = require('discord.js');
 const log = require('../../utils/log');
+const { voiceBlocker } = require('../../utils/music');
 const logger = log.scope('stop');
 
 module.exports = {
@@ -8,6 +9,11 @@ module.exports = {
         .setDescription('Stop playback and clear the queue.'),
 
     async execute(interaction, client) {
+        const blocker = voiceBlocker(interaction);
+        if (blocker) {
+            return interaction.reply({ content: blocker, flags: MessageFlags.Ephemeral });
+        }
+
         const player = client.lavalink.getPlayer(interaction.guild.id);
 
         if (!player) {

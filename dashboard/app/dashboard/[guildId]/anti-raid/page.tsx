@@ -5,6 +5,7 @@ import SettingsCard from "@/components/SettingsCard";
 import SectionForm from "@/components/SectionForm";
 import { ChannelField, RoleField, TextField, ToggleField } from "@/components/Field";
 import { updateAntiRaidSettings } from "./actions";
+import { requireGuildPage } from "@/lib/authorize";
 
 const STYLES = {
   heading: "mb-6 text-2xl font-semibold text-[var(--text)]",
@@ -40,6 +41,7 @@ export default async function AntiRaidPage({
   params: Promise<{ guildId: string }>;
 }) {
   const { guildId } = await params;
+  await requireGuildPage(guildId);
   await connectDB();
 
   const [guildDoc, channels, roles] = await Promise.all([

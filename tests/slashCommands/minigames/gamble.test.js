@@ -1,10 +1,9 @@
 jest.mock('../../../utils/economy', () => ({
-    getWallet: jest.fn(),
     updateBalance: jest.fn(),
     formatBalance: (n) => n.toLocaleString('en-US'),
 }));
 
-const { getWallet, updateBalance } = require('../../../utils/economy');
+const { updateBalance } = require('../../../utils/economy');
 const gamble = require('../../../slashCommands/minigames/gamble');
 
 function makeCollector() {
@@ -26,78 +25,93 @@ function makeInteraction({ amount = 100 } = {}) {
     };
 }
 
+// The stake is taken up front (escrow) and paid back on a win or a tie. Deducting only on a loss
+// would let a player open several games with the same credits: every win pays out, while the losing
+// deductions silently fail once the balance is empty.
 describe('gamble command', () => {
     beforeEach(() => {
         jest.clearAllMocks();
+        updateBalance.mockResolvedValue({ balance: 400 });
     });
 
-    test('rejects a bet exceeding the balance', async () => {
+    afterEach(() => {
+        jest.restoreAllMocks();
+    });
+
+    test('takes the bet up front before showing the buttons', async () => {
+        const interaction = makeInteraction({ amount: 100 });
+        jest.spyOn(Math, 'random').mockReturnValue(0.5);
+
+        await gamble.execute(interaction);
+
+        expect(updateBalance).toHaveBeenCalledWith('user1', 'g1', -100);
+        expect(interaction.editReply).toHaveBeenCalledWith(
+            expect.objectContaining({ embeds: expect.any(Array), components: expect.any(Array) })
+        );
+    });
+
+    test('refuses the game when the bet cannot be taken', async () => {
         const interaction = makeInteraction({ amount: 1000 });
-        getWallet.mockResolvedValue({ balance: 50 });
+        updateBalance.mockResolvedValue(null); // insufficient funds — the debit did not apply
 
         await gamble.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
             expect.objectContaining({ content: expect.stringContaining("don't have enough credits") })
         );
+        expect(interaction._collector.on).not.toHaveBeenCalled();
     });
 
-    test('shows the first roll with higher/lower buttons', async () => {
+    test('pays twice the bet on a win — the stake plus the winnings', async () => {
         const interaction = makeInteraction({ amount: 100 });
-        getWallet.mockResolvedValue({ balance: 500 });
-        jest.spyOn(Math, 'random').mockReturnValue(0.5);
-
-        await gamble.execute(interaction);
-
-        expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ embeds: expect.any(Array), components: expect.any(Array) })
-        );
-        Math.random.mockRestore();
-    });
-
-    test('collect handler returns the bet on a tie', async () => {
-        const interaction = makeInteraction({ amount: 100 });
-        getWallet.mockResolvedValue({ balance: 500 });
-        jest.spyOn(Math, 'random').mockReturnValue(0.5);
-        await gamble.execute(interaction);
-
-        const i = { customId: `gamble_interaction1_higher`, update: jest.fn().mockResolvedValue({}) };
-        await interaction._collector.handlers.collect(i);
-
-        expect(i.update).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('tie') })
-        );
-        Math.random.mockRestore();
-    });
-
-    test('collect handler pays out on a win', async () => {
-        const interaction = makeInteraction({ amount: 100 });
-        getWallet.mockResolvedValue({ balance: 500 });
-        // First random() picks firstNumber; must differ from the second call inside collect.
         const spy = jest.spyOn(Math, 'random').mockReturnValueOnce(0.1);
         await gamble.execute(interaction);
         spy.mockReturnValue(0.9);
+        updateBalance.mockClear();
 
-        updateBalance.mockResolvedValue({ balance: 600 });
-        const i = { customId: `gamble_interaction1_higher`, update: jest.fn().mockResolvedValue({}) };
+        const i = { customId: 'gamble_interaction1_higher', update: jest.fn().mockResolvedValue({}) };
         await interaction._collector.handlers.collect(i);
 
-        expect(updateBalance).toHaveBeenCalledWith('user1', 'g1', 100);
-        Math.random.mockRestore();
+        expect(updateBalance).toHaveBeenCalledWith('user1', 'g1', 200);
     });
 
-    test('collect handler deducts on a loss', async () => {
+    test('keeps the already-taken stake on a loss', async () => {
         const interaction = makeInteraction({ amount: 100 });
-        getWallet.mockResolvedValue({ balance: 500 });
         const spy = jest.spyOn(Math, 'random').mockReturnValueOnce(0.9);
         await gamble.execute(interaction);
         spy.mockReturnValue(0.1);
+        updateBalance.mockClear();
 
-        updateBalance.mockResolvedValue({ balance: 400 });
-        const i = { customId: `gamble_interaction1_higher`, update: jest.fn().mockResolvedValue({}) };
+        const i = { customId: 'gamble_interaction1_higher', update: jest.fn().mockResolvedValue({}) };
         await interaction._collector.handlers.collect(i);
 
-        expect(updateBalance).toHaveBeenCalledWith('user1', 'g1', -100);
-        Math.random.mockRestore();
+        expect(updateBalance).not.toHaveBeenCalled();
+    });
+
+    test('refunds the stake on a tie', async () => {
+        const interaction = makeInteraction({ amount: 100 });
+        jest.spyOn(Math, 'random').mockReturnValue(0.5);
+        await gamble.execute(interaction);
+        updateBalance.mockClear();
+
+        const i = { customId: 'gamble_interaction1_higher', update: jest.fn().mockResolvedValue({}) };
+        await interaction._collector.handlers.collect(i);
+
+        expect(updateBalance).toHaveBeenCalledWith('user1', 'g1', 100);
+        expect(i.update).toHaveBeenCalledWith(
+            expect.objectContaining({ content: expect.stringContaining('tie') })
+        );
+    });
+
+    // Without this the stake is simply confiscated when the player walks away from the buttons.
+    test('refunds the stake when the player never answers', async () => {
+        const interaction = makeInteraction({ amount: 100 });
+        jest.spyOn(Math, 'random').mockReturnValue(0.5);
+        await gamble.execute(interaction);
+        updateBalance.mockClear();
+
+        await interaction._collector.handlers.end([], 'time');
+
+        expect(updateBalance).toHaveBeenCalledWith('user1', 'g1', 100);
     });
 });

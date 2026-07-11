@@ -7,6 +7,7 @@ import SettingsCard from "@/components/SettingsCard";
 import SectionForm from "@/components/SectionForm";
 import { ChannelField, RoleField } from "@/components/Field";
 import { updateTicketSettings } from "./actions";
+import { requireGuildPage } from "@/lib/authorize";
 
 const STYLES = {
   heading: "mb-6 text-2xl font-semibold text-[var(--text)]",
@@ -60,6 +61,7 @@ export default async function TicketSettingsPage({
   searchParams: Promise<{ status?: string; order?: string }>;
 }) {
   const { guildId } = await params;
+  await requireGuildPage(guildId);
   const { status, order } = await searchParams;
   const sortAsc = order === "asc";
   await connectDB();

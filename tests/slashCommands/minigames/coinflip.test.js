@@ -63,9 +63,11 @@ describe('coinflip command', () => {
             );
         });
 
-        test('rejects a bet exceeding the balance', async () => {
+        // The stake is taken up front, like blackjack: deducting only on a loss lets a player run
+        // several flips on the same credits, since the losing debits silently fail once broke.
+        test('refuses the flip when the bet cannot be taken', async () => {
             const interaction = makeInteraction({ guess: 'heads', amount: 1000 });
-            getWallet.mockResolvedValue({ balance: 50 });
+            updateBalance.mockResolvedValue(null);
 
             await coinflip.execute(interaction);
 
@@ -74,26 +76,23 @@ describe('coinflip command', () => {
             );
         });
 
-        test('pays out on a winning bet', async () => {
+        test('takes the stake and pays twice the bet on a win', async () => {
             const interaction = makeInteraction({ guess: 'heads', amount: 100 });
-            getWallet.mockResolvedValue({ balance: 500 });
             updateBalance.mockResolvedValue({ balance: 600 });
 
             await coinflip.execute(interaction);
 
-            expect(updateBalance).toHaveBeenCalledWith('user1', 'g1', 100);
-            expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ embeds: expect.any(Array) })
-            );
+            expect(updateBalance).toHaveBeenNthCalledWith(1, 'user1', 'g1', -100);
+            expect(updateBalance).toHaveBeenNthCalledWith(2, 'user1', 'g1', 200);
         });
 
-        test('deducts on a losing bet', async () => {
+        test('keeps the already-taken stake on a loss', async () => {
             const interaction = makeInteraction({ guess: 'tails', amount: 100 });
-            getWallet.mockResolvedValue({ balance: 500 });
             updateBalance.mockResolvedValue({ balance: 400 });
 
             await coinflip.execute(interaction);
 
+            expect(updateBalance).toHaveBeenCalledTimes(1);
             expect(updateBalance).toHaveBeenCalledWith('user1', 'g1', -100);
         });
     });

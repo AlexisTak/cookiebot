@@ -61,7 +61,10 @@ describe('guildMemberAdd', () => {
 
         await guildMemberAdd.execute(member);
 
-        expect(welcomeChannel.send).toHaveBeenCalledWith({ content: 'Welcome <@user1>!' });
+        expect(welcomeChannel.send).toHaveBeenCalledWith({
+            content: 'Welcome <@user1>!',
+            allowedMentions: { users: ['user1'] },
+        });
     });
 
     test('skips the welcome message when the member is quarantined', async () => {
@@ -92,5 +95,20 @@ describe('guildMemberAdd', () => {
         const member = makeMember();
 
         await expect(guildMemberAdd.execute(member)).resolves.not.toThrow();
+    });
+
+    // The welcome template is set by anyone with Manage Guild — a permission that does NOT grant the
+    // right to ping everyone. Without an allowedMentions whitelist, "@everyone welcome {user}" would
+    // have the bot mass-ping the server on every single join.
+    test('a welcome template cannot mass-ping the server', async () => {
+        const welcomeChannel = { send: jest.fn().mockResolvedValue({}) };
+        getWelcomeConfig.mockResolvedValue({ channel: welcomeChannel, message: '@everyone say hi to {user}' });
+        formatMessage.mockReturnValue('@everyone say hi to <@user1>');
+
+        await guildMemberAdd.execute(makeMember());
+
+        expect(welcomeChannel.send).toHaveBeenCalledWith(
+            expect.objectContaining({ allowedMentions: { users: ['user1'] } })
+        );
     });
 });

@@ -3,7 +3,6 @@ const GiveawaySchema = require('../models/GiveawaySchema');
 const { endGiveaway, scheduleGiveawayEnd } = require('../slashCommands/utility/giveaway');
 const { restorePunishments } = require('../utils/punishments');
 const { restoreLockdowns } = require('../utils/antiRaid');
-const GuildSchema = require('../models/GuildSchema');
 const PollSchema = require('../models/PollSchema');
 const { closePoll } = require('../slashCommands/fun/poll');
 const HeistSchema = require('../models/HeistSchema');
@@ -11,14 +10,16 @@ const { updateBalance } = require('../utils/economy');
 const ReminderSchema = require('../models/ReminderSchema');
 const { sendReminder, scheduleReminder } = require('../slashCommands/utility/remind');
 const { checkBirthdays } = require('../utils/birthday');
+const AfkSchema = require('../models/AfkSchema');
+const { hydrateAfk } = require('../utils/afk');
 const log = require('../utils/log');
 const logger = log.scope('clientReady');
 const giveawayLogger = log.scope('giveaway');
 const pollLogger = log.scope('poll');
 const remindLogger = log.scope('remind');
 const heistLogger = log.scope('heist');
-const autoroleLogger = log.scope('autorole');
 const birthdayLogger = log.scope('birthday');
+const afkLogger = log.scope('afk');
 
 module.exports = {
     name: 'clientReady',
@@ -74,10 +75,23 @@ module.exports = {
         await cancelStaleHeists();
         await restorePunishments(client);
         await restoreLockdowns(client);
-        await restoreAutoroles(client);
+        await loadAfkCache();
         scheduleBirthdayCheck(client);
     }
 };
+
+// messageCreate consults the in-memory AFK set before touching Mongo. Until it is filled, it
+// answers "maybe" for everyone and every message falls back to a query, so fill it at boot.
+async function loadAfkCache() {
+    const entries = await AfkSchema.find({}).catch(err => {
+        afkLogger.error('Failed to load AFK entries:', err);
+        return null;
+    });
+    if (!entries) return;
+
+    hydrateAfk(entries);
+    if (entries.length) afkLogger.info(`Loaded ${entries.length} AFK member(s).`);
+}
 
 // Runs the birthday check once now (covers birthdays missed while offline), then re-aligns
 // to fire once every local midnight.
@@ -109,30 +123,3 @@ async function cancelStaleHeists() {
     heistLogger.info(`Cancelled ${stale.length} stale heist(s) and refunded entry fees.`);
 }
 
-async function restoreAutoroles(client) {
-    const configs = await GuildSchema.find({ autoroleId: { $ne: null } }).catch(() => []);
-    if (!configs.length) return;
-
-    let assigned = 0;
-    for (const config of configs) {
-        const guild = client.guilds.cache.get(config.guildId);
-        if (!guild) continue;
-
-        const role = guild.roles.cache.get(config.autoroleId);
-        if (!role) continue;
-
-        const members = await guild.members.fetch().catch(() => null);
-        if (!members) continue;
-
-        for (const member of members.values()) {
-            if (member.user.bot) continue;
-            if (member.roles.cache.has(role.id)) continue;
-            await member.roles.add(role).catch(err =>
-                autoroleLogger.error(`Failed to assign role to ${member.id}:`, err)
-            );
-            assigned++;
-        }
-    }
-
-    if (assigned) autoroleLogger.info(`Assigned missing autorole to ${assigned} member(s) on startup.`);
-}

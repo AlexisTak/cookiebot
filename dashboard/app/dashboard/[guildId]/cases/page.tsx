@@ -4,6 +4,7 @@ import Case, { CaseDoc } from "@/lib/models/Case";
 import SettingsCard from "@/components/SettingsCard";
 import CaseSearch from "./CaseSearch";
 import DeleteCaseButton from "./DeleteCaseButton";
+import { requireGuildPage } from "@/lib/authorize";
 
 const STYLES = {
   heading: "mb-6 text-2xl font-semibold text-[var(--text)]",
@@ -54,6 +55,7 @@ export default async function CasesPage({
   searchParams: Promise<{ userId?: string; order?: string }>;
 }) {
   const { guildId } = await params;
+  await requireGuildPage(guildId);
   const { userId, order } = await searchParams;
   const sortAsc = order === "asc";
   await connectDB();

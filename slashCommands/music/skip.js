@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, EmbedBuilder, MessageFlags } = require('discord.js');
+const { voiceBlocker } = require('../../utils/music');
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -6,6 +7,11 @@ module.exports = {
         .setDescription('Skip the current track.'),
 
     async execute(interaction, client) {
+        const blocker = voiceBlocker(interaction);
+        if (blocker) {
+            return interaction.reply({ content: blocker, flags: MessageFlags.Ephemeral });
+        }
+
         const player = client.lavalink.getPlayer(interaction.guild.id);
 
         if (!player || !player.playing) {

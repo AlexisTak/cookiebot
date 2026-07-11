@@ -90,6 +90,32 @@ describe('userinfo command', () => {
         );
     });
 
+    // The GuildPresences intent was dropped — it forced a presence cache for every member of every
+    // guild to feed these two fields alone. member.presence is now always null at runtime, so the
+    // embed must not claim to report a status or a device.
+    test('reports neither status nor device', async () => {
+        const target = makeUser({ id: 'target1' });
+        const member = {
+            joinedTimestamp: Date.now(),
+            nickname: null,
+            roles: { cache: makeCollection([{ id: 'g1', position: 0 }]) },
+            displayAvatarURL: jest.fn().mockReturnValue('https://example.com/member.png'),
+            presence: { status: 'online', clientStatus: { desktop: 'online' }, activities: [] },
+            voice: { channel: null },
+            premiumSinceTimestamp: null,
+        };
+        const interaction = makeInteraction({ user: target, member });
+        interaction.guild.members.fetch = jest.fn()
+            .mockImplementation((id) => (id ? Promise.resolve(member) : Promise.resolve(makeCollection([]))));
+
+        await userinfo.execute(interaction);
+
+        const [{ embeds }] = interaction.reply.mock.calls[0];
+        const fieldNames = embeds[0].data.fields.map(f => f.name);
+        expect(fieldNames.some(name => name.includes('Status'))).toBe(false);
+        expect(fieldNames.some(name => name.includes('Device'))).toBe(false);
+    });
+
     test('adds a banner image when the fetched user has one', async () => {
         const target = makeUser({ id: 'target1' });
         const fetchedUserWithBanner = makeUser({

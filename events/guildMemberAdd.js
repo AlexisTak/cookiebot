@@ -30,7 +30,13 @@ module.exports = {
         }
 
         if (!quarantined && welcomeConfig) {
-            await welcomeConfig.channel.send({ content: formatMessage(welcomeConfig.message, member) }).catch(() => {});
+            // Only the joining member may be pinged. The template is set by anyone with Manage Guild,
+            // which does not grant the right to mention everyone — without this whitelist a template
+            // containing @everyone would mass-ping the server on every join.
+            await welcomeConfig.channel.send({
+                content: formatMessage(welcomeConfig.message, member),
+                allowedMentions: { users: [member.user.id] },
+            }).catch(() => {});
         }
 
         if (!logChannel) return;

@@ -145,19 +145,19 @@ module.exports = {
 
         if (!guess) return interaction.editReply({ content: 'You need to pick heads or tails when betting credits.' });
 
-        const wallet = await getWallet(interaction.user.id, interaction.guild.id);
-        if (wallet.balance < bet) {
-            return interaction.editReply({ content: `You don't have enough credits. Your balance is **${formatBalance(wallet.balance)}**.` });
+        // Take the stake first, like blackjack. Deducting only on a loss would let a player run
+        // several flips against the same credits: the wins all pay, and the losing debits fail
+        // silently once the balance is empty.
+        const staked = await updateBalance(interaction.user.id, interaction.guild.id, -bet);
+        if (!staked) {
+            return interaction.editReply({ content: `You don't have enough credits to bet **${formatBalance(bet)}**.` });
         }
 
         const won = guess === result;
-        let newBalance;
+        let newBalance = staked.balance;
         if (won) {
-            const updated = await updateBalance(interaction.user.id, interaction.guild.id, bet);
+            const updated = await updateBalance(interaction.user.id, interaction.guild.id, bet * 2);
             newBalance = updated.balance;
-        } else {
-            const updated = await updateBalance(interaction.user.id, interaction.guild.id, -bet);
-            newBalance = updated ? updated.balance : wallet.balance - bet;
         }
 
         return interaction.editReply({

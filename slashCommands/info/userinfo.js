@@ -28,14 +28,6 @@ module.exports = {
         const flags = fetchedUser.flags?.toArray();
         const badges = flags?.length ? flags.map(f => f.replace(/_/g, ' ')).join(', ') : 'None';
 
-        const statusEmoji = { online: '🟢', idle: '🟡', dnd: '🔴', offline: '⚫' };
-        const presence = member?.presence;
-        const status = presence?.status ?? 'offline';
-        const activity = presence?.activities?.[0];
-        const activityLine = activity
-            ? `${activity.type === 0 ? 'Playing' : activity.type === 1 ? 'Streaming' : activity.type === 2 ? 'Listening to' : activity.type === 4 ? 'Custom:' : 'Watching'} **${activity.name}**`
-            : null;
-
         const voiceChannel = member?.voice?.channel;
         const voiceLine = voiceChannel
             ? `${voiceChannel} ${member.voice.mute ? '🔇' : ''}${member.voice.deaf ? '🔕' : ''}`.trim()
@@ -68,13 +60,11 @@ module.exports = {
                 { name: '📥 Joined Server', value: joinedAt, inline: true },
                 { name: '📊 Join Position', value: `\`${joinPosition ? `#${joinPosition}` : 'N/A'}\``, inline: true },
                 // Row 3
-                { name: `${statusEmoji[status]} Status`, value: `\`${activityLine ?? status.charAt(0).toUpperCase() + status.slice(1)}\``, inline: true },
                 { name: '🏷️ Nickname', value: `\`${member?.nickname ?? 'None'}\``, inline: true },
                 { name: '💎 Boosting', value: boostingSince ? `Since ${boostingSince}` : '`Not boosting`', inline: true },
+                { name: '🎤 Voice', value: member?.voice?.channel ? voiceLine : '`None`', inline: true },
                 // Row 4
                 { name: `🎭 Roles [${member?.roles.cache.size - 1 || 0}]`, value: roles === 'None' ? '`None`' : roles, inline: true },
-                { name: '🖥️ Device', value: `\`${presence?.clientStatus && Object.keys(presence.clientStatus).length ? Object.keys(presence.clientStatus).map(d => d.charAt(0).toUpperCase() + d.slice(1)).join(', ') : 'Offline'}\``, inline: true },
-                { name: '🎤 Voice', value: member?.voice?.channel ? voiceLine : '`None`', inline: true },
             )
             .setFooter({ text: `Requested by ${interaction.user.tag}`, iconURL: interaction.user.displayAvatarURL() })
             .setTimestamp();

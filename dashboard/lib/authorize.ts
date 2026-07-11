@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { fetchUserGuilds, hasManageGuild } from "@/lib/discord";
 import { getSession } from "@/lib/session";
 
@@ -19,5 +20,18 @@ export async function requireGuildAccess(guildId: string): Promise<void> {
 
   if (!guild || !hasManageGuild(guild)) {
     throw new ForbiddenError("Missing Manage Guild permission for this server");
+  }
+}
+
+// Page-side guard. The [guildId] layout runs the same check, but a layout does not gate its pages:
+// Next renders both in parallel, so a page's queries run whatever the layout decides. Every guild
+// page calls this before touching the database; a genuine error (Discord API down) still surfaces
+// as an error rather than a misleading 404.
+export async function requireGuildPage(guildId: string): Promise<void> {
+  try {
+    await requireGuildAccess(guildId);
+  } catch (err) {
+    if (err instanceof ForbiddenError) notFound();
+    throw err;
   }
 }

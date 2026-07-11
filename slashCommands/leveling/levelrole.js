@@ -1,5 +1,6 @@
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, MessageFlags } = require('discord.js');
 const { getGuildConfig, updateGuildConfig } = require('../../utils/guildConfig');
+const { memberOutranks } = require('../../utils/roles');
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -58,6 +59,9 @@ module.exports = {
             }
             if (interaction.guild.members.me.roles.highest.position <= role.position) {
                 return interaction.editReply({ content: 'I cannot assign that role — it is at or above my highest role.' });
+            }
+            if (!memberOutranks(interaction.member, role)) {
+                return interaction.editReply({ content: `You cannot set **${role.name}** as a level reward — it is at or above your highest role.` });
             }
 
             const updated = levelRoles.filter(lr => lr.level !== level);

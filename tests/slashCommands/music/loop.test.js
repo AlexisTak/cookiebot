@@ -3,7 +3,7 @@ const loop = require('../../../slashCommands/music/loop');
 function makeInteraction({ mode = 'track' } = {}) {
     return {
         options: { getString: jest.fn().mockReturnValue(mode) },
-        guild: { id: 'g1' },
+        guild: { id: 'g1', members: { me: { voice: { channel: { id: 'vc1' } } } } }, member: { voice: { channel: { id: 'vc1' } } },
         reply: jest.fn().mockResolvedValue({}),
     };
 }
@@ -49,6 +49,19 @@ describe('loop command', () => {
         await expect(loop.execute(interaction, client)).resolves.not.toThrow();
         expect(interaction.reply).toHaveBeenCalledWith(
             expect.objectContaining({ content: expect.stringContaining('Failed to set loop mode') })
+        );
+    });
+
+    // Playback controls used to run for anyone in the guild — including someone who was not even
+    // listening. They now require sitting in the voice channel the bot is playing in.
+    test('refuses a member who is not in the voice channel', async () => {
+        const interaction = makeInteraction();
+        interaction.member.voice.channel = { id: 'other-vc' };
+
+        await loop.execute(interaction, makeClient({ playing: true, paused: false, queue: { current: { info: { title: 't' } }, tracks: [] }, volume: 50 }));
+
+        expect(interaction.reply).toHaveBeenCalledWith(
+            expect.objectContaining({ content: expect.stringContaining('same voice channel') })
         );
     });
 });

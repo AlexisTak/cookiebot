@@ -1,8 +1,9 @@
 const LevelSchema = require('../models/LevelSchema');
 const AfkSchema = require('../models/AfkSchema');
-const TriggerSchema = require('../models/TriggerSchema');
+const { matchTrigger } = require('../utils/triggers');
+const { mayBeAfk, clearAfk } = require('../utils/afk');
 const { runAutoMod } = require('../utils/automod');
-const { ensureGuildConfig } = require('../utils/guildConfig');
+const { getCachedGuildConfig } = require('../utils/guildConfig');
 const { updateBalance } = require('../utils/economy');
 const { upsertWithRetry } = require('../utils/upsertRetry');
 const log = require('../utils/log');
@@ -22,7 +23,7 @@ module.exports = {
 
         let guildData;
         try {
-            guildData = await ensureGuildConfig(guild.id);
+            guildData = await getCachedGuildConfig(guild.id);
         } catch (error) {
             logger.error('Failed to load guild settings:', error);
         }
@@ -35,24 +36,24 @@ module.exports = {
 
         // Trigger check
         try {
-            const triggers = await TriggerSchema.find({ guildId: guild.id });
-            for (const { trigger, response } of triggers) {
-                const regex = new RegExp(`(?<![\\p{L}\\p{N}])${trigger.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'iu');
-                if (regex.test(message.content)) {
-                    triggerLogger.info(`matched "${trigger}" in message: "${message.content}"`);
-                    await message.reply({ content: response, allowedMentions: { repliedUser: false } }).catch(err => triggerLogger.error('reply failed:', err));
-                    break;
-                }
+            const match = await matchTrigger(guild.id, message.content);
+            if (match) {
+                triggerLogger.info(`matched "${match.trigger}" in message: "${message.content}"`);
+                await message.reply({ content: match.response, allowedMentions: { repliedUser: false } }).catch(err => triggerLogger.error('reply failed:', err));
             }
         } catch (error) {
             logger.error('Trigger check failed:', error);
         }
 
-        // AFK return check
+        // AFK return check — the cache answers "no" for everyone who isn't away, which is nearly
+        // every message, so the collection is only queried for people who actually are AFK.
         try {
-            const afkEntry = await AfkSchema.findOne({ userId: author.id, guildId: guild.id });
+            const afkEntry = mayBeAfk(guild.id, author.id)
+                ? await AfkSchema.findOne({ userId: author.id, guildId: guild.id })
+                : null;
             if (afkEntry) {
                 await AfkSchema.deleteOne({ userId: author.id, guildId: guild.id });
+                clearAfk(guild.id, author.id);
                 const awayMs = Date.now() - afkEntry.since.getTime();
                 const awayMins = Math.floor(awayMs / 60_000);
                 const awayHours = Math.floor(awayMins / 60);
@@ -73,6 +74,7 @@ module.exports = {
         if (message.mentions.users.size > 0) {
             for (const [id, mentionedUser] of message.mentions.users) {
                 if (id === message.client.user.id || id === author.id) continue;
+                if (!mayBeAfk(guild.id, id)) continue;
                 try {
                     const mentionedAfk = await AfkSchema.findOne({ userId: id, guildId: guild.id });
                     if (mentionedAfk) {

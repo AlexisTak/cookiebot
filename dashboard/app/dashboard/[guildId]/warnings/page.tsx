@@ -4,6 +4,7 @@ import Warn, { WarnDoc } from "@/lib/models/Warn";
 import SettingsCard from "@/components/SettingsCard";
 import WarnSearch from "./WarnSearch";
 import DeleteWarnButton from "./DeleteWarnButton";
+import { requireGuildPage } from "@/lib/authorize";
 
 const STYLES = {
   heading: "mb-6 text-2xl font-semibold text-[var(--text)]",
@@ -38,6 +39,7 @@ export default async function WarningsPage({
   searchParams: Promise<{ userId?: string; order?: string }>;
 }) {
   const { guildId } = await params;
+  await requireGuildPage(guildId);
   const { userId, order } = await searchParams;
   const sortAsc = order === "asc";
   await connectDB();

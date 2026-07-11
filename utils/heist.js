@@ -1,5 +1,6 @@
 const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const { updateBalance, formatBalance } = require('./economy');
+const { shuffle } = require('./random');
 const HeistSchema = require('../models/HeistSchema');
 
 // Success chance: 30% base + 5% per member, capped at 75%
@@ -69,7 +70,7 @@ async function launchHeist(message, guild) {
         Math.floor(members.length * Math.random() * 0.4),
         members.length - 1
     );
-    const shuffled = [...members].sort(() => Math.random() - 0.5);
+    const shuffled = shuffle(members);
     const caught = shuffled.slice(0, caughtCount);
     const survivors = shuffled.slice(caughtCount);
 

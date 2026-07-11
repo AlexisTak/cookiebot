@@ -1,6 +1,7 @@
 import { connectDB } from "@/lib/db";
 import Economy, { EconomyDoc } from "@/lib/models/Economy";
 import SettingsCard from "@/components/SettingsCard";
+import { requireGuildPage } from "@/lib/authorize";
 
 const STYLES = {
   heading: "mb-6 text-2xl font-semibold text-[var(--text)]",
@@ -29,6 +30,7 @@ export default async function EconomyPage({
   params: Promise<{ guildId: string }>;
 }) {
   const { guildId } = await params;
+  await requireGuildPage(guildId);
   await connectDB();
 
   const top = await Economy.find({ guildId })

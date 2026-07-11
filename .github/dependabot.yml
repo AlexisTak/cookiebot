@@ -1,28 +1,66 @@
 version: 2
 updates:
-  - package-ecosystem: "npm"
-    directory: "/"
+  - package-ecosystem: npm
+    directory: /
     schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 10
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: chore(deps)
+    labels:
+      - dependencies
+      - bot
+    groups:
+      discord.js:
+        patterns:
+          - discord.js
+      lavalink:
+        patterns:
+          - lavalink-client
+    # discord.js v13→v14 was a breaking-change series; keep major bumps manual.
+    ignore:
+      - dependency-name: discord.js
+        update-types: [version-update:semver-major]
+      - dependency-name: mongoose
+        # Mongoose major bumps have introduced breaking schema syntax historically.
+        update-types: [version-update:semver-major]
 
-  - package-ecosystem: "npm"
-    directory: "/dashboard"
+  - package-ecosystem: npm
+    directory: /dashboard
     schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 10
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: chore(deps)
+    labels:
+      - dependencies
+      - dashboard
+    groups:
+      next:
+        patterns:
+          - next
+          - eslint-config-next
+    # Next.js App Router has had behavior changes between minors; review before merging.
+    ignore:
+      - dependency-name: next
+        update-types: [version-update:semver-major, version-update:semver-minor]
 
-  - package-ecosystem: "docker"
-    directory: "/"
+  - package-ecosystem: docker
+    directory: /
     schedule:
-      interval: "weekly"
+      interval: weekly
+    commit-message:
+      prefix: chore(deps)
+    labels:
+      - dependencies
+      - docker
 
-  - package-ecosystem: "docker"
-    directory: "/dashboard"
+  - package-ecosystem: github-actions
+    directory: /
     schedule:
-      interval: "weekly"
-
-  - package-ecosystem: "github-actions"
-    directory: "/"
-    schedule:
-      interval: "weekly"
+      interval: weekly
+    commit-message:
+      prefix: ci
+    labels:
+      - dependencies
+      - ci

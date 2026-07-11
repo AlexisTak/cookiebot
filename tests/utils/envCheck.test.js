@@ -12,6 +12,7 @@ function fullEnv(overrides = {}) {
         WEATHER_API_KEY: 'w',
         GITHUB_TOKEN: 'g',
         INTERNAL_API_SECRET: 's',
+        LAVALINK_PASSWORD: 'p',
         ...overrides,
     };
 }
@@ -69,5 +70,24 @@ describe('checkEnv', () => {
         checkEnv(fullEnv({ GITHUB_TOKEN: undefined, INTERNAL_API_SECRET: undefined }), logger);
 
         expect(logger.warn).toHaveBeenCalledTimes(2);
+    });
+
+    // The Lavalink password is shared with lavalink/application.yml. Shipping the well-known sample
+    // value means anyone who can reach the node can drive audio through it, so say so out loud.
+    test('warns when the Lavalink password is left at the public sample value', () => {
+        const logger = makeLogger();
+
+        checkEnv(fullEnv({ LAVALINK_PASSWORD: 'youshallnotpass' }), logger);
+
+        expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('LAVALINK_PASSWORD'));
+        expect(exitSpy).not.toHaveBeenCalled();
+    });
+
+    test('warns when the Lavalink password is not set at all', () => {
+        const logger = makeLogger();
+
+        checkEnv(fullEnv({ LAVALINK_PASSWORD: undefined }), logger);
+
+        expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('LAVALINK_PASSWORD'));
     });
 });

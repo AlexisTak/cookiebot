@@ -46,7 +46,7 @@ describe('guildMemberRemove', () => {
         await jest.runAllTimersAsync();
         await promise;
 
-        expect(farewellChannel.send).toHaveBeenCalledWith({ content: 'LeftUser left' });
+        expect(farewellChannel.send).toHaveBeenCalledWith({ content: 'LeftUser left', allowedMentions: { parse: [] } });
     });
 
     test('does nothing further when no log channel is configured', async () => {
