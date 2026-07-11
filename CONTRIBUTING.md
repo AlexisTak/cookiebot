@@ -1,282 +1,106 @@
-# Contributing to Discord Bot
+# Contributing
 
-### Help improve an open-source Discord bot built with [discord.js](https://github.com/discordjs/discord.js), Lavalink, and MongoDB
+Thanks for taking the time to contribute. The bot is structured so that adding a new command, event, or component is mostly a matter of dropping a correctly shaped file in the right folder — see the conventions below.
 
-[Getting Started](#getting-started) • [Project Structure](#project-structure) • [Adding a Command](#adding-a-command) • [Adding an Event](#adding-an-event) • [Adding a Component Handler](#adding-a-component-handler) • [Adding a Mongoose Model](#adding-a-mongoose-model) • [Guidelines](#guidelines) • [Testing](#testing) • [Linting](#linting) • [Submitting a PR](#submitting-a-pr)
+## Development setup
 
----
+Requirements: Node.js 22+ and a reachable MongoDB (easiest path: `npm start` from the repo root to bring up the full Docker stack).
 
-By participating in this project, you agree to follow our [Code of Conduct](CODE_OF_CONDUCT.md).
+```bash
+# Bot
+npm install
+node src/index.js          # local run
+node src/cmd.js            # one-time: publish slash commands to Discord
 
-## Getting Started
+# Dashboard (separate terminal)
+cd dashboard
+npm install
+npm run dev
+```
 
-1. **Fork and clone the repository**
-   ```bash
-   git clone https://github.com/ckagias/discord-bot.git
-   cd discord-bot
-   npm install
+Both processes read `.env` from the repo root.
+
+## Running tests
+
+```bash
+npm test                              # bot: jest
+npm test -- tests/utils/economy.test.js
+npm test -- -t "test name"
+npm run lint                          # bot: eslint
+
+cd dashboard
+npm test                              # vitest
+npm run lint
+```
+
+Touch a file → update or add its test. The test directory mirrors the source tree (`tests/<same relative path>.test.js`). Tests stub external dependencies with `jest.mock()` at the top of the file — no shared setup.
+
+## Code style
+
+- **Bot**: CommonJS, 4-space indent, single quotes, semicolons. Run `npm run lint` before pushing.
+- **Dashboard**: ESM/TypeScript, 2-space indent, double quotes. Run `npm run lint` from `dashboard/`.
+- Use `MessageFlags.Ephemeral`, not the deprecated `ephemeral: true`.
+- For anything doing DB or API work, use `deferReply()` + `editReply()` (3-second interaction deadline).
+- Logging goes through `utils/log.js`: `const logger = require('../utils/log').scope('name')`. Set verbosity with `LOG_LEVEL=debug` while iterating.
+- Guard fallible Discord calls (`.catch(() => {})` or try/catch) — an uncaught rejection in an interaction path is a bug.
+- No invented dependencies: check `package.json` before importing something; if it's not there, discuss adding it in an issue first.
+
+## Adding a slash command
+
+1. Pick or create a category folder under `slashCommands/` (e.g. `moderation/`).
+2. Create `slashCommands/<category>/<commandName>.js`:
+
+   ```js
+   const { SlashCommandBuilder, MessageFlags } = require('discord.js');
+
+   module.exports = {
+       data: new SlashCommandBuilder()
+           .setName('commandname')
+           .setDescription('What it does'),
+       permissions: undefined,           // optional: PermissionFlagsBits value, checked before execute
+       async execute(interaction, client) {
+           await interaction.reply({ content: 'hi', flags: MessageFlags.Ephemeral });
+       },
+   };
    ```
-2. **Create a `.env` file** (see [Installation](README.md#installation) in the README for all required keys)
-3. **Run the bot locally**
-   ```bash
-   # Register slash commands with Discord once (or after any command change)
-   node src/cmd.js
 
-   # Start the bot
-   node src/index.js
-   ```
-   Or use Docker if you prefer the full stack (bot + MongoDB + Lavalink) locally (see the README).
-4. **Create a branch** off `main` for your change:
-   ```bash
-   git checkout -b feat/my-feature
-   ```
+3. Add `tests/slashCommands/<category>/<commandName>.test.js`. Mock anything you import; use a `makeInteraction(overrides)` factory for the interaction object.
+4. Run `node src/cmd.js` to publish the new command to Discord. Restarting the bot alone does not update the registered command set.
 
----
+## Adding a component handler (button / modal)
 
-## Project Structure
-
-```
-discord-bot/
-├── src/
-│   ├── index.js              # Entry point, creates the client and loads handlers
-│   ├── cmd.js                # Registers slash commands with the Discord API
-│   └── clean.js              # Deletes leftover guild-specific slash commands: node src/clean.js <guildId>
-├── events/                   # One file per Discord event (messageCreate, interactionCreate, …)
-├── handlers/
-│   ├── slashCommandHandler.js    # Auto-discovers every file in slashCommands/
-│   ├── eventHandler.js           # Auto-discovers every file in events/
-│   ├── componentHandler.js       # Auto-discovers every file in handlers/components/
-│   └── components/               # Button and modal handlers
-├── slashCommands/            # Slash commands, organized by category folder
-│   ├── fun/
-│   ├── info/
-│   ├── leveling/
-│   ├── minigames/
-│   ├── moderation/
-│   ├── music/
-│   ├── roles/
-│   ├── settings/
-│   ├── tickets/
-│   └── utility/
-├── models/                   # Mongoose schemas (one per collection)
-├── utils/                    # Shared helpers (automod, embeds, logger, …)
-├── data/                     # Static data (fun command response arrays, …)
-├── tests/                    # Jest tests, mirroring the source tree (see Testing)
-├── dashboard/                # Optional Next.js web dashboard
-└── lavalink/                 # Lavalink server config (used by Docker)
-```
-
----
-
-## Adding a Command
-
-Every command is a single `.js` file dropped into the matching category folder under `slashCommands/`. The handler auto-discovers it so no registration step beyond running `node src/cmd.js` to push the updated command list to Discord.
-
-### Minimal template
-
-```js
-const { SlashCommandBuilder, MessageFlags } = require('discord.js');
-
-module.exports = {
-    data: new SlashCommandBuilder()
-        .setName('commandname')
-        .setDescription('What this command does.'),
-
-    async execute(interaction) {
-        await interaction.reply({ content: 'Hello!', flags: MessageFlags.Ephemeral });
-    },
-};
-```
-
-### With a permission gate
-
-Export a `permissions` field set to a `PermissionFlagsBits` value. `interactionCreate.js` checks it automatically before calling `execute()` so you don't need to repeat the check inside the command.
-
-```js
-const { SlashCommandBuilder, PermissionFlagsBits, MessageFlags } = require('discord.js');
-
-module.exports = {
-    data: new SlashCommandBuilder()
-        .setName('commandname')
-        .setDescription('An admin-only command.')
-        .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
-
-    permissions: PermissionFlagsBits.ManageGuild,
-
-    async execute(interaction) {
-        await interaction.reply({ content: 'Done.', flags: MessageFlags.Ephemeral });
-    },
-};
-```
-
-### With subcommands
-
-```js
-const { SlashCommandBuilder } = require('discord.js');
-
-module.exports = {
-    data: new SlashCommandBuilder()
-        .setName('example')
-        .setDescription('Example with subcommands.')
-        .addSubcommand(sub =>
-            sub.setName('foo').setDescription('The foo subcommand.'))
-        .addSubcommand(sub =>
-            sub.setName('bar').setDescription('The bar subcommand.')),
-
-    async execute(interaction) {
-        const sub = interaction.options.getSubcommand();
-        if (sub === 'foo') { /* … */ }
-        if (sub === 'bar') { /* … */ }
-    },
-};
-```
-
-### Rules for commands
-
-- **`data` and `execute` are required.** The handler skips files missing either and logs a warning.
-- **`permissions` is optional.** Only add it when the command should be restricted. It maps directly to a `PermissionFlagsBits` flag.
-- **Always use `MessageFlags.Ephemeral`** for error and confirmation replies that shouldn't stay in chat.
-- **Use `interaction.deferReply()` + `interaction.editReply()`** for anything that may take longer than 3 seconds (API calls, database queries).
-- **Do not add a new category folder** unless your PR introduces at least 3 related commands that genuinely don't fit an existing category.
-
----
-
-## Adding an Event
-
-Event files live in `events/`. The handler loads every `.js` file there automatically.
-
-### Template
+Drop `handlers/components/<name>.js`:
 
 ```js
 module.exports = {
-    name: 'eventName',  // must match the discord.js event name exactly
-    once: false,        // true for one-time events like 'ready'
-
-    async execute(...args) {
-        // discord.js passes the event arguments first, then the client as the last arg
-        const client = args[args.length - 1];
-    },
+    type: 'button',          // or 'modal'
+    id: 'exact_id',          // exact match, OR
+    // prefix: 'dynamic_',  // prefix match for customIds carrying data
+    async execute(interaction) { /* ... */ },
 };
 ```
 
-For the `ready` event or any event that should only fire once, set `once: true`.
+`resolveComponent()` matches exact `id` first, then `prefix` in registration order. Use `prefix` for customIds like `giveaway_enter_<messageId>`.
 
----
+## Adding a dashboard feature
 
-## Adding a Component Handler
+1. Create `dashboard/app/dashboard/[guildId]/<feature>/{page.tsx, actions.ts, actions.test.ts}`.
+2. Server actions **must** start with `await requireGuildAccess(guildId)` and `await connectDB()`. Never trust a `guildId` from the URL or form body without `requireGuildAccess`.
+3. Mirror any Mongoose schema change from `models/` into `dashboard/lib/models/`.
+4. Use `SectionForm` + `Field` + `SettingsCard` for the form UI; collect class strings in a local `STYLES` object.
 
-Button and modal interactions are handled by files in `handlers/components/`. The component handler loads every `.js` file there and routes incoming interactions by `customId`.
+## Commit messages
 
-### Exact-ID match (single button or modal)
+Conventional Commits, with the PR number appended on merge:
 
-```js
-module.exports = {
-    type: 'button',       // 'button' or 'modal'
-    id: 'my_button_id',   // must match the customId set in the command
-
-    async execute(interaction) {
-        await interaction.reply({ content: 'Button clicked!' });
-    },
-};
+```
+feat: add /remind slash command
+fix: prevent duplicate reaction-role assignment
+docs: document SESSION_SECRET requirement
 ```
 
-### Prefix match (dynamic customIds)
+Branch off `main`. Open a PR — the CI workflow (`.github/workflows/ci.yml`) runs lint + test on every push.
 
-Use `prefix` instead of `id` when your customId carries dynamic data (e.g. `confirm_123456` where `123456` is a user ID).
+## Reporting bugs / suggesting features
 
-```js
-module.exports = {
-    type: 'button',
-    prefix: 'confirm_',   // matches any customId starting with this string
-
-    async execute(interaction) {
-        const userId = interaction.customId.replace('confirm_', '');
-        await interaction.reply({ content: `Confirmed for user ${userId}` });
-    },
-};
-```
-
-A file can also export an **array** of handler objects if a single file logically owns multiple related interactions:
-
-```js
-module.exports = [
-    { type: 'button', id: 'accept', async execute(i) { /* … */ } },
-    { type: 'button', id: 'decline', async execute(i) { /* … */ } },
-];
-```
-
----
-
-## Adding a Mongoose Model
-
-Models live in `models/`. Use one file per collection. All schema definitions follow the same pattern:
-
-```js
-const { model, Schema } = require('mongoose');
-
-const exampleSchema = new Schema({
-    guildId: { type: String, required: true },
-    userId:  { type: String, required: true },
-    value:   { type: String, default: null },
-});
-
-// Add compound indexes for any queries that filter on more than one field
-exampleSchema.index({ guildId: 1, userId: 1 });
-
-module.exports = model('Example', exampleSchema);
-```
-
-**Store Discord snowflakes as `String`, not `Number`.** Snowflakes exceed the JavaScript safe integer limit and will be silently corrupted if stored as numbers.
-
----
-
-## Guidelines
-
-### General
-
-- Keep each file focused on one thing. A command file handles one command, an event file handles one event.
-- Prefer `async/await` over `.then()/.catch()` chains.
-- Wrap anything that can fail with a try/catch or `.catch(() => {})`. Never let an uncaught promise rejection crash an interaction.
-- Follow the existing code style: semicolons, 4-space indentation, single quotes. Run `npm run lint` before committing.
-
-### Commits
-
-- Use short, imperative commit messages: `add /weather command`, `fix ticket close permission check`.
-- One logical change per commit.
-
-### What not to add
-
-- Commands that duplicate Discord's built-in features without adding clear value.
-- Dependencies that aren't genuinely needed. Check if a utility in `utils/` or a native Node/discord.js API already covers your use case.
-- Config files or secrets (`.env`, tokens, API keys).
-
----
-
-## Testing
-
-Run `npm test` to run the Jest suite. Tests live under `tests/`, mirroring the source tree, as `*.test.js` (e.g. `tests/utils/punishments.test.js` covers `utils/punishments.js`).
-
-`events/` and `slashCommands/` have full coverage. `utils/` and `handlers/` still have gaps, pure functions in `utils/` (parsing, formatting, scheduling) are the best candidates for new coverage. If you touch a file, add or update the matching test under `tests/` at the same relative path.
-
-## Linting
-
-Run `npm run lint` to check for real issues: unused variables, missing awaits, undefined references, and similar. It doesn't enforce formatting, just correctness.
-
-Most of the codebase predates this tooling, so don't be surprised if it flags files you didn't touch. Only fix warnings in files your change already modifies. Don't do unrelated cleanup in the same PR.
-
----
-
-## Submitting a PR
-
-1. Make sure `node src/cmd.js` succeeds and all touched commands appear correctly in Discord.
-2. Run `npm test` and make sure it passes.
-3. Run `npm run lint` on the files you changed.
-4. Test the happy path **and** at least one error/edge case (missing permissions, invalid input, target not in server).
-5. Update the **Commands** table in `README.md` if you added or removed a command.
-6. Open a pull request against `main` with a clear title and a short description of what changed and why.
-
----
-
-## License
-
-By contributing, you agree that your contributions will be licensed under the [MIT License](LICENSE).
+Use the issue templates under `.github/ISSUE_TEMPLATE/`. For security issues, see `SECURITY.md` — do not open a public issue.

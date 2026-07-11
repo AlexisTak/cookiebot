@@ -15,8 +15,15 @@ function makeInteraction({ sub, messageId = 'msg1', emoji = '⭐', role = null }
             getString: jest.fn((opt) => (opt === 'message_id' ? messageId : emoji)),
             getRole: jest.fn().mockReturnValue(role),
         },
+        member: {
+            id: 'mod1',
+            guild: { id: 'g1', ownerId: 'owner1' },
+            permissions: { has: () => false },
+            roles: { highest: { position: 5 } },
+        },
         guild: {
             id: 'g1',
+            ownerId: 'owner1',
             members: { me: { roles: { highest: { comparePositionTo: jest.fn().mockReturnValue(1) } } } },
         },
         channel: { messages: { fetch: jest.fn().mockResolvedValue({ react: jest.fn().mockResolvedValue({}) }) } },
@@ -44,7 +51,7 @@ describe('reactionrole command', () => {
         });
 
         test("rejects when the bot's highest role is below the target role", async () => {
-            const interaction = makeInteraction({ sub: 'add', role: { id: 'role1', managed: false, name: 'VIP' } });
+            const interaction = makeInteraction({ sub: 'add', role: { id: 'role1', managed: false, position: 1, name: 'VIP' } });
             interaction.guild.members.me.roles.highest.comparePositionTo.mockReturnValue(-1);
 
             await reactionrole.execute(interaction);
@@ -55,7 +62,7 @@ describe('reactionrole command', () => {
         });
 
         test('rejects when the emoji is already bound on that message', async () => {
-            const interaction = makeInteraction({ sub: 'add', role: { id: 'role1', managed: false, name: 'VIP' } });
+            const interaction = makeInteraction({ sub: 'add', role: { id: 'role1', managed: false, position: 1, name: 'VIP' } });
             ReactionRoleSchema.findOne.mockResolvedValue({ emoji: '⭐' });
 
             await reactionrole.execute(interaction);
@@ -67,7 +74,7 @@ describe('reactionrole command', () => {
         });
 
         test('creates the binding and reacts to the message with a unicode emoji', async () => {
-            const interaction = makeInteraction({ sub: 'add', emoji: '⭐', role: { id: 'role1', managed: false, name: 'VIP' } });
+            const interaction = makeInteraction({ sub: 'add', emoji: '⭐', role: { id: 'role1', managed: false, position: 1, name: 'VIP' } });
             ReactionRoleSchema.findOne.mockResolvedValue(null);
 
             await reactionrole.execute(interaction);
@@ -81,7 +88,7 @@ describe('reactionrole command', () => {
         });
 
         test('parses a custom emoji into its numeric ID for storage', async () => {
-            const interaction = makeInteraction({ sub: 'add', emoji: '<:star:123456789>', role: { id: 'role1', managed: false, name: 'VIP' } });
+            const interaction = makeInteraction({ sub: 'add', emoji: '<:star:123456789>', role: { id: 'role1', managed: false, position: 1, name: 'VIP' } });
             ReactionRoleSchema.findOne.mockResolvedValue(null);
 
             await reactionrole.execute(interaction);
@@ -95,7 +102,7 @@ describe('reactionrole command', () => {
         });
 
         test('still confirms the binding even if reacting to the message fails', async () => {
-            const interaction = makeInteraction({ sub: 'add', role: { id: 'role1', managed: false, name: 'VIP' } });
+            const interaction = makeInteraction({ sub: 'add', role: { id: 'role1', managed: false, position: 1, name: 'VIP' } });
             ReactionRoleSchema.findOne.mockResolvedValue(null);
             interaction.channel.messages.fetch.mockResolvedValue(null);
 
@@ -164,5 +171,16 @@ describe('reactionrole command', () => {
                 expect.objectContaining({ embeds: expect.any(Array) })
             );
         });
+    });
+
+    test('add: refuses a role above the moderator running the command', async () => {
+        const interaction = makeInteraction({ sub: 'add', role: { id: 'role1', managed: false, position: 7, name: 'Staff' } });
+
+        await reactionrole.execute(interaction);
+
+        expect(interaction.reply).toHaveBeenCalledWith(
+            expect.objectContaining({ content: expect.stringContaining('above your highest role') })
+        );
+        expect(ReactionRoleSchema.create).not.toHaveBeenCalled();
     });
 });

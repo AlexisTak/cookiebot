@@ -7,6 +7,7 @@ import SectionForm from "@/components/SectionForm";
 import { ChannelField, ToggleField } from "@/components/Field";
 import { updateLevelingSettings } from "./actions";
 import LevelRolesForm from "./LevelRolesForm";
+import { requireGuildPage } from "@/lib/authorize";
 
 const STYLES = {
   heading: "mb-6 text-2xl font-semibold text-[var(--text)]",
@@ -37,6 +38,7 @@ export default async function LevelingPage({
   params: Promise<{ guildId: string }>;
 }) {
   const { guildId } = await params;
+  await requireGuildPage(guildId);
   await connectDB();
 
   const [guildDoc, channels, allRoles, top] = await Promise.all([

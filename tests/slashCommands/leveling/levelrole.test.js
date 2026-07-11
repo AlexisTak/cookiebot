@@ -13,7 +13,13 @@ function makeInteraction({ sub, levelValue = 5, role = null } = {}) {
             getInteger: jest.fn().mockReturnValue(levelValue),
             getRole: jest.fn().mockReturnValue(role),
         },
-        guild: { id: 'g1', members: { me: { roles: { highest: { position: 10 } } } } },
+        guild: { id: 'g1', ownerId: 'owner1', members: { me: { roles: { highest: { position: 10 } } } } },
+        member: {
+            id: 'mod1',
+            guild: { id: 'g1', ownerId: 'owner1' },
+            permissions: { has: () => false },
+            roles: { highest: { position: 5 } },
+        },
         deferReply: jest.fn().mockResolvedValue({}),
         editReply: jest.fn().mockResolvedValue({}),
     };
@@ -114,5 +120,19 @@ describe('levelrole command', () => {
 
             expect(updateGuildConfig).toHaveBeenCalledWith('g1', { levelRoles: [{ level: 10, roleId: 'role2' }] });
         });
+    });
+
+    // The bot can assign any role below its own top role. Without an invoker check, a moderator with
+    // Manage Guild could make the bot hand them a role above their own on level-up.
+    test('set: refuses a role above the moderator running the command', async () => {
+        const interaction = makeInteraction({ sub: 'set', role: { id: 'role1', managed: false, position: 7, name: 'Staff' } });
+        getGuildConfig.mockResolvedValue({ levelRoles: [] });
+
+        await levelrole.execute(interaction);
+
+        expect(interaction.editReply).toHaveBeenCalledWith(
+            expect.objectContaining({ content: expect.stringContaining('above your highest role') })
+        );
+        expect(updateGuildConfig).not.toHaveBeenCalled();
     });
 });

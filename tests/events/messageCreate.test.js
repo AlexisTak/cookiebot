@@ -1,16 +1,18 @@
 jest.mock('../../models/LevelSchema', () => ({ findOneAndUpdate: jest.fn() }));
 jest.mock('../../models/AfkSchema', () => ({ findOne: jest.fn(), deleteOne: jest.fn() }));
-jest.mock('../../models/TriggerSchema', () => ({ find: jest.fn() }));
+jest.mock('../../utils/triggers', () => ({ matchTrigger: jest.fn() }));
+jest.mock('../../utils/afk', () => ({ mayBeAfk: jest.fn(), clearAfk: jest.fn() }));
 jest.mock('../../utils/automod', () => ({ runAutoMod: jest.fn() }));
-jest.mock('../../utils/guildConfig', () => ({ ensureGuildConfig: jest.fn() }));
+jest.mock('../../utils/guildConfig', () => ({ getCachedGuildConfig: jest.fn() }));
 jest.mock('../../utils/economy', () => ({ updateBalance: jest.fn() }));
 jest.mock('../../utils/upsertRetry', () => ({ upsertWithRetry: jest.fn() }));
 
 const LevelSchema = require('../../models/LevelSchema');
 const AfkSchema = require('../../models/AfkSchema');
-const TriggerSchema = require('../../models/TriggerSchema');
+const { matchTrigger } = require('../../utils/triggers');
+const { mayBeAfk, clearAfk } = require('../../utils/afk');
 const { runAutoMod } = require('../../utils/automod');
-const { ensureGuildConfig } = require('../../utils/guildConfig');
+const { getCachedGuildConfig } = require('../../utils/guildConfig');
 const { updateBalance } = require('../../utils/economy');
 const { upsertWithRetry } = require('../../utils/upsertRetry');
 const messageCreate = require('../../events/messageCreate');
@@ -37,8 +39,9 @@ describe('messageCreate', () => {
     beforeEach(() => {
         jest.clearAllMocks();
         jest.useFakeTimers();
-        ensureGuildConfig.mockResolvedValue({});
-        TriggerSchema.find.mockResolvedValue([]);
+        getCachedGuildConfig.mockResolvedValue({});
+        matchTrigger.mockResolvedValue(null);
+        mayBeAfk.mockReturnValue(true);
         AfkSchema.findOne.mockResolvedValue(null);
         runAutoMod.mockResolvedValue(false);
         updateBalance.mockResolvedValue({});
@@ -53,7 +56,7 @@ describe('messageCreate', () => {
 
         await messageCreate.execute(message);
 
-        expect(ensureGuildConfig).not.toHaveBeenCalled();
+        expect(getCachedGuildConfig).not.toHaveBeenCalled();
     });
 
     test('ignores messages outside a guild (DMs)', async () => {
@@ -61,11 +64,11 @@ describe('messageCreate', () => {
 
         await messageCreate.execute(message);
 
-        expect(ensureGuildConfig).not.toHaveBeenCalled();
+        expect(getCachedGuildConfig).not.toHaveBeenCalled();
     });
 
     test('continues processing even if loading guild config fails', async () => {
-        ensureGuildConfig.mockRejectedValue(new Error('db down'));
+        getCachedGuildConfig.mockRejectedValue(new Error('db down'));
         const message = makeMessage();
 
         await expect(messageCreate.execute(message)).resolves.not.toThrow();
@@ -73,28 +76,28 @@ describe('messageCreate', () => {
 
     describe('automod', () => {
         test('runs automod when enabled and stops further processing if it actioned the message', async () => {
-            ensureGuildConfig.mockResolvedValue({ automodEnabled: true });
+            getCachedGuildConfig.mockResolvedValue({ automodEnabled: true });
             runAutoMod.mockResolvedValue(true);
             const message = makeMessage();
 
             await messageCreate.execute(message);
 
             expect(runAutoMod).toHaveBeenCalledWith(message, { automodEnabled: true });
-            expect(TriggerSchema.find).not.toHaveBeenCalled();
+            expect(matchTrigger).not.toHaveBeenCalled();
         });
 
         test('continues to triggers/leveling when automod did not action the message', async () => {
-            ensureGuildConfig.mockResolvedValue({ automodEnabled: true });
+            getCachedGuildConfig.mockResolvedValue({ automodEnabled: true });
             runAutoMod.mockResolvedValue(false);
             const message = makeMessage();
 
             await messageCreate.execute(message);
 
-            expect(TriggerSchema.find).toHaveBeenCalled();
+            expect(matchTrigger).toHaveBeenCalled();
         });
 
         test('skips automod entirely when disabled', async () => {
-            ensureGuildConfig.mockResolvedValue({ automodEnabled: false });
+            getCachedGuildConfig.mockResolvedValue({ automodEnabled: false });
             const message = makeMessage();
 
             await messageCreate.execute(message);
@@ -104,41 +107,30 @@ describe('messageCreate', () => {
     });
 
     describe('triggers', () => {
-        test('replies with the configured response on a trigger match', async () => {
-            TriggerSchema.find.mockResolvedValue([{ trigger: 'hello', response: 'hi there' }]);
+        test('replies with the response of the matched trigger', async () => {
+            matchTrigger.mockResolvedValue({ trigger: 'hello', response: 'hi there' });
             const message = makeMessage({ content: 'oh hello world' });
 
             await messageCreate.execute(message);
 
+            expect(matchTrigger).toHaveBeenCalledWith('g1', 'oh hello world');
             expect(message.reply).toHaveBeenCalledWith(
                 expect.objectContaining({ content: 'hi there' })
             );
         });
 
-        test('does not match a trigger inside a larger word', async () => {
-            TriggerSchema.find.mockResolvedValue([{ trigger: 'cat', response: 'meow' }]);
-            const message = makeMessage({ content: 'concatenate this' });
+        test('stays silent when no trigger matches', async () => {
+            matchTrigger.mockResolvedValue(null);
+        mayBeAfk.mockReturnValue(true);
+            const message = makeMessage({ content: 'nothing to see here' });
 
             await messageCreate.execute(message);
 
-            expect(message.reply).not.toHaveBeenCalledWith(expect.objectContaining({ content: 'meow' }));
-        });
-
-        test('only replies to the first matching trigger, not all matches', async () => {
-            TriggerSchema.find.mockResolvedValue([
-                { trigger: 'hello', response: 'first' },
-                { trigger: 'world', response: 'second' },
-            ]);
-            const message = makeMessage({ content: 'hello world' });
-
-            await messageCreate.execute(message);
-
-            expect(message.reply).toHaveBeenCalledTimes(1);
-            expect(message.reply).toHaveBeenCalledWith(expect.objectContaining({ content: 'first' }));
+            expect(message.reply).not.toHaveBeenCalled();
         });
 
         test('continues processing when the trigger lookup fails', async () => {
-            TriggerSchema.find.mockRejectedValue(new Error('db down'));
+            matchTrigger.mockRejectedValue(new Error('db down'));
             const message = makeMessage();
 
             await expect(messageCreate.execute(message)).resolves.not.toThrow();
@@ -159,7 +151,7 @@ describe('messageCreate', () => {
         });
 
         test('stops further processing (leveling) after an AFK return', async () => {
-            ensureGuildConfig.mockResolvedValue({ levelingEnabled: true });
+            getCachedGuildConfig.mockResolvedValue({ levelingEnabled: true });
             AfkSchema.findOne.mockResolvedValueOnce({ since: new Date() });
             const message = makeMessage();
 
@@ -206,7 +198,7 @@ describe('messageCreate', () => {
 
     describe('leveling', () => {
         test('does nothing when leveling is disabled', async () => {
-            ensureGuildConfig.mockResolvedValue({ levelingEnabled: false });
+            getCachedGuildConfig.mockResolvedValue({ levelingEnabled: false });
             const message = makeMessage();
 
             await messageCreate.execute(message);
@@ -215,7 +207,7 @@ describe('messageCreate', () => {
         });
 
         test('does nothing when the XP cooldown blocks the write (upsert returns a stale doc)', async () => {
-            ensureGuildConfig.mockResolvedValue({ levelingEnabled: true });
+            getCachedGuildConfig.mockResolvedValue({ levelingEnabled: true });
             upsertWithRetry.mockResolvedValue({ lastXpAt: new Date(Date.now() - 60_000), level: 0, xp: 0 });
             const message = makeMessage();
 
@@ -225,7 +217,7 @@ describe('messageCreate', () => {
         });
 
         test('awards XP and passive credits on a fresh write', async () => {
-            ensureGuildConfig.mockResolvedValue({ levelingEnabled: true });
+            getCachedGuildConfig.mockResolvedValue({ levelingEnabled: true });
             upsertWithRetry.mockResolvedValue({ lastXpAt: new Date(), level: 0, xp: 10 });
             const message = makeMessage();
 
@@ -235,7 +227,7 @@ describe('messageCreate', () => {
         });
 
         test('levels up and announces when XP crosses the threshold', async () => {
-            ensureGuildConfig.mockResolvedValue({ levelingEnabled: true });
+            getCachedGuildConfig.mockResolvedValue({ levelingEnabled: true });
             upsertWithRetry.mockResolvedValue({ lastXpAt: new Date(), level: 0, xp: 150 });
             LevelSchema.findOneAndUpdate.mockResolvedValue({ level: 1, xp: 50 });
             const message = makeMessage();
@@ -246,7 +238,7 @@ describe('messageCreate', () => {
         });
 
         test('does not announce a level-up if a concurrent write already leveled the user', async () => {
-            ensureGuildConfig.mockResolvedValue({ levelingEnabled: true });
+            getCachedGuildConfig.mockResolvedValue({ levelingEnabled: true });
             upsertWithRetry.mockResolvedValue({ lastXpAt: new Date(), level: 0, xp: 150 });
             LevelSchema.findOneAndUpdate.mockResolvedValue(null);
             const message = makeMessage();
@@ -258,7 +250,7 @@ describe('messageCreate', () => {
 
         test('announces in the configured level-up channel when set', async () => {
             const announceChannel = { send: jest.fn().mockResolvedValue({}) };
-            ensureGuildConfig.mockResolvedValue({ levelingEnabled: true, levelUpChannelId: 'announce1' });
+            getCachedGuildConfig.mockResolvedValue({ levelingEnabled: true, levelUpChannelId: 'announce1' });
             upsertWithRetry.mockResolvedValue({ lastXpAt: new Date(), level: 0, xp: 150 });
             LevelSchema.findOneAndUpdate.mockResolvedValue({ level: 1, xp: 50 });
             const message = makeMessage();
@@ -271,7 +263,7 @@ describe('messageCreate', () => {
 
         test('grants a mapped level role on level-up', async () => {
             const role = { id: 'role1' };
-            ensureGuildConfig.mockResolvedValue({ levelingEnabled: true, levelRoles: [{ level: 1, roleId: 'role1' }] });
+            getCachedGuildConfig.mockResolvedValue({ levelingEnabled: true, levelRoles: [{ level: 1, roleId: 'role1' }] });
             upsertWithRetry.mockResolvedValue({ lastXpAt: new Date(), level: 0, xp: 150 });
             LevelSchema.findOneAndUpdate.mockResolvedValue({ level: 1, xp: 50 });
             const message = makeMessage();
@@ -283,11 +275,34 @@ describe('messageCreate', () => {
         });
 
         test('continues without throwing when leveling logic errors out', async () => {
-            ensureGuildConfig.mockResolvedValue({ levelingEnabled: true });
+            getCachedGuildConfig.mockResolvedValue({ levelingEnabled: true });
             upsertWithRetry.mockRejectedValue(new Error('db down'));
             const message = makeMessage();
 
             await expect(messageCreate.execute(message)).resolves.not.toThrow();
+        });
+    });
+
+    // The AFK collection used to be queried on every message, for the author and for every mention.
+    // The in-memory set means those queries only happen for people who actually are AFK.
+    describe('AFK cache', () => {
+        test('skips the database entirely when nobody involved is AFK', async () => {
+            mayBeAfk.mockReturnValue(false);
+            const message = makeMessage({ mentions: { users: new Map([['user2', { tag: 'Two' }]]) } });
+
+            await messageCreate.execute(message);
+
+            expect(AfkSchema.findOne).not.toHaveBeenCalled();
+        });
+
+        test('drops the author from the cache when they come back', async () => {
+            mayBeAfk.mockReturnValue(true);
+            AfkSchema.findOne.mockResolvedValueOnce({ since: new Date(Date.now() - 60_000) });
+            const message = makeMessage();
+
+            await messageCreate.execute(message);
+
+            expect(clearAfk).toHaveBeenCalledWith('g1', 'user1');
         });
     });
 });

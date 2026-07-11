@@ -30,4 +30,20 @@ async function resolveSpotifyTrackQuery(url) {
     return artists ? `${entity.name} ${artists}` : entity.name;
 }
 
-module.exports = { formatDuration, SPOTIFY_TRACK_URL, SPOTIFY_OTHER_URL, resolveSpotifyTrackQuery };
+// Guards the playback controls (skip, stop, pause, volume, …). Without it any member of the guild
+// could hijack what the people actually sitting in the voice channel are listening to.
+// Returns the reason to refuse, or null when the member may act.
+function voiceBlocker(interaction) {
+    const memberChannel = interaction.member?.voice?.channel;
+    if (!memberChannel) return 'You need to be in a voice channel to use this.';
+
+    const botChannel = interaction.guild.members.me?.voice?.channel;
+    // Bot idle: anyone in a voice channel may start a session.
+    if (!botChannel) return null;
+
+    if (botChannel.id !== memberChannel.id) return 'You need to be in the same voice channel as me to use this.';
+
+    return null;
+}
+
+module.exports = { formatDuration, voiceBlocker, SPOTIFY_TRACK_URL, SPOTIFY_OTHER_URL, resolveSpotifyTrackQuery };

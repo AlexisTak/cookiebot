@@ -1,7 +1,7 @@
 const skip = require('../../../slashCommands/music/skip');
 
 function makeInteraction() {
-    return { guild: { id: 'g1' }, reply: jest.fn().mockResolvedValue({}) };
+    return { guild: { id: 'g1', members: { me: { voice: { channel: { id: 'vc1' } } } } }, member: { voice: { channel: { id: 'vc1' } } }, reply: jest.fn().mockResolvedValue({}) };
 }
 
 function makeClient(player) {
@@ -57,5 +57,18 @@ describe('skip command', () => {
 
         expect(player.skip).toHaveBeenCalled();
         expect(player.stopPlaying).not.toHaveBeenCalled();
+    });
+
+    // Playback controls used to run for anyone in the guild — including someone who was not even
+    // listening. They now require sitting in the voice channel the bot is playing in.
+    test('refuses a member who is not in the voice channel', async () => {
+        const interaction = makeInteraction();
+        interaction.member.voice.channel = { id: 'other-vc' };
+
+        await skip.execute(interaction, makeClient({ playing: true, paused: false, queue: { current: { info: { title: 't' } }, tracks: [] }, volume: 50 }));
+
+        expect(interaction.reply).toHaveBeenCalledWith(
+            expect.objectContaining({ content: expect.stringContaining('same voice channel') })
+        );
     });
 });

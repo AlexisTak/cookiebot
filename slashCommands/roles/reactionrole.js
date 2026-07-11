@@ -1,5 +1,6 @@
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, ModalBuilder, TextInputBuilder, TextInputStyle, ActionRowBuilder, MessageFlags } = require('discord.js');
 const ReactionRoleSchema = require('../../models/ReactionRoleSchema');
+const { memberOutranks } = require('../../utils/roles');
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -47,6 +48,9 @@ module.exports = {
 
             if (interaction.guild.members.me.roles.highest.comparePositionTo(role) <= 0)
                 return interaction.reply({ content: `My highest role is below **${role.name}** — I can't assign it.`, flags: MessageFlags.Ephemeral });
+
+            if (!memberOutranks(interaction.member, role))
+                return interaction.reply({ content: `You can't bind **${role.name}** — it is at or above your highest role.`, flags: MessageFlags.Ephemeral });
 
             const existing = await ReactionRoleSchema.findOne({
                 guildId: interaction.guild.id,

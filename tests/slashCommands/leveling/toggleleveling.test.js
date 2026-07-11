@@ -1,6 +1,6 @@
-jest.mock('../../../utils/guildConfig', () => ({ ensureGuildConfig: jest.fn() }));
+jest.mock('../../../utils/guildConfig', () => ({ ensureGuildConfig: jest.fn(), invalidateGuildConfig: jest.fn() }));
 
-const { ensureGuildConfig } = require('../../../utils/guildConfig');
+const { ensureGuildConfig, invalidateGuildConfig } = require('../../../utils/guildConfig');
 const toggleleveling = require('../../../slashCommands/leveling/toggleleveling');
 
 function makeInteraction() {
@@ -25,6 +25,8 @@ describe('toggleleveling command', () => {
 
         expect(guildData.levelingEnabled).toBe(true);
         expect(guildData.save).toHaveBeenCalled();
+        // save() writes the document directly, so the cached snapshot must be dropped explicitly.
+        expect(invalidateGuildConfig).toHaveBeenCalledWith('g1');
         expect(interaction.editReply).toHaveBeenCalledWith(
             expect.objectContaining({ content: expect.stringContaining('Enabled') })
         );

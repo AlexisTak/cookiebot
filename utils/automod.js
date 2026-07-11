@@ -49,11 +49,13 @@ function exceedsMentionLimit(message, limit) {
     return mentionCount > limit;
 }
 
-function detectFilter(message, guildData) {
+function detectFilter(message, guildData, { checkSpam = true } = {}) {
     if (guildData.automodBannedWords && matchesBannedWord(message.content, guildData.automodBannedWordList ?? [])) {
         return 'banned word';
     }
-    if (guildData.automodSpam && isSpamming(message.guild.id, message.author.id)) {
+    // Edits skip the spam filter: they are not new messages, and counting them would punish someone
+    // for fixing a typo. The content filters below still apply.
+    if (checkSpam && guildData.automodSpam && isSpamming(message.guild.id, message.author.id)) {
         return 'spam';
     }
     if (guildData.automodMentions && exceedsMentionLimit(message, guildData.automodMentionLimit ?? 5)) {
@@ -140,12 +142,13 @@ async function applyAction(message, guildData, filter) {
 }
 
 // Returns true if the message was actioned (and therefore deleted) by auto-mod.
-async function runAutoMod(message, guildData) {
+// Pass { checkSpam: false } for edited messages — see detectFilter.
+async function runAutoMod(message, guildData, options = {}) {
     if (!guildData?.automodEnabled) return false;
     if (isExempt(message.member)) return false;
 
     try {
-        const filter = detectFilter(message, guildData);
+        const filter = detectFilter(message, guildData, options);
         if (!filter) return false;
         await applyAction(message, guildData, filter);
         return true;

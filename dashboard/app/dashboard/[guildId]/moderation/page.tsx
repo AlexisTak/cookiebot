@@ -5,6 +5,7 @@ import SettingsCard from "@/components/SettingsCard";
 import SectionForm from "@/components/SectionForm";
 import { RoleField } from "@/components/Field";
 import { updateModerationSettings } from "./actions";
+import { requireGuildPage } from "@/lib/authorize";
 
 const STYLES = {
   heading: "mb-6 text-2xl font-semibold text-[var(--text)]",
@@ -17,6 +18,7 @@ export default async function ModerationSettingsPage({
   params: Promise<{ guildId: string }>;
 }) {
   const { guildId } = await params;
+  await requireGuildPage(guildId);
   await connectDB();
 
   const [guildDoc, roles] = await Promise.all([

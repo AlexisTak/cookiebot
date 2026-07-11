@@ -5,6 +5,7 @@ import SettingsCard from "@/components/SettingsCard";
 import SectionForm from "@/components/SectionForm";
 import { ChannelField } from "@/components/Field";
 import { updateGeneralSettings } from "./actions";
+import { requireGuildPage } from "@/lib/authorize";
 
 const STYLES = {
   heading: "mb-6 text-2xl font-semibold text-[var(--text)]",
@@ -18,6 +19,7 @@ export default async function GeneralSettingsPage({
   params: Promise<{ guildId: string }>;
 }) {
   const { guildId } = await params;
+  await requireGuildPage(guildId);
   await connectDB();
 
   const [guildDoc, channels] = await Promise.all([

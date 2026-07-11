@@ -4,6 +4,7 @@ import SettingsCard from "@/components/SettingsCard";
 import SectionForm from "@/components/SectionForm";
 import { SelectField, TextAreaField, TextField, ToggleField } from "@/components/Field";
 import { updateAutomodSettings } from "./actions";
+import { requireGuildPage } from "@/lib/authorize";
 
 const STYLES = {
   heading: "mb-6 text-2xl font-semibold text-[var(--text)]",
@@ -43,6 +44,7 @@ export default async function AutomodSettingsPage({
   params: Promise<{ guildId: string }>;
 }) {
   const { guildId } = await params;
+  await requireGuildPage(guildId);
   await connectDB();
 
   const guildDoc = await Guild.findOne({ guildId }).lean<GuildDoc>();

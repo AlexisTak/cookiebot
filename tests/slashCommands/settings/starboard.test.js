@@ -2,9 +2,10 @@ jest.mock('../../../utils/guildConfig', () => ({
     getGuildConfig: jest.fn(),
     updateGuildConfig: jest.fn(),
     ensureGuildConfig: jest.fn(),
+    invalidateGuildConfig: jest.fn(),
 }));
 
-const { getGuildConfig, updateGuildConfig, ensureGuildConfig } = require('../../../utils/guildConfig');
+const { getGuildConfig, updateGuildConfig, ensureGuildConfig, invalidateGuildConfig } = require('../../../utils/guildConfig');
 const starboard = require('../../../slashCommands/settings/starboard');
 
 function makeInteraction({ sub, channel = { id: 'c1', name: 'starboard' }, emoji = '⭐', count = 3 } = {}) {
@@ -65,6 +66,8 @@ describe('starboard command', () => {
 
         expect(guildData.starboardEnabled).toBe(false);
         expect(guildData.save).toHaveBeenCalled();
+        // save() writes the document directly, so the cached snapshot must be dropped explicitly.
+        expect(invalidateGuildConfig).toHaveBeenCalledWith('g1');
         expect(interaction.editReply).toHaveBeenCalledWith(
             expect.objectContaining({ content: expect.stringContaining('Disabled') })
         );

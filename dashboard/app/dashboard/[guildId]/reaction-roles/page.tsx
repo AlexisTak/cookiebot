@@ -3,6 +3,7 @@ import { fetchGuildRoles } from "@/lib/discord";
 import ReactionRole from "@/lib/models/ReactionRole";
 import type { ReactionRoleDoc } from "@/lib/models/ReactionRole";
 import ReactionRolesForm from "./ReactionRolesForm";
+import { requireGuildPage } from "@/lib/authorize";
 
 const STYLES = {
   heading: "mb-6 text-2xl font-semibold text-[var(--text)]",
@@ -14,6 +15,7 @@ export default async function ReactionRolesPage({
   params: Promise<{ guildId: string }>;
 }) {
   const { guildId } = await params;
+  await requireGuildPage(guildId);
   await connectDB();
 
   const [docs, allRoles] = await Promise.all([

@@ -1,6 +1,10 @@
 jest.mock('../../utils/logger', () => ({ getLogChannel: jest.fn() }));
+jest.mock('../../utils/automod', () => ({ runAutoMod: jest.fn() }));
+jest.mock('../../utils/guildConfig', () => ({ getCachedGuildConfig: jest.fn() }));
 
 const { getLogChannel } = require('../../utils/logger');
+const { runAutoMod } = require('../../utils/automod');
+const { getCachedGuildConfig } = require('../../utils/guildConfig');
 const messageUpdate = require('../../events/messageUpdate');
 
 function makeMessage(overrides = {}) {
@@ -23,6 +27,8 @@ describe('messageUpdate', () => {
         jest.clearAllMocks();
         jest.useFakeTimers();
         getLogChannel.mockResolvedValue(null);
+        getCachedGuildConfig.mockResolvedValue({ automodEnabled: false });
+        runAutoMod.mockResolvedValue(false);
     });
 
     afterEach(() => {
@@ -104,5 +110,38 @@ describe('messageUpdate', () => {
         expect(logChannel.send).toHaveBeenCalledWith(
             expect.objectContaining({ embeds: expect.any(Array) })
         );
+    });
+
+    // Auto-mod only ever saw new messages, so posting something harmless and editing it into a
+    // banned word, an invite link or a mention flood bypassed every filter.
+    describe('auto-moderation of edits', () => {
+        test('runs auto-mod on the edited content', async () => {
+            getCachedGuildConfig.mockResolvedValue({ automodEnabled: true });
+            const newMessage = makeMessage({ content: 'new content' });
+
+            await messageUpdate.execute(makeMessage(), newMessage, makeClient());
+
+            expect(runAutoMod).toHaveBeenCalledWith(newMessage, { automodEnabled: true }, { checkSpam: false });
+        });
+
+        test('stops processing when auto-mod deleted the edited message', async () => {
+            getCachedGuildConfig.mockResolvedValue({ automodEnabled: true });
+            runAutoMod.mockResolvedValue(true);
+            const client = makeClient();
+
+            await messageUpdate.execute(makeMessage(), makeMessage({ content: 'new content' }), client);
+
+            // No edit-snipe entry: /editsnipe would otherwise hand the deleted content straight back.
+            expect(client.editSnipeCache?.size ?? 0).toBe(0);
+            expect(getLogChannel).not.toHaveBeenCalled();
+        });
+
+        test('skips auto-mod entirely when it is disabled', async () => {
+            const client = makeClient();
+
+            await messageUpdate.execute(makeMessage(), makeMessage({ content: 'new content' }), client);
+
+            expect(runAutoMod).not.toHaveBeenCalled();
+        });
     });
 });

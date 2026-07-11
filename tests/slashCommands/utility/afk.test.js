@@ -4,7 +4,10 @@ jest.mock('../../../models/AfkSchema', () => ({
     create: jest.fn(),
 }));
 
+jest.mock('../../../utils/afk', () => ({ markAfk: jest.fn(), clearAfk: jest.fn() }));
+
 const AfkSchema = require('../../../models/AfkSchema');
+const { markAfk, clearAfk } = require('../../../utils/afk');
 const afk = require('../../../slashCommands/utility/afk');
 
 function makeInteraction({ reason = null } = {}) {
@@ -82,5 +85,25 @@ describe('afk command', () => {
             expect.objectContaining({ content: expect.stringContaining('Something went wrong') })
         );
         expect(interaction.reply).not.toHaveBeenCalled();
+    });
+
+    // messageCreate trusts the in-memory AFK set to decide whether to query Mongo at all, so both
+    // branches of /afk have to keep it in step with the collection.
+    test('adds the user to the AFK cache when going AFK', async () => {
+        AfkSchema.findOne.mockResolvedValue(null);
+        AfkSchema.create.mockResolvedValue({});
+
+        await afk.execute(makeInteraction({ reason: 'lunch' }));
+
+        expect(markAfk).toHaveBeenCalledWith('g1', 'user1');
+    });
+
+    test('removes the user from the AFK cache when clearing their status', async () => {
+        AfkSchema.findOne.mockResolvedValue({ reason: 'lunch' });
+        AfkSchema.deleteOne.mockResolvedValue({ deletedCount: 1 });
+
+        await afk.execute(makeInteraction());
+
+        expect(clearAfk).toHaveBeenCalledWith('g1', 'user1');
     });
 });

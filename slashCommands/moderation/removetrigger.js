@@ -1,5 +1,6 @@
 const { SlashCommandBuilder, PermissionFlagsBits, MessageFlags } = require('discord.js');
 const TriggerSchema = require('../../models/TriggerSchema');
+const { invalidateTriggers } = require('../../utils/triggers');
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -23,6 +24,7 @@ module.exports = {
             return interaction.editReply({ content: `No trigger found for \`${trigger}\`.` });
         }
 
+        invalidateTriggers(interaction.guild.id);
         return interaction.editReply({ content: `Removed trigger \`${trigger}\`.` });
     },
 };

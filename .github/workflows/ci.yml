@@ -6,36 +6,79 @@ on:
   pull_request:
     branches: [main]
 
+# Cancel in-progress runs of the same workflow on the same ref.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   bot:
+    name: Bot (Node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ['22', '24']
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Set up Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
         with:
-          node-version: "22"
-          cache: "npm"
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+          cache-dependency-path: package-lock.json
 
-      - run: npm ci
-      - run: npm run lint
-      - run: npm test
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        # No MongoDB in CI: tests use jest.mock() to stub models, so the bot code
+        # never actually connects. If a test ever starts requiring a live Mongo,
+        # add a service container here and propagate RED_STORAGE_TYPE=mongodb.
+        run: npm test
 
   dashboard:
+    name: Dashboard (Node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: dashboard
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ['22', '24']
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Set up Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
         with:
-          node-version: "22"
-          cache: "npm"
+          node-version: ${{ matrix.node-version }}
+          cache: npm
           cache-dependency-path: dashboard/package-lock.json
 
-      - run: npm ci
-      - run: npm run lint
-      - run: npm test
-      - run: npm run build
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        # `next build` catches RSC/server-action type errors and broken dynamic
+        # routes that vitest can't. Skipped on PRs to keep feedback fast would
+        # be reasonable too — leave it on for now.
+        run: npm run build
+        env:
+          # `next build` only needs SESSION_SECRET to be present and >=32 chars;
+          # its real value is irrelevant for the typecheck pass.
+          SESSION_SECRET: ci-placeholder-session-secret-at-least-32-chars
+          CLIENT_SECRET: ci-placeholder
+          DASHBOARD_URL: http://localhost:3000
+          MONGODB_URL: mongodb://127.0.0.1:27017/ci

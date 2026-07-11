@@ -8,7 +8,9 @@ module.exports = (client) => {
             {
                 host: process.env.LAVALINK_HOST || '127.0.0.1',
                 port: parseInt(process.env.LAVALINK_PORT) || 2333,
-                authorization: process.env.LAVALINK_PASSWORD || 'youshallnotpass',
+                // No default on purpose: falling back to the public sample password would let a
+                // misconfigured deployment come up looking healthy. checkEnv warns when it is unset.
+                authorization: process.env.LAVALINK_PASSWORD,
                 id: 'main',
             },
         ],

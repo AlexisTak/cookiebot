@@ -1,5 +1,6 @@
 const { SlashCommandBuilder, MessageFlags } = require('discord.js');
 const AfkSchema = require('../../models/AfkSchema');
+const { markAfk, clearAfk } = require('../../utils/afk');
 const log = require('../../utils/log');
 const logger = log.scope('afk');
 
@@ -24,6 +25,7 @@ module.exports = {
 
             if (existing) {
                 await AfkSchema.deleteOne({ userId: interaction.user.id, guildId: interaction.guild.id });
+                clearAfk(interaction.guild.id, interaction.user.id);
                 return interaction.reply({
                     content: `Welcome back, ${interaction.user}! Your AFK status has been removed.`,
                     allowedMentions: { users: [] },
@@ -36,6 +38,7 @@ module.exports = {
                 reason,
                 since: new Date(),
             });
+            markAfk(interaction.guild.id, interaction.user.id);
 
             await interaction.reply({
                 content: `You are now AFK: **${reason}**`,

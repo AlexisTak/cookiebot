@@ -14,35 +14,43 @@ module.exports = {
             return interaction.reply({ content: 'This poll has already ended.', flags: MessageFlags.Ephemeral });
 
         const userId = interaction.user.id;
-        const votes = poll.votes;
 
-        // Remove user from any option they previously voted for
         let previousIndex = null;
-        for (const [key, voters] of votes) {
+        for (const [key, voters] of poll.votes) {
             if (voters.includes(userId)) {
                 previousIndex = key;
-                votes.set(key, voters.filter(id => id !== userId));
                 break;
             }
         }
 
-        // If they voted for a different option, add them to the new one
-        if (previousIndex !== optionIndex) {
-            const current = votes.get(optionIndex) ?? [];
-            current.push(userId);
-            votes.set(optionIndex, current);
+        const toggled = previousIndex === optionIndex;
+
+        // One atomic write: pull the voter out of whatever they had picked, and add them to the new
+        // option unless they clicked the same one again. Mutating the document and calling save()
+        // wrote back a whole stale tally, so two people voting at once lost one of the two votes.
+        const update = {};
+        if (previousIndex !== null) {
+            update.$pull = { [`votes.${previousIndex}`]: userId };
+        }
+        if (!toggled) {
+            update.$addToSet = { [`votes.${optionIndex}`]: userId };
         }
 
-        poll.markModified('votes');
-        await poll.save();
+        const updated = await PollSchema.findOneAndUpdate(
+            { messageId: interaction.message.id, ended: false },
+            update,
+            { new: true },
+        );
 
-        const toggled = previousIndex === optionIndex;
+        if (!updated)
+            return interaction.reply({ content: 'This poll has already ended.', flags: MessageFlags.Ephemeral });
+
         await interaction.reply({
             content: toggled ? 'Your vote has been removed.' : `You voted for ${poll.options[Number(optionIndex)]}.`,
             flags: MessageFlags.Ephemeral,
         });
 
-        const updatedEmbed = buildEmbed(poll.question, poll.options, poll.votes, interaction.message.embeds[0]?.footer?.text?.split(' • ')[0].replace('Poll by ', '') ?? 'Unknown', poll.endsAt, false);
+        const updatedEmbed = buildEmbed(poll.question, poll.options, updated.votes, interaction.message.embeds[0]?.footer?.text?.split(' • ')[0].replace('Poll by ', '') ?? 'Unknown', poll.endsAt, false);
         await interaction.message.edit({ embeds: [updatedEmbed], components: [buildButtons(poll.options)] });
     },
 };

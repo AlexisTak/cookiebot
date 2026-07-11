@@ -75,7 +75,7 @@ export async function fetchCurrentUser(accessToken: string): Promise<DiscordUser
 // A short cache absorbs that burst without weakening the per-request
 // Manage Guild check (the list is still refetched at least every 5s).
 const userGuildsCache = new Map<string, { guilds: DiscordGuild[]; expiresAt: number }>();
-const USER_GUILDS_CACHE_MS = 5_000;
+export const USER_GUILDS_CACHE_MS = 5_000;
 
 export async function fetchUserGuilds(accessToken: string): Promise<DiscordGuild[]> {
   const cached = userGuildsCache.get(accessToken);

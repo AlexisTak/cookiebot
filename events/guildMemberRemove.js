@@ -12,7 +12,9 @@ module.exports = {
 
         if (farewellConfig) {
             const text = formatMessage(farewellConfig.message, member, { mention: false });
-            await farewellConfig.channel.send({ content: text }).catch(() => {});
+            // The farewell never needs to ping anyone — the member is gone. Suppress every mention so
+            // an @everyone left in the template cannot mass-ping the server on each departure.
+            await farewellConfig.channel.send({ content: text, allowedMentions: { parse: [] } }).catch(() => {});
         }
 
         if (!logChannel) return;

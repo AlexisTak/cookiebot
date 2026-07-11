@@ -1,5 +1,9 @@
 const { EmbedBuilder } = require('discord.js');
 const { getLogChannel } = require('../utils/logger');
+const { runAutoMod } = require('../utils/automod');
+const { getCachedGuildConfig } = require('../utils/guildConfig');
+const log = require('../utils/log');
+const logger = log.scope('messageUpdate');
 
 module.exports = {
     name: 'messageUpdate',
@@ -7,6 +11,19 @@ module.exports = {
         if (!newMessage.guild) return;
         if (newMessage.author?.bot) return;
         if (oldMessage.content === newMessage.content) return;
+
+        // Auto-mod runs on the edited content, before anything caches or logs it: otherwise posting
+        // something harmless and editing it into a banned word, an invite or a mention flood would
+        // slip past every filter, and /editsnipe would happily hand the content back.
+        try {
+            const guildData = await getCachedGuildConfig(newMessage.guild.id);
+            if (guildData?.automodEnabled) {
+                const actioned = await runAutoMod(newMessage, guildData, { checkSpam: false });
+                if (actioned) return;
+            }
+        } catch (error) {
+            logger.error('Auto-mod on edit failed:', error);
+        }
 
         if (!client.editSnipeCache) client.editSnipeCache = new Map();
         if (oldMessage.content) {

@@ -61,17 +61,23 @@ describe("discord lib", () => {
       expect(fetch).toHaveBeenCalledTimes(1);
     });
 
+    // The cache window has to elapse first, otherwise the second call is a plain cache hit and the
+    // 429 response is never even requested — which is what this test used to do.
     it("serves stale cached data on a 429 instead of throwing", async () => {
+      vi.useFakeTimers();
       const guilds = [{ id: "1", name: "g", icon: null, permissions: "0x20" }];
       vi.mocked(fetch)
         .mockResolvedValueOnce(jsonResponse(guilds))
         .mockResolvedValueOnce(jsonResponse({}, 429));
 
-      const { fetchUserGuilds } = await import("@/lib/discord");
+      const { fetchUserGuilds, USER_GUILDS_CACHE_MS } = await import("@/lib/discord");
       await fetchUserGuilds("token-c");
 
-      vi.advanceTimersByTimeIfFake?.();
+      vi.advanceTimersByTime(USER_GUILDS_CACHE_MS + 1);
+
       await expect(fetchUserGuilds("token-c")).resolves.toEqual(guilds);
+      expect(fetch).toHaveBeenCalledTimes(2);
+      vi.useRealTimers();
     });
 
     it("throws on a 429 with no cached data", async () => {

@@ -1,3 +1,5 @@
+jest.mock('../../utils/afk', () => ({ hydrateAfk: jest.fn() }));
+jest.mock('../../models/AfkSchema', () => ({ find: jest.fn() }));
 jest.mock('../../models/GiveawaySchema', () => ({ find: jest.fn() }));
 jest.mock('../../models/GuildSchema', () => ({ find: jest.fn() }));
 jest.mock('../../models/PollSchema', () => ({ find: jest.fn() }));
@@ -27,6 +29,8 @@ const { sendReminder, scheduleReminder } = require('../../slashCommands/utility/
 const { restorePunishments } = require('../../utils/punishments');
 const { restoreLockdowns } = require('../../utils/antiRaid');
 const { updateBalance } = require('../../utils/economy');
+const { hydrateAfk } = require('../../utils/afk');
+const AfkSchema = require('../../models/AfkSchema');
 const clientReady = require('../../events/clientReady');
 
 function makeClient(overrides = {}) {
@@ -48,6 +52,7 @@ describe('clientReady', () => {
         PollSchema.find.mockResolvedValue([]);
         HeistSchema.find.mockResolvedValue([]);
         ReminderSchema.find.mockResolvedValue([]);
+        AfkSchema.find.mockResolvedValue([]);
         restorePunishments.mockResolvedValue({});
         restoreLockdowns.mockResolvedValue({});
     });
@@ -195,50 +200,35 @@ describe('clientReady', () => {
         expect(restoreLockdowns).toHaveBeenCalledWith(client);
     });
 
-    describe('autorole restoration', () => {
-        test('does nothing when no guild has an autorole configured', async () => {
-            GuildSchema.find.mockResolvedValue([]);
-            const client = makeClient();
-
-            await expect(clientReady.execute(client)).resolves.not.toThrow();
-        });
-
-        test('skips a guild the bot is no longer in', async () => {
-            GuildSchema.find.mockResolvedValue([{ guildId: 'gone1', autoroleId: 'role1' }]);
-            const client = makeClient();
-            client.guilds.cache.get.mockReturnValue(undefined);
-
-            await expect(clientReady.execute(client)).resolves.not.toThrow();
-        });
-
-        test('skips if the configured role no longer exists', async () => {
-            GuildSchema.find.mockResolvedValue([{ guildId: 'g1', autoroleId: 'gone-role' }]);
-            const guild = { roles: { cache: { get: jest.fn().mockReturnValue(undefined) } } };
-            const client = makeClient();
-            client.guilds.cache.get.mockReturnValue(guild);
-
-            await expect(clientReady.execute(client)).resolves.not.toThrow();
-        });
-
-        test('assigns the autorole to members missing it, skipping bots and members who already have it', async () => {
-            const role = { id: 'role1' };
-            const addRole = jest.fn().mockResolvedValue({});
-            const members = new Map([
-                ['human-missing', { user: { bot: false }, id: 'human-missing', roles: { cache: { has: () => false }, add: addRole } }],
-                ['human-has-it', { user: { bot: false }, id: 'human-has-it', roles: { cache: { has: () => true }, add: addRole } }],
-                ['a-bot', { user: { bot: true }, id: 'a-bot', roles: { cache: { has: () => false }, add: addRole } }],
-            ]);
+    // Autorole reconciliation is no longer done at boot: it refetched every member of every guild
+    // and added the role one by one, which meant a rate-limit storm on every restart. Admins run
+    // /autorole sync instead, and guildMemberAdd still covers new joiners.
+    describe('autorole', () => {
+        test('does not touch guild members at startup, even with an autorole configured', async () => {
             GuildSchema.find.mockResolvedValue([{ guildId: 'g1', autoroleId: 'role1' }]);
             const guild = {
-                roles: { cache: { get: jest.fn().mockReturnValue(role) } },
-                members: { fetch: jest.fn().mockResolvedValue(members) },
+                roles: { cache: { get: jest.fn().mockReturnValue({ id: 'role1' }) } },
+                members: { fetch: jest.fn().mockResolvedValue(new Map()) },
             };
             const client = makeClient();
             client.guilds.cache.get.mockReturnValue(guild);
 
             await clientReady.execute(client);
 
-            expect(addRole).toHaveBeenCalledTimes(1);
+            expect(guild.members.fetch).not.toHaveBeenCalled();
+        });
+    });
+
+    // messageCreate skips its AFK lookups based on the in-memory set, so the set has to be filled
+    // from the collection at boot — otherwise it would either be empty (AFK silently broken) or
+    // permanently fall back to querying Mongo on every message.
+    describe('AFK cache', () => {
+        test('hydrates the AFK set from the collection', async () => {
+            AfkSchema.find.mockResolvedValue([{ guildId: 'g1', userId: 'u1' }]);
+
+            await clientReady.execute(makeClient());
+
+            expect(hydrateAfk).toHaveBeenCalledWith([{ guildId: 'g1', userId: 'u1' }]);
         });
     });
 });

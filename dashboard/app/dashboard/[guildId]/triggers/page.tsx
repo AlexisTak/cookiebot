@@ -2,6 +2,7 @@ import { connectDB } from "@/lib/db";
 import Trigger from "@/lib/models/Trigger";
 import type { TriggerDoc } from "@/lib/models/Trigger";
 import TriggersForm from "./TriggersForm";
+import { requireGuildPage } from "@/lib/authorize";
 
 const STYLES = {
   heading: "mb-6 text-2xl font-semibold text-[var(--text)]",
@@ -13,6 +14,7 @@ export default async function TriggersPage({
   params: Promise<{ guildId: string }>;
 }) {
   const { guildId } = await params;
+  await requireGuildPage(guildId);
   await connectDB();
 
   const docs = await Trigger.find({ guildId }).lean<TriggerDoc[]>();

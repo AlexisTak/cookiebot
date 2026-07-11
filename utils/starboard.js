@@ -4,6 +4,20 @@ const StarboardSchema = require('../models/StarboardSchema');
 const log = require('./log');
 const logger = log.scope('starboard');
 
+// `/starboard emoji` stores whatever the admin typed. For a custom emoji that is normally the full
+// mention (`<:pepe:12345>`, `<a:dance:98765>`), sometimes just the name — while the reaction only
+// carries the id and the name. Comparing the stored string to `emoji.id` raw therefore never matched
+// and a starboard configured with a custom emoji silently never fired.
+function matchesConfiguredEmoji(emoji, configured) {
+    if (!configured) return false;
+
+    const trimmed = configured.trim();
+    const mention = /^<a?:(\w+):(\d+)>$/.exec(trimmed);
+    const wanted = mention ? mention[2] : trimmed;
+
+    return wanted === emoji.id || wanted === emoji.name;
+}
+
 /**
  * Handle a star reaction being added or removed on a message.
  * Called by both messageReactionAdd and messageReactionRemove events.
@@ -25,10 +39,9 @@ async function handleStarReaction(reaction) {
     const config = await getGuildConfig(message.guild.id).catch(() => null);
     if (!config?.starboardEnabled || !config.starboardChannelId) return;
 
-    // Only process the configured emoji (unicode name match for ⭐, id match for custom)
+    // Only process the configured emoji.
     const emojiKey = emoji.id ?? emoji.name;
-    const configKey = config.starboardEmoji;
-    if (emojiKey !== configKey) return;
+    if (!matchesConfiguredEmoji(emoji, config.starboardEmoji)) return;
 
     // Ignore bot-authored messages
     if (message.author?.bot) return;

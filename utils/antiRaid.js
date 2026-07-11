@@ -12,8 +12,12 @@ const STAFF_PERMISSIONS = [
     PermissionFlagsBits.ManageGuild,
 ];
 
-// guildId -> array of join timestamps (ms). In-memory only — resets on restart.
-// Lockdown *state* is persisted on the Guild doc; only the rolling window is ephemeral.
+// guildId -> [{ at, member }] for the joins inside the rolling window. In-memory only — resets on
+// restart. Lockdown *state* is persisted on the Guild doc; only the rolling window is ephemeral.
+//
+// The members themselves are kept, not just their timestamps: when a burst trips the threshold, the
+// members who made up that burst *are* the raid. Quarantining only the one who happened to trip the
+// counter would leave the rest of them inside with full access.
 const joinTracker = new Map();
 
 function isStaff(member) {
@@ -21,15 +25,14 @@ function isStaff(member) {
     return STAFF_PERMISSIONS.some(perm => member.permissions.has(perm));
 }
 
-// Pushes a join timestamp, prunes to windowSeconds, returns current count.
-function recordJoin(guildId, windowSeconds) {
-    const key = guildId;
+// Records a join, prunes anything older than the window, and returns the joins still inside it.
+function recordJoin(guildId, windowSeconds, member) {
     const now = Date.now();
     const windowMs = windowSeconds * 1_000;
-    const timestamps = (joinTracker.get(key) ?? []).filter(t => now - t < windowMs);
-    timestamps.push(now);
-    joinTracker.set(key, timestamps);
-    return timestamps.length;
+    const recent = (joinTracker.get(guildId) ?? []).filter(entry => now - entry.at < windowMs);
+    recent.push({ at: now, member });
+    joinTracker.set(guildId, recent);
+    return recent;
 }
 
 // Sets channel overwrites so the quarantine role cannot see or participate in any channel.
@@ -224,17 +227,26 @@ function handleJoin(member, guildData) {
 
     const threshold = guildData.antiRaidJoinThreshold ?? 10;
     const window = guildData.antiRaidJoinWindow ?? 10;
-    const count = recordJoin(member.guild.id, window);
+    const recent = recordJoin(member.guild.id, window, member);
 
-    if (count >= threshold) {
-        // Fire-and-forget: start lockdown async, then schedule quarantine for this member.
+    if (recent.length >= threshold) {
+        // Fire-and-forget: start lockdown async, then quarantine the whole burst — every member who
+        // joined inside the window, not only the one who happened to cross the threshold.
         startLockdown(member.guild, guildData, { auto: true }).catch(err =>
             logger.error('startLockdown error:', err)
         );
-        if (!member.user.bot && !isStaff(member)) {
-            scheduleQuarantine(member, guildData);
-            return true;
+
+        // Drop the window so a second wave is measured fresh instead of re-quarantining these.
+        joinTracker.delete(member.guild.id);
+
+        let quarantinedSelf = false;
+        for (const { member: joiner } of recent) {
+            if (joiner.user.bot || isStaff(joiner)) continue;
+            scheduleQuarantine(joiner, guildData);
+            if (joiner.id === member.id) quarantinedSelf = true;
         }
+
+        return quarantinedSelf;
     }
 
     return false;

@@ -1,6 +1,8 @@
 jest.mock('../../../models/TriggerSchema', () => ({ deleteOne: jest.fn() }));
+jest.mock('../../../utils/triggers', () => ({ invalidateTriggers: jest.fn() }));
 
 const TriggerSchema = require('../../../models/TriggerSchema');
+const { invalidateTriggers } = require('../../../utils/triggers');
 const removetrigger = require('../../../slashCommands/moderation/removetrigger');
 
 function makeInteraction({ trigger = 'HELLO' } = {}) {
@@ -38,5 +40,15 @@ describe('removetrigger command', () => {
         expect(interaction.editReply).toHaveBeenCalledWith(
             expect.objectContaining({ content: expect.stringContaining('No trigger found') })
         );
+    });
+
+    // messageCreate reads triggers from a TTL cache; without this the removed trigger keeps
+    // replying for up to the cache window.
+    test('drops the cached trigger list for the guild', async () => {
+        TriggerSchema.deleteOne.mockResolvedValue({ deletedCount: 1 });
+
+        await removetrigger.execute(makeInteraction());
+
+        expect(invalidateTriggers).toHaveBeenCalledWith('g1');
     });
 });

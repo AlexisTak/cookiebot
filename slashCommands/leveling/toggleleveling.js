@@ -1,5 +1,5 @@
 const { SlashCommandBuilder, PermissionFlagsBits, MessageFlags } = require('discord.js');
-const { ensureGuildConfig } = require('../../utils/guildConfig');
+const { ensureGuildConfig, invalidateGuildConfig } = require('../../utils/guildConfig');
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -18,6 +18,8 @@ module.exports = {
 
         guildData.levelingEnabled = !guildData.levelingEnabled;
         await guildData.save();
+        // save() bypasses updateGuildConfig, so drop the cached snapshot by hand.
+        invalidateGuildConfig(guild.id);
 
         const status = guildData.levelingEnabled ? '**Enabled**' : '**Disabled**';
         return interaction.editReply({ content: `The leveling system is now ${status} for **${guild.name}**.` });

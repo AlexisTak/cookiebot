@@ -2,6 +2,7 @@ import { connectDB } from "@/lib/db";
 import Giveaway, { GiveawayDoc } from "@/lib/models/Giveaway";
 import SettingsCard from "@/components/SettingsCard";
 import { EndGiveawayButton, RerollGiveawayButton, DeleteGiveawayButton } from "./GiveawayActions";
+import { requireGuildPage } from "@/lib/authorize";
 
 const STYLES = {
   heading: "mb-6 text-2xl font-semibold text-[var(--text)]",
@@ -119,6 +120,7 @@ export default async function GiveawaysPage({
   params: Promise<{ guildId: string }>;
 }) {
   const { guildId } = await params;
+  await requireGuildPage(guildId);
   await connectDB();
 
   const giveaways = await Giveaway.find({ guildId })
