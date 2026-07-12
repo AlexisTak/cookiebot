@@ -62,6 +62,10 @@ const guildSchema = new Schema({
     birthdayChannelId: { type: String, default: null },
     birthdayMessage:   { type: String, default: null },
     birthdayRoleId:    { type: String, default: null },
+    socials: {
+        channelId: { type: String, default: '' },
+        enabled: { type: Boolean, default: false },
+    },
 });
 
 module.exports = model('Guild', guildSchema);
