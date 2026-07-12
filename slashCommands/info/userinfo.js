@@ -12,6 +12,11 @@ module.exports = {
                 .setRequired(false)),
 
     async execute(interaction) {
+        // Three Discord round trips below, one of which fetches the *entire* member
+        // list to compute the join rank. On a large guild that alone can outlast the
+        // 3s deadline, so acknowledge first.
+        await interaction.deferReply();
+
         const user = interaction.options.getUser('user') || interaction.user;
         const fetchedUser = await user.fetch();
         const member = await interaction.guild?.members.fetch(user.id).catch(() => null);
@@ -75,6 +80,6 @@ module.exports = {
             embed.setImage(fetchedUser.bannerURL({ size: 1024 }));
         }
 
-        await interaction.reply({ embeds: [embed], allowedMentions: { repliedUser: false } });
+        await interaction.editReply({ embeds: [embed], allowedMentions: { repliedUser: false } });
     },
 };

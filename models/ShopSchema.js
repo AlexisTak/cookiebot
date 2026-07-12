@@ -13,4 +13,9 @@ const shopSchema = new Schema({
     enabled:     { type: Boolean, default: true },
 });
 
+// The shop is always read as find({ guildId }). The unique index on itemId does not
+// serve that query, so without this every shop listing scanned the whole collection —
+// across every guild the bot is in.
+shopSchema.index({ guildId: 1 });
+
 module.exports = model('Shop', shopSchema);

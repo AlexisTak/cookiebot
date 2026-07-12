@@ -38,6 +38,7 @@ function makeClient(overrides = {}) {
         user: { tag: 'Bot#0001', id: 'bot1', username: 'Bot', setPresence: jest.fn() },
         lavalink: { init: jest.fn().mockResolvedValue({}) },
         guilds: { cache: { get: jest.fn() } },
+        on: jest.fn(),
         ...overrides,
     };
 }

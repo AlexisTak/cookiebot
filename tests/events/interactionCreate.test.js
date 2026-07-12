@@ -15,6 +15,7 @@ function makeInteraction(overrides = {}) {
         isButton: jest.fn().mockReturnValue(false),
         commandName: 'test',
         customId: 'custom1',
+        inGuild: jest.fn().mockReturnValue(true),
         member: { permissions: { has: jest.fn().mockReturnValue(true) } },
         deferred: false,
         replied: false,
@@ -41,6 +42,23 @@ describe('interactionCreate', () => {
             await interactionCreate.execute(interaction, client);
 
             expect(interaction.reply).not.toHaveBeenCalled();
+        });
+
+        test('refuses a command used in a DM instead of throwing on a null member', async () => {
+            const command = makeCommand({ permissions: 8n });
+            const interaction = makeInteraction({
+                isChatInputCommand: jest.fn().mockReturnValue(true),
+                inGuild: jest.fn().mockReturnValue(false),
+                member: null, // what Discord actually sends in a DM
+            });
+            const client = makeClient(new Map([['test', command]]));
+
+            await expect(interactionCreate.execute(interaction, client)).resolves.not.toThrow();
+
+            expect(interaction.reply).toHaveBeenCalledWith(
+                expect.objectContaining({ content: 'Cette commande ne fonctionne que sur un serveur.' })
+            );
+            expect(command.execute).not.toHaveBeenCalled();
         });
 
         test('rejects when the user lacks the required permission', async () => {

@@ -38,12 +38,15 @@ module.exports = {
         }
 
         await interaction.reply({
-            content: already ? 'You have withdrawn from the giveaway.' : 'You have entered the giveaway! Click again to withdraw.',
+            content: already
+                ? 'Tu ne participes plus à ce giveaway.'
+                : 'Tu participes au giveaway ! Clique à nouveau pour te retirer.',
             flags: MessageFlags.Ephemeral,
         });
 
+        // Index 3 is the Participations field — see giveawayEmbed in slashCommands/utility/giveaway.js.
         const currentEmbed = interaction.message.embeds[0];
-        const updatedEmbed = EmbedBuilder.from(currentEmbed).spliceFields(3, 1, { name: 'Entries', value: `${updated.entrants.length}`, inline: true });
+        const updatedEmbed = EmbedBuilder.from(currentEmbed).spliceFields(3, 1, { name: 'Participations', value: `${updated.entrants.length}`, inline: true });
         await interaction.message.edit({ embeds: [updatedEmbed] })
             .catch(err => logger.error('Failed to update entry count on giveaway embed:', err));
     },

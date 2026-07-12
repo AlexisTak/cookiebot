@@ -39,6 +39,8 @@ function makeInteraction({ user = null, member = null, allMembers = null } = {})
                 }),
             },
         },
+        deferReply: jest.fn().mockResolvedValue({}),
+        editReply: jest.fn().mockResolvedValue({}),
         reply: jest.fn().mockResolvedValue({}),
     };
 }
@@ -53,7 +55,7 @@ describe('userinfo command', () => {
 
         await userinfo.execute(interaction);
 
-        expect(interaction.reply).toHaveBeenCalledWith(
+        expect(interaction.editReply).toHaveBeenCalledWith(
             expect.objectContaining({ embeds: expect.any(Array) })
         );
     });
@@ -64,7 +66,7 @@ describe('userinfo command', () => {
         interaction.guild.members.fetch = jest.fn().mockRejectedValue(new Error('not found'));
 
         await expect(userinfo.execute(interaction)).resolves.not.toThrow();
-        expect(interaction.reply).toHaveBeenCalledWith(
+        expect(interaction.editReply).toHaveBeenCalledWith(
             expect.objectContaining({ embeds: expect.any(Array) })
         );
     });
@@ -85,7 +87,7 @@ describe('userinfo command', () => {
             .mockImplementation((id) => (id ? Promise.resolve(member) : Promise.resolve(makeCollection([]))));
 
         await expect(userinfo.execute(interaction)).resolves.not.toThrow();
-        expect(interaction.reply).toHaveBeenCalledWith(
+        expect(interaction.editReply).toHaveBeenCalledWith(
             expect.objectContaining({ embeds: expect.any(Array) })
         );
     });
@@ -110,7 +112,7 @@ describe('userinfo command', () => {
 
         await userinfo.execute(interaction);
 
-        const [{ embeds }] = interaction.reply.mock.calls[0];
+        const [{ embeds }] = interaction.editReply.mock.calls[0];
         const fieldNames = embeds[0].data.fields.map(f => f.name);
         expect(fieldNames.some(name => name.includes('Status'))).toBe(false);
         expect(fieldNames.some(name => name.includes('Device'))).toBe(false);

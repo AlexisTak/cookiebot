@@ -1,4 +1,4 @@
-const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
+const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags } = require('discord.js');
 const InventorySchema = require('../../models/InventorySchema');
 
 const PAGE_SIZE = 5;
@@ -63,7 +63,7 @@ module.exports = {
 
         collector.on('collect', async (i) => {
             if (i.user.id !== interaction.user.id) {
-                return i.reply({ content: 'Ce n\'est pas ton inventaire.', ephemeral: true });
+                return i.reply({ content: 'Ce n\'est pas ton inventaire.', flags: MessageFlags.Ephemeral });
             }
 
             if (i.customId.startsWith('inv_prev_')) page = Math.max(0, page - 1);

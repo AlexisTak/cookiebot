@@ -28,6 +28,8 @@ function makeInteraction({ sub, messageId = 'msg1', emoji = '⭐', role = null }
         },
         channel: { messages: { fetch: jest.fn().mockResolvedValue({ react: jest.fn().mockResolvedValue({}) }) } },
         channelId: 'chan1',
+        deferReply: jest.fn().mockResolvedValue({}),
+        editReply: jest.fn().mockResolvedValue({}),
         reply: jest.fn().mockResolvedValue({}),
         showModal: jest.fn().mockResolvedValue({}),
     };
@@ -67,7 +69,7 @@ describe('reactionrole command', () => {
 
             await reactionrole.execute(interaction);
 
-            expect(interaction.reply).toHaveBeenCalledWith(
+            expect(interaction.editReply).toHaveBeenCalledWith(
                 expect.objectContaining({ content: expect.stringContaining('déjà associé à un rôle') })
             );
             expect(ReactionRoleSchema.create).not.toHaveBeenCalled();
@@ -82,8 +84,8 @@ describe('reactionrole command', () => {
             expect(ReactionRoleSchema.create).toHaveBeenCalledWith(
                 expect.objectContaining({ guildId: 'g1', messageId: 'msg1', emoji: '⭐', roleId: 'role1' })
             );
-            expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('Done') })
+            expect(interaction.editReply).toHaveBeenCalledWith(
+                expect.objectContaining({ content: expect.stringContaining("C'est fait") })
             );
         });
 
@@ -107,8 +109,8 @@ describe('reactionrole command', () => {
             interaction.channel.messages.fetch.mockResolvedValue(null);
 
             await expect(reactionrole.execute(interaction)).resolves.not.toThrow();
-            expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('Done') })
+            expect(interaction.editReply).toHaveBeenCalledWith(
+                expect.objectContaining({ content: expect.stringContaining("C'est fait") })
             );
         });
     });
@@ -120,7 +122,7 @@ describe('reactionrole command', () => {
 
             await reactionrole.execute(interaction);
 
-            expect(interaction.reply).toHaveBeenCalledWith(
+            expect(interaction.editReply).toHaveBeenCalledWith(
                 expect.objectContaining({ content: 'Aucune association trouvée pour cet émoji sur ce message.' })
             );
         });
@@ -131,7 +133,7 @@ describe('reactionrole command', () => {
 
             await reactionrole.execute(interaction);
 
-            expect(interaction.reply).toHaveBeenCalledWith(
+            expect(interaction.editReply).toHaveBeenCalledWith(
                 expect.objectContaining({ content: 'Association retirée.' })
             );
         });

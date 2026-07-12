@@ -26,7 +26,7 @@ async function sendReminder(client, reminder) {
     if (!channel) return;
 
     const embed = new EmbedBuilder()
-        .setTitle('⏰ Reminder')
+        .setTitle('⏰ Rappel')
         .setColor(Math.floor(Math.random() * 0xFFFFFF))
         .setDescription(reminder.message)
         .setTimestamp();
@@ -100,9 +100,14 @@ module.exports = {
             if (ms < 10000) return interaction.reply({ content: 'La durée doit être d\'au moins 10 secondes.', flags: MessageFlags.Ephemeral });
             if (ms > 90 * 86400000) return interaction.reply({ content: 'La durée ne peut pas dépasser 90 jours.', flags: MessageFlags.Ephemeral });
 
+            // Everything below hits Mongo. Every answer this command gives is ephemeral,
+            // so deferring ephemerally preserves the behaviour exactly. The validation
+            // above is synchronous and still answers immediately.
+            await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+
             const activeCount = await ReminderSchema.countDocuments({ userId: interaction.user.id, sent: false });
             if (activeCount >= MAX_ACTIVE_PER_USER) {
-                return interaction.reply({ content: `Tu as déjà ${MAX_ACTIVE_PER_USER} rappels en cours. Annules-en avec \`/remind cancel\`.`, flags: MessageFlags.Ephemeral });
+                return interaction.editReply({ content: `Tu as déjà ${MAX_ACTIVE_PER_USER} rappels en cours. Annules-en avec \`/remind cancel\`.` });
             }
 
             const remindAt = new Date(Date.now() + ms);
@@ -117,17 +122,17 @@ module.exports = {
 
             scheduleReminder(client, reminder, ms);
 
-            return interaction.reply({
+            return interaction.editReply({
                 content: `C'est noté ! Je te le rappellerai <t:${Math.floor(remindAt.getTime() / 1000)}:R>.`,
-                flags: MessageFlags.Ephemeral,
             });
         }
 
         if (sub === 'list') {
+            await interaction.deferReply({ flags: MessageFlags.Ephemeral });
             const reminders = await ReminderSchema.find({ userId: interaction.user.id, sent: false }).sort({ remindAt: 1 });
 
             if (!reminders.length) {
-                return interaction.reply({ content: 'Tu n\'as aucun rappel en cours.', flags: MessageFlags.Ephemeral });
+                return interaction.editReply({ content: 'Tu n\'as aucun rappel en cours.' });
             }
 
             const lines = reminders.map(r => `• \`${r._id}\` — ${r.message} — <t:${Math.floor(r.remindAt.getTime() / 1000)}:R>`);
@@ -142,20 +147,21 @@ module.exports = {
                 .setColor(Math.floor(Math.random() * 0xFFFFFF))
                 .setDescription(description);
 
-            return interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
+            return interaction.editReply({ embeds: [embed] });
         }
 
         if (sub === 'cancel') {
             const id = interaction.options.getString('id').trim();
+            await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
             const result = await ReminderSchema.deleteOne({ _id: id, userId: interaction.user.id, sent: false }).catch(() => null);
             if (!result || result.deletedCount === 0) {
-                return interaction.reply({ content: 'Aucun rappel en cours avec cet identifiant.', flags: MessageFlags.Ephemeral });
+                return interaction.editReply({ content: 'Aucun rappel en cours avec cet identifiant.' });
             }
 
             cancelScheduledReminder(id);
 
-            return interaction.reply({ content: 'Rappel annulé.', flags: MessageFlags.Ephemeral });
+            return interaction.editReply({ content: 'Rappel annulé.' });
         }
     },
 };

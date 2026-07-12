@@ -1,6 +1,8 @@
 # Ignore specific files
 config.json
 .env
+.env.local
+.env*.local
 desktop.ini
 
 # Ignore entire folders

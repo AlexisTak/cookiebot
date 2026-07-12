@@ -1,4 +1,4 @@
-const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
+const { SlashCommandBuilder, EmbedBuilder, MessageFlags } = require('discord.js');
 const axios = require('axios');
 const WordleGame = require('../../models/WordleSchema');
 const { updateBalance, formatBalance } = require('../../utils/economy');
@@ -130,7 +130,7 @@ module.exports = {
                 .setDescriptionLocalizations({ fr: 'Affiche ta grille actuelle du Wordle du jour.' })),
 
     async execute(interaction) {
-        await interaction.deferReply({ ephemeral: true });
+        await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
         const userId = interaction.user.id;
         const date = todayDateString();

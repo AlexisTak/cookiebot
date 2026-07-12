@@ -18,11 +18,20 @@ module.exports = {
         const location = interaction.options.getString('location');
         const apiKey = process.env.WEATHER_API_KEY;
 
+        // Two OpenWeatherMap round trips, each allowed 5s — well past Discord's 3s
+        // deadline for a first response. Deferring buys 15 minutes; without it a slow
+        // API means the interaction token is already dead when the answer arrives.
+        await interaction.deferReply();
+
+        if (!apiKey) {
+            return interaction.editReply({ content: '❌ La météo n\'est pas configurée sur ce bot (clé API manquante).' });
+        }
+
         try {
             const geoRes = await axios.get(`https://api.openweathermap.org/geo/1.0/direct?q=${encodeURIComponent(location)}&limit=5&appid=${apiKey}`, { timeout: 5000 });
 
             if (!geoRes.data.length) {
-                return interaction.reply({ content: '❌ Ville introuvable.', flags: MessageFlags.Ephemeral });
+                return interaction.editReply({ content: '❌ Ville introuvable.' });
             }
 
             const places = geoRes.data;
@@ -43,7 +52,7 @@ module.exports = {
                 );
 
             const row = new ActionRowBuilder().addComponents(selectMenu);
-            const response = await interaction.reply({
+            const response = await interaction.editReply({
                 content: `🔍 J'ai trouvé **${places.length}** lieux pour "${location}". Choisis le bon :`,
                 components: [row]
             });
@@ -66,9 +75,7 @@ module.exports = {
 
         } catch (err) {
             logger.error('Error:', err);
-            if (!interaction.replied) {
-                await interaction.reply({ content: '❌ Erreur lors de la récupération des données météo.', flags: MessageFlags.Ephemeral });
-            }
+            await interaction.editReply({ content: '❌ Erreur lors de la récupération des données météo.', components: [] }).catch(() => {});
         }
     }
 };
@@ -84,22 +91,25 @@ async function sendWeather(interaction, place, apiKey) {
             .setTitle(`☁️ Météo à ${locationString}`)
             .setDescription(
                 `🌡️ Température : **${Math.round(weather.main.temp)} °C**\n` +
-                `💧 Humidity: **${weather.main.humidity}%**\n` +
-                `🌬️ Wind: **${weather.wind.speed} km/h**\n` +
-                `🌥️ Description: **${weather.weather[0].description}**`
+                `💧 Humidité : **${weather.main.humidity} %**\n` +
+                `🌬️ Vent : **${weather.wind.speed} km/h**\n` +
+                `🌥️ Conditions : **${weather.weather[0].description}**`
             )
             .setColor(Math.floor(Math.random() * 0xFFFFFF))
             .setThumbnail(`https://openweathermap.org/img/wn/${weather.weather[0].icon}@2x.png`)
             .setFooter({ text: `Demandé par ${interaction.user.tag}`, iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
             .setTimestamp();
 
+        // Two callers: the select menu (a fresh, un-acknowledged component interaction,
+        // so `update` edits the menu message in place) and the command itself, which is
+        // already deferred and must therefore be answered with editReply, never reply.
         if (interaction.isStringSelectMenu()) {
             await interaction.update({ content: null, embeds: [embed], components: [] });
         } else {
-            await interaction.reply({ embeds: [embed] });
+            await interaction.editReply({ content: null, embeds: [embed], components: [] });
         }
     } catch (error) {
         logger.error('sendWeather error:', error);
-        await interaction.followUp({ content: '❌ Impossible de charger les détails météo.', flags: MessageFlags.Ephemeral });
+        await interaction.followUp({ content: '❌ Impossible de charger les détails météo.', flags: MessageFlags.Ephemeral }).catch(() => {});
     }
 };

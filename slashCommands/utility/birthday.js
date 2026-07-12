@@ -47,9 +47,15 @@ module.exports = {
             const day = interaction.options.getInteger('day');
             const year = interaction.options.getInteger('year');
 
+            // Date validation is synchronous, so it can still answer immediately.
             if (!isValidDate(month, day)) {
                 return interaction.reply({ content: `${MONTH_NAMES[month - 1] ?? 'Ce mois'} n'a pas de jour ${day}.`, flags: MessageFlags.Ephemeral });
             }
+
+            // Every answer this command gives is ephemeral, so an ephemeral deferral
+            // changes nothing a user can see — it only stops the write from racing the
+            // 3s deadline.
+            await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
             await BirthdaySchema.findOneAndUpdate(
                 { guildId: interaction.guild.id, userId: interaction.user.id },
@@ -57,26 +63,26 @@ module.exports = {
                 { upsert: true }
             );
 
-            return interaction.reply({
+            return interaction.editReply({
                 content: `Ton anniversaire est fixé au **${day} ${MONTH_NAMES[month - 1]}**.`,
-                flags: MessageFlags.Ephemeral,
             });
         }
 
         if (sub === 'unset') {
+            await interaction.deferReply({ flags: MessageFlags.Ephemeral });
             await BirthdaySchema.deleteOne({ guildId: interaction.guild.id, userId: interaction.user.id });
-            return interaction.reply({ content: 'Ton anniversaire a été supprimé pour ce serveur.', flags: MessageFlags.Ephemeral });
+            return interaction.editReply({ content: 'Ton anniversaire a été supprimé pour ce serveur.' });
         }
 
         if (sub === 'view') {
+            await interaction.deferReply({ flags: MessageFlags.Ephemeral });
             const entry = await BirthdaySchema.findOne({ guildId: interaction.guild.id, userId: interaction.user.id });
             if (!entry) {
-                return interaction.reply({ content: "You haven't set a birthday for this server yet.", flags: MessageFlags.Ephemeral });
+                return interaction.editReply({ content: 'Tu n\'as pas encore enregistré ton anniversaire sur ce serveur.' });
             }
 
-            return interaction.reply({
+            return interaction.editReply({
                 content: `Ton anniversaire enregistré est le **${entry.day} ${MONTH_NAMES[entry.month - 1]}**${entry.year ? ` (${entry.year})` : ''}.`,
-                flags: MessageFlags.Ephemeral,
             });
         }
     },

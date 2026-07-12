@@ -22,19 +22,24 @@ module.exports = {
 
     async execute(interaction) {
         const userId = interaction.options.getString('user_id');
-        const reason = interaction.options.getString('reason') ?? 'No reason provided';
+        const reason = interaction.options.getString('reason') ?? 'Aucune raison fournie';
+
+        // Fetching the ban list, unbanning and allocating a case number are three
+        // round trips (Discord, Discord, Mongo). Deferring keeps the interaction alive
+        // past the 3s deadline.
+        await interaction.deferReply();
 
         let ban;
         try {
             ban = await interaction.guild.bans.fetch(userId);
         } catch {
-            return interaction.reply({ content: 'Ce membre n\'est pas banni.', flags: MessageFlags.Ephemeral });
+            return interaction.editReply({ content: 'Ce membre n\'est pas banni.' });
         }
 
         const [, modCase] = await Promise.all([
             interaction.guild.members.unban(userId, reason),
             createCase({ guildId: interaction.guild.id, type: 'unban', userId, moderatorId: interaction.user.id, reason }),
         ]);
-        return interaction.reply({ content: `**${ban.user.tag}** débanni — raison : \`${reason}\` | Case #${modCase.caseId}` });
+        return interaction.editReply({ content: `**${ban.user.tag}** débanni — raison : \`${reason}\` | Sanction #${modCase.caseId}` });
     },
 };

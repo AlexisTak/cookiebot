@@ -35,6 +35,8 @@ function makeInteraction({ sub, member = makeMember(), category = null, name = '
             members: { fetch: jest.fn().mockResolvedValue({ send: jest.fn().mockResolvedValue({}) }) },
         },
         client: { user: { id: 'bot1' }, tempVCs: undefined },
+        deferReply: jest.fn().mockResolvedValue({}),
+        editReply: jest.fn().mockResolvedValue({}),
         reply: jest.fn().mockResolvedValue({}),
     };
 }
@@ -62,7 +64,7 @@ describe('tempvc command', () => {
             await tempvc.execute(interaction);
 
             expect(updateGuildConfig).toHaveBeenCalledWith('g1', { tempVcCategoryId: 'cat1' });
-            expect(interaction.reply).toHaveBeenCalledWith(
+            expect(interaction.editReply).toHaveBeenCalledWith(
                 expect.objectContaining({ content: expect.stringContaining('Voice Channels') })
             );
         });
@@ -73,8 +75,8 @@ describe('tempvc command', () => {
             await tempvc.execute(interaction);
 
             expect(updateGuildConfig).toHaveBeenCalledWith('g1', { tempVcCategoryId: null });
-            expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('category cleared') })
+            expect(interaction.editReply).toHaveBeenCalledWith(
+                expect.objectContaining({ content: expect.stringContaining('Catégorie effacée') })
             );
         });
     });
@@ -102,7 +104,7 @@ describe('tempvc command', () => {
             );
             expect(interaction.client.tempVCs.get('vc1')).toBe('user1');
             expect(member.voice.setChannel).toHaveBeenCalled();
-            expect(interaction.reply).toHaveBeenCalledWith(
+            expect(interaction.editReply).toHaveBeenCalledWith(
                 expect.objectContaining({ content: expect.stringContaining('verrouillé, 5 places') })
             );
         });
@@ -114,7 +116,7 @@ describe('tempvc command', () => {
             interaction.guild.channels.create.mockRejectedValue(new Error('missing permission'));
 
             await expect(tempvc.execute(interaction)).resolves.not.toThrow();
-            expect(interaction.reply).toHaveBeenCalledWith(
+            expect(interaction.editReply).toHaveBeenCalledWith(
                 expect.objectContaining({ content: expect.stringContaining('Impossible de créer le salon vocal') })
             );
         });
@@ -176,7 +178,7 @@ describe('tempvc command', () => {
             await tempvc.execute(interaction);
 
             expect(edit).toHaveBeenCalled();
-            expect(interaction.reply).toHaveBeenCalledWith(
+            expect(interaction.editReply).toHaveBeenCalledWith(
                 expect.objectContaining({ content: expect.stringContaining('a été invité') })
             );
         });
@@ -188,7 +190,7 @@ describe('tempvc command', () => {
             interaction.client.tempVCs = new Map([['vc1', 'user1']]);
 
             await expect(tempvc.execute(interaction)).resolves.not.toThrow();
-            expect(interaction.reply).toHaveBeenCalledWith(
+            expect(interaction.editReply).toHaveBeenCalledWith(
                 expect.objectContaining({ content: 'Impossible d\'inviter ce membre.' })
             );
         });

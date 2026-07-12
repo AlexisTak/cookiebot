@@ -1,4 +1,4 @@
-const { SlashCommandBuilder, MessageFlags } = require('discord.js');
+const { SlashCommandBuilder } = require('discord.js');
 const AfkSchema = require('../../models/AfkSchema');
 const { markAfk, clearAfk } = require('../../utils/afk');
 const log = require('../../utils/log');
@@ -17,7 +17,12 @@ module.exports = {
                 .setRequired(false)),
 
     async execute(interaction) {
-        const reason = (interaction.options.getString('reason') || 'No reason provided').trim().slice(0, 100);
+        const reason = (interaction.options.getString('reason') || 'Aucune raison fournie').trim().slice(0, 100);
+
+        // Both outcomes are public, so the deferral is too. The error path below loses
+        // its ephemerality as a result — an acceptable trade for an interaction that
+        // cannot expire mid-write.
+        await interaction.deferReply();
 
         try {
             const existing = await AfkSchema.findOne({
@@ -28,7 +33,7 @@ module.exports = {
             if (existing) {
                 await AfkSchema.deleteOne({ userId: interaction.user.id, guildId: interaction.guild.id });
                 clearAfk(interaction.guild.id, interaction.user.id);
-                return interaction.reply({
+                return interaction.editReply({
                     content: `Bon retour, ${interaction.user} ! Ton statut AFK a été retiré.`,
                     allowedMentions: { users: [] },
                 });
@@ -42,18 +47,13 @@ module.exports = {
             });
             markAfk(interaction.guild.id, interaction.user.id);
 
-            await interaction.reply({
+            await interaction.editReply({
                 content: `Tu es désormais AFK : **${reason}**`,
                 allowedMentions: { users: [] },
             });
         } catch (error) {
             logger.error('DB error:', error);
-            const payload = { content: 'Une erreur est survenue. Réessaie.', flags: MessageFlags.Ephemeral };
-            if (interaction.replied || interaction.deferred) {
-                await interaction.editReply(payload).catch(() => {});
-            } else {
-                await interaction.reply(payload).catch(() => {});
-            }
+            await interaction.editReply({ content: 'Une erreur est survenue. Réessaie.' }).catch(() => {});
         }
     },
 };

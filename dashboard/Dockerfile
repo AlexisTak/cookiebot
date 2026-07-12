@@ -14,9 +14,15 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV HOSTNAME=0.0.0.0
 
-COPY --from=builder /app/.next/standalone ./
-COPY --from=builder /app/.next/static ./.next/static
-COPY --from=builder /app/public ./public
+COPY --from=builder --chown=node:node /app/.next/standalone ./
+COPY --from=builder --chown=node:node /app/.next/static ./.next/static
+COPY --from=builder --chown=node:node /app/public ./public
+
+# The bot container already drops to `node` (see the root Dockerfile). This one
+# never did — and it is the only container published to the host, so it was the
+# one process reachable from outside running as root. The standalone server only
+# reads from /app, so it needs no write access.
+USER node
 
 EXPOSE 3000
 

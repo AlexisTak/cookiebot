@@ -4,6 +4,7 @@ import Warn, { WarnDoc } from "@/lib/models/Warn";
 import SettingsCard from "@/components/SettingsCard";
 import WarnSearch from "./WarnSearch";
 import DeleteWarnButton from "./DeleteWarnButton";
+import PageHeader from "@/components/PageHeader";
 import { requireGuildPage } from "@/lib/authorize";
 
 const STYLES = {
@@ -47,10 +48,14 @@ export default async function WarningsPage({
   const query: Record<string, unknown> = { guildId };
   if (userId?.trim()) query.userId = userId.trim();
 
-  const warns = await Warn.find(query)
-    .sort({ createdAt: sortAsc ? 1 : -1 })
-    .limit(50)
-    .lean<WarnDoc[]>();
+  const [warns, totalWarns, warnedMembers] = await Promise.all([
+    Warn.find(query)
+      .sort({ createdAt: sortAsc ? 1 : -1 })
+      .limit(50)
+      .lean<WarnDoc[]>(),
+    Warn.countDocuments({ guildId }),
+    Warn.distinct("userId", { guildId }),
+  ]);
 
   function toggleOrderHref() {
     const p = new URLSearchParams();
@@ -61,8 +66,15 @@ export default async function WarningsPage({
 
   return (
     <>
-      <h1 className={STYLES.heading}>Avertissements</h1>
-      <div className="max-w-xl">
+      <PageHeader
+        title="Avertissements"
+        meta={
+          totalWarns === 0
+            ? "Aucun avertissement sur ce serveur."
+            : `${totalWarns} avertissement${totalWarns > 1 ? "s" : ""} · ${warnedMembers.length} membre${warnedMembers.length > 1 ? "s" : ""} concerné${warnedMembers.length > 1 ? "s" : ""}`
+        }
+      />
+      <div>
         <SettingsCard
           title="Avertissements"
           description="Chaque avertissement donné, recherchable par identifiant de membre."
@@ -70,7 +82,9 @@ export default async function WarningsPage({
           <WarnSearch defaultValue={userId ?? ""} order={order ?? "desc"} />
           {warns.length === 0 ? (
             <p className={STYLES.empty}>
-              {userId ? `No warnings found for user ID ${userId}.` : "No warnings issued yet."}
+              {userId
+                ? `Aucun avertissement pour le membre ${userId}.`
+                : "Aucun avertissement n'a encore été donné."}
             </p>
           ) : (
             <table className={STYLES.table}>

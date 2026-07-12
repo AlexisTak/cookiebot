@@ -253,3 +253,21 @@ describe("discord lib", () => {
     });
   });
 });
+
+describe("snowflakeToDate", () => {
+  it("decodes the creation time embedded in a snowflake", async () => {
+    const { snowflakeToDate } = await import("@/lib/discord");
+    // Discord's own reference: 175928847299117063 was created 2016-04-30.
+    expect(snowflakeToDate("175928847299117063").toISOString()).toBe(
+      "2016-04-30T11:18:25.796Z"
+    );
+  });
+
+  it("stays exact above Number.MAX_SAFE_INTEGER", async () => {
+    const { snowflakeToDate } = await import("@/lib/discord");
+    const id = "1449823679986008077";
+    expect(Number(id)).toBeGreaterThan(Number.MAX_SAFE_INTEGER);
+    // Naive Number arithmetic loses precision here; BigInt must not.
+    expect(snowflakeToDate(id).getUTCFullYear()).toBe(2025);
+  });
+});

@@ -2,7 +2,7 @@ const BirthdaySchema = require('../models/BirthdaySchema');
 const GuildSchema = require('../models/GuildSchema');
 const { getGuildConfig } = require('./guildConfig');
 
-const DEFAULT_BIRTHDAY_MESSAGE = "Happy Birthday {user}! You turn {age} today! 🎉";
+const DEFAULT_BIRTHDAY_MESSAGE = 'Joyeux anniversaire {user} ! Tu fêtes tes {age} ans aujourd\'hui 🎉';
 
 function formatMessage(template, member, age = null) {
     return template

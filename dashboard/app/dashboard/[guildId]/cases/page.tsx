@@ -4,6 +4,7 @@ import Case, { CaseDoc } from "@/lib/models/Case";
 import SettingsCard from "@/components/SettingsCard";
 import CaseSearch from "./CaseSearch";
 import DeleteCaseButton from "./DeleteCaseButton";
+import PageHeader from "@/components/PageHeader";
 import { requireGuildPage } from "@/lib/authorize";
 
 const STYLES = {
@@ -63,10 +64,14 @@ export default async function CasesPage({
   const query: Record<string, unknown> = { guildId };
   if (userId?.trim()) query.userId = userId.trim();
 
-  const cases = await Case.find(query)
-    .sort({ caseId: sortAsc ? 1 : -1 })
-    .limit(50)
-    .lean<CaseDoc[]>();
+  const [cases, totalCases, sanctionedMembers] = await Promise.all([
+    Case.find(query)
+      .sort({ caseId: sortAsc ? 1 : -1 })
+      .limit(50)
+      .lean<CaseDoc[]>(),
+    Case.countDocuments({ guildId }),
+    Case.distinct("userId", { guildId }),
+  ]);
 
   function toggleOrderHref() {
     const params = new URLSearchParams();
@@ -77,8 +82,15 @@ export default async function CasesPage({
 
   return (
     <>
-      <h1 className={STYLES.heading}>Journal des sanctions</h1>
-      <div className="max-w-xl">
+      <PageHeader
+        title="Journal des sanctions"
+        meta={
+          totalCases === 0
+            ? "Aucune sanction sur ce serveur."
+            : `${totalCases} sanction${totalCases > 1 ? "s" : ""} · ${sanctionedMembers.length} membre${sanctionedMembers.length > 1 ? "s" : ""} concerné${sanctionedMembers.length > 1 ? "s" : ""}`
+        }
+      />
+      <div>
         <SettingsCard
           title="Sanctions"
           description="Chaque action de modération, recherchable par identifiant de membre."
@@ -86,7 +98,9 @@ export default async function CasesPage({
           <CaseSearch defaultValue={userId ?? ""} order={order ?? "desc"} />
           {cases.length === 0 ? (
             <p className={STYLES.empty}>
-              {userId ? `No cases found for user ID ${userId}.` : "No cases logged yet."}
+              {userId
+                ? `Aucune sanction pour le membre ${userId}.`
+                : "Aucune sanction n'a encore été enregistrée."}
             </p>
           ) : (
             <table className={STYLES.table}>

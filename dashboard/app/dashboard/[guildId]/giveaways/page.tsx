@@ -2,6 +2,7 @@ import { connectDB } from "@/lib/db";
 import Giveaway, { GiveawayDoc } from "@/lib/models/Giveaway";
 import SettingsCard from "@/components/SettingsCard";
 import { EndGiveawayButton, RerollGiveawayButton, DeleteGiveawayButton } from "./GiveawayActions";
+import PageHeader from "@/components/PageHeader";
 import { requireGuildPage } from "@/lib/authorize";
 
 const STYLES = {
@@ -58,7 +59,7 @@ function GiveawayTable({
             <th className={STYLES.th}>Gagnants</th>
             <th className={STYLES.th}>Organisateur</th>
             <th className={STYLES.thRight}>
-              {showActions === "end" ? "Ends" : "Ended"}
+              {showActions === "end" ? "Se termine" : "Terminé"}
             </th>
             {showActions && <th className={STYLES.th} />}
           </tr>
@@ -123,18 +124,27 @@ export default async function GiveawaysPage({
   await requireGuildPage(guildId);
   await connectDB();
 
-  const giveaways = await Giveaway.find({ guildId })
-    .sort({ endsAt: -1 })
-    .limit(50)
-    .lean<GiveawayDoc[]>();
+  const [giveaways, runningCount, totalCount] = await Promise.all([
+    Giveaway.find({ guildId }).sort({ endsAt: -1 }).limit(50).lean<GiveawayDoc[]>(),
+    // Counted rather than taken from the list above, which is capped at 50.
+    Giveaway.countDocuments({ guildId, ended: false }),
+    Giveaway.countDocuments({ guildId }),
+  ]);
 
   const active = giveaways.filter((g) => !g.ended);
   const ended = giveaways.filter((g) => g.ended);
 
   return (
     <>
-      <h1 className={STYLES.heading}>Giveaways</h1>
-      <div className="max-w-xl">
+      <PageHeader
+        title="Giveaways"
+        meta={
+          totalCount === 0
+            ? "Aucun giveaway n'a encore été lancé."
+            : `${runningCount} en cours · ${totalCount} au total`
+        }
+      />
+      <div>
         <SettingsCard title="Actif" description="Clique sur Terminer pour en clore un plus tôt.">
           {active.length === 0 ? (
             <p className={STYLES.empty}>Aucun giveaway en cours.</p>
