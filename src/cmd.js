@@ -1,4 +1,4 @@
-const { REST, Routes } = require('discord.js');
+const { REST, Routes, InteractionContextType } = require('discord.js');
 const fs = require('fs');
 const path = require('path');
 require('dotenv').config();
@@ -25,6 +25,12 @@ for (const folder of folders) {
         }
 
         if (command.data && command.execute) {
+            // Every command here is guild-scoped: economy, levels, moderation, music
+            // and tickets all key off a guild. Registered without this, Discord also
+            // offers them in DMs, where `interaction.member` is null and the command
+            // dies before it can answer. Declared centrally so a new command cannot
+            // forget it.
+            command.data.setContexts(InteractionContextType.Guild);
             commands.push(command.data.toJSON());
         } else {
             logger.warn(`${file} is missing required "data" or "execute" property.`);

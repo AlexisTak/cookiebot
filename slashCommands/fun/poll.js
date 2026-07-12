@@ -4,6 +4,7 @@ const {
     ActionRowBuilder,
     ButtonBuilder,
     ButtonStyle,
+    MessageFlags,
 } = require('discord.js');
 const PollSchema = require('../../models/PollSchema');
 
@@ -99,10 +100,10 @@ module.exports = {
         const durationMs = parseDuration(durationStr);
 
         if (durationStr && durationMs === null)
-            return interaction.reply({ content: 'Durée invalide. Utilise un format comme `10m` ou `2h` (max 24 h).', ephemeral: true });
+            return interaction.reply({ content: 'Durée invalide. Utilise un format comme `10m` ou `2h` (max 24 h).', flags: MessageFlags.Ephemeral });
 
         if (durationMs && durationMs > 24 * 60 * 60 * 1000)
-            return interaction.reply({ content: 'La durée ne peut pas dépasser 24 heures.', ephemeral: true });
+            return interaction.reply({ content: 'La durée ne peut pas dépasser 24 heures.', flags: MessageFlags.Ephemeral });
 
         const endsAt = durationMs ? new Date(Date.now() + durationMs) : null;
         const emptyVotes = new Map(options.map((_, i) => [String(i), []]));

@@ -30,12 +30,14 @@ function giveawayEmbed(prize, hostId, endsAt, winnerCount, entrantCount = 0, end
     const embed = new EmbedBuilder()
         .setTitle('🎉 Giveaway')
         .setColor(ended ? 0x95a5a6 : 0xf1c40f)
+        // Field order matters: giveawayEnter.js rewrites index 3 (Participations) in
+        // place with spliceFields(3, 1, …) each time someone joins or leaves.
         .addFields(
-            { name: 'Prize', value: prize, inline: true },
-            { name: 'Winners', value: `${winnerCount}`, inline: true },
-            { name: 'Hosted by', value: `<@${hostId}>`, inline: true },
-            { name: 'Entries', value: `${entrantCount}`, inline: true },
-            { name: ended ? 'Ended' : 'Ends', value: `<t:${Math.floor(endsAt.getTime() / 1000)}:R>`, inline: true },
+            { name: 'Lot', value: prize, inline: true },
+            { name: 'Gagnants', value: `${winnerCount}`, inline: true },
+            { name: 'Organisé par', value: `<@${hostId}>`, inline: true },
+            { name: 'Participations', value: `${entrantCount}`, inline: true },
+            { name: ended ? 'Terminé' : 'Se termine', value: `<t:${Math.floor(endsAt.getTime() / 1000)}:R>`, inline: true },
         );
 
     if (requireRoleId) {

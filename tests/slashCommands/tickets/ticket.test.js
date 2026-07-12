@@ -29,6 +29,8 @@ function makeInteraction({ sub, hasPermission = true, channelOverrides = {} } = 
             delete: jest.fn().mockResolvedValue({}),
             ...channelOverrides,
         },
+        deferReply: jest.fn().mockResolvedValue({}),
+        editReply: jest.fn().mockResolvedValue({}),
         reply: jest.fn().mockResolvedValue({}),
     };
 }
@@ -57,7 +59,7 @@ describe('ticket command', () => {
             await ticket.execute(interaction);
 
             expect(updateGuildConfig).toHaveBeenCalledWith('g1', { ticketCategoryId: 'cat1', ticketSupportRoleId: 'role1' });
-            expect(interaction.reply).toHaveBeenCalledWith(
+            expect(interaction.editReply).toHaveBeenCalledWith(
                 expect.objectContaining({ content: expect.stringContaining('Système de tickets configuré') })
             );
         });
@@ -78,7 +80,7 @@ describe('ticket command', () => {
 
             await ticket.execute(interaction);
 
-            expect(interaction.reply).toHaveBeenCalledWith(
+            expect(interaction.editReply).toHaveBeenCalledWith(
                 expect.objectContaining({ content: expect.stringContaining('n\'est pas configuré') })
             );
             expect(interaction.channel.send).not.toHaveBeenCalled();
@@ -93,7 +95,7 @@ describe('ticket command', () => {
             expect(interaction.channel.send).toHaveBeenCalledWith(
                 expect.objectContaining({ embeds: expect.any(Array), components: expect.any(Array) })
             );
-            expect(interaction.reply).toHaveBeenCalledWith(
+            expect(interaction.editReply).toHaveBeenCalledWith(
                 expect.objectContaining({ content: 'Panneau de tickets publié.' })
             );
         });
@@ -106,7 +108,7 @@ describe('ticket command', () => {
 
             await ticket.execute(interaction);
 
-            expect(interaction.reply).toHaveBeenCalledWith(
+            expect(interaction.editReply).toHaveBeenCalledWith(
                 expect.objectContaining({ content: expect.stringContaining('salon de ticket ouvert') })
             );
         });
@@ -117,7 +119,7 @@ describe('ticket command', () => {
 
             await ticket.execute(interaction);
 
-            expect(interaction.reply).toHaveBeenCalledWith(
+            expect(interaction.editReply).toHaveBeenCalledWith(
                 expect.objectContaining({ content: expect.stringContaining('n\'as pas la permission') })
             );
             expect(TicketSchema.findOneAndUpdate).not.toHaveBeenCalled();
@@ -163,7 +165,7 @@ describe('ticket command', () => {
 
             await ticket.execute(interaction);
 
-            expect(interaction.reply).toHaveBeenCalledWith(
+            expect(interaction.editReply).toHaveBeenCalledWith(
                 expect.objectContaining({ embeds: expect.any(Array) })
             );
         });
@@ -188,7 +190,7 @@ describe('ticket command', () => {
 
             expect(updateGuildConfig).toHaveBeenCalledWith('g1', { ticketCount: 0 });
             expect(TicketSchema.deleteMany).toHaveBeenCalledWith({ guildId: 'g1' });
-            expect(interaction.reply).toHaveBeenCalledWith(
+            expect(interaction.editReply).toHaveBeenCalledWith(
                 expect.objectContaining({ content: expect.stringContaining('#0001') })
             );
         });

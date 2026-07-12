@@ -10,6 +10,15 @@ module.exports = {
             const command = client.commands.get(interaction.commandName);
             if (!command) return;
 
+            // Commands are registered guild-only (src/cmd.js), but a command published
+            // before that policy is still offered in DMs until it is re-registered —
+            // and in a DM `interaction.member` is null. Without this guard the
+            // permission check below throws a TypeError *outside* the try, so the user
+            // just sees "the application did not respond".
+            if (!interaction.inGuild()) {
+                return interaction.reply({ content: 'Cette commande ne fonctionne que sur un serveur.', flags: MessageFlags.Ephemeral });
+            }
+
             if (command.permissions && !interaction.member.permissions.has(command.permissions)) {
                 return interaction.reply({ content: 'Tu n\'as pas la permission d\'utiliser cette commande.', flags: MessageFlags.Ephemeral });
             }

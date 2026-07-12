@@ -14,6 +14,8 @@ function makeInteraction({ userId = 'user1', reason = null, fetchBan = jest.fn()
             members: { unban: jest.fn().mockResolvedValue({}) },
         },
         user: { id: 'mod1' },
+        deferReply: jest.fn().mockResolvedValue({}),
+        editReply: jest.fn().mockResolvedValue({}),
         reply: jest.fn().mockResolvedValue({}),
     };
 }
@@ -24,12 +26,22 @@ describe('unban command', () => {
         createCase.mockResolvedValue({ caseId: 1 });
     });
 
+    test('defers before the Discord and Mongo round trips', async () => {
+        const interaction = makeInteraction();
+
+        await unban.execute(interaction);
+
+        // Without this the 3s interaction deadline can expire mid-unban.
+        expect(interaction.deferReply).toHaveBeenCalled();
+        expect(interaction.reply).not.toHaveBeenCalled();
+    });
+
     test('rejects when the user is not currently banned', async () => {
         const interaction = makeInteraction({ fetchBan: jest.fn().mockRejectedValue(new Error('Unknown Ban')) });
 
         await unban.execute(interaction);
 
-        expect(interaction.reply).toHaveBeenCalledWith(
+        expect(interaction.editReply).toHaveBeenCalledWith(
             expect.objectContaining({ content: 'Ce membre n\'est pas banni.' })
         );
         expect(interaction.guild.members.unban).not.toHaveBeenCalled();
@@ -45,8 +57,8 @@ describe('unban command', () => {
         expect(createCase).toHaveBeenCalledWith(
             expect.objectContaining({ guildId: 'g1', type: 'unban', userId: 'user1', moderatorId: 'mod1', reason: 'appealed' })
         );
-        expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Case #6') })
+        expect(interaction.editReply).toHaveBeenCalledWith(
+            expect.objectContaining({ content: expect.stringContaining('Sanction #6') })
         );
     });
 });

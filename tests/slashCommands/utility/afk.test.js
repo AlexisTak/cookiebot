@@ -17,6 +17,7 @@ function makeInteraction({ reason = null } = {}) {
         guild: { id: 'g1' },
         replied: false,
         deferred: false,
+        deferReply: jest.fn().mockResolvedValue({}),
         reply: jest.fn().mockResolvedValue({}),
         editReply: jest.fn().mockResolvedValue({}),
     };
@@ -34,7 +35,7 @@ describe('afk command', () => {
         await afk.execute(interaction);
 
         expect(AfkSchema.deleteOne).toHaveBeenCalledWith({ userId: 'user1', guildId: 'g1' });
-        expect(interaction.reply).toHaveBeenCalledWith(
+        expect(interaction.editReply).toHaveBeenCalledWith(
             expect.objectContaining({ content: expect.stringContaining('Bon retour') })
         );
     });
@@ -46,9 +47,9 @@ describe('afk command', () => {
         await afk.execute(interaction);
 
         expect(AfkSchema.create).toHaveBeenCalledWith(
-            expect.objectContaining({ userId: 'user1', guildId: 'g1', reason: 'No reason provided' })
+            expect.objectContaining({ userId: 'user1', guildId: 'g1', reason: 'Aucune raison fournie' })
         );
-        expect(interaction.reply).toHaveBeenCalledWith(
+        expect(interaction.editReply).toHaveBeenCalledWith(
             expect.objectContaining({ content: expect.stringContaining('Tu es désormais AFK') })
         );
     });
@@ -69,18 +70,18 @@ describe('afk command', () => {
         AfkSchema.findOne.mockRejectedValue(new Error('db down'));
 
         await expect(afk.execute(interaction)).resolves.not.toThrow();
-        expect(interaction.reply).toHaveBeenCalledWith(
+        expect(interaction.editReply).toHaveBeenCalledWith(
             expect.objectContaining({ content: expect.stringContaining('Une erreur est survenue') })
         );
     });
 
-    test('uses editReply for the error message once already replied', async () => {
+    test('defers first, so every answer goes through editReply and never reply', async () => {
         const interaction = makeInteraction();
-        interaction.replied = true;
         AfkSchema.findOne.mockRejectedValue(new Error('db down'));
 
         await afk.execute(interaction);
 
+        expect(interaction.deferReply).toHaveBeenCalled();
         expect(interaction.editReply).toHaveBeenCalledWith(
             expect.objectContaining({ content: expect.stringContaining('Une erreur est survenue') })
         );

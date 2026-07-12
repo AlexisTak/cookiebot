@@ -1,4 +1,4 @@
-const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType } = require('discord.js');
+const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType, MessageFlags } = require('discord.js');
 const { getWallet, updateBalance, formatBalance } = require('../../utils/economy');
 
 const choices = { rock: '🪨', paper: '📄', scissors: '✂️' };
@@ -72,7 +72,7 @@ module.exports = {
                 max: 1,
                 filter: async (i) => {
                     if (i.user.id !== opponent.id) {
-                        await i.reply({ content: 'Ce défi ne t\'est pas destiné !', ephemeral: true });
+                        await i.reply({ content: 'Ce défi ne t\'est pas destiné !', flags: MessageFlags.Ephemeral });
                         return false;
                     }
                     return true;
@@ -110,11 +110,11 @@ module.exports = {
                     time: 30_000,
                     filter: async (j) => {
                         if (j.user.id !== interaction.user.id && j.user.id !== opponent.id) {
-                            await j.reply({ content: 'Cette partie ne t\'est pas destinée !', ephemeral: true });
+                            await j.reply({ content: 'Cette partie ne t\'est pas destinée !', flags: MessageFlags.Ephemeral });
                             return false;
                         }
                         if (picks[j.user.id]) {
-                            await j.reply({ content: 'Tu as déjà choisi ton coup !', ephemeral: true });
+                            await j.reply({ content: 'Tu as déjà choisi ton coup !', flags: MessageFlags.Ephemeral });
                             return false;
                         }
                         return true;
@@ -124,7 +124,7 @@ module.exports = {
                 moveCollector.on('collect', async (j) => {
                     const move = j.customId.replace(`${prefix}_`, '');
                     picks[j.user.id] = move;
-                    await j.reply({ content: `Tu as choisi ${choices[move]} **${move}**. En attente de l'autre joueur...`, ephemeral: true });
+                    await j.reply({ content: `Tu as choisi ${choices[move]} **${move}**. En attente de l'autre joueur...`, flags: MessageFlags.Ephemeral });
 
                     if (Object.keys(picks).length === 2) {
                         moveCollector.stop('done');

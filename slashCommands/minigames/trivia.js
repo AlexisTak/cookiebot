@@ -1,4 +1,4 @@
-const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType } = require('discord.js');
+const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType, MessageFlags } = require('discord.js');
 const axios = require('axios');
 const { updateBalance, formatBalance } = require('../../utils/economy');
 
@@ -99,7 +99,7 @@ module.exports = {
             time: TIMEOUT_MS,
             filter: async (i) => {
                 if (i.user.id !== interaction.user.id) {
-                    await i.reply({ content: 'Cette question ne t\'est pas destinée !', ephemeral: true });
+                    await i.reply({ content: 'Cette question ne t\'est pas destinée !', flags: MessageFlags.Ephemeral });
                     return false;
                 }
                 return true;

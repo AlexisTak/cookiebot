@@ -1,4 +1,4 @@
-const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, MessageFlags } = require('discord.js');
+const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const CaseSchema = require('../../models/CaseSchema');
 
 const TYPE_LABELS = {
@@ -56,27 +56,32 @@ module.exports = {
     async execute(interaction) {
         const sub = interaction.options.getSubcommand();
 
+        // All three subcommands read or write Mongo before they can answer, so the
+        // deferral covers them all. It is public because the successful answers are;
+        // the "not found" branches lose their ephemerality as a result.
+        await interaction.deferReply();
+
         if (sub === 'lookup') {
             const caseId = interaction.options.getInteger('id');
             const modCase = await CaseSchema.findOne({ guildId: interaction.guild.id, caseId });
 
             if (!modCase) {
-                return interaction.reply({ content: `Aucune sanction n°${caseId} sur ce serveur.`, flags: MessageFlags.Ephemeral });
+                return interaction.editReply({ content: `Aucune sanction n°${caseId} sur ce serveur.` });
             }
 
             const embed = new EmbedBuilder()
                 .setTitle(`Sanction n°${modCase.caseId} — ${TYPE_LABELS[modCase.type] ?? modCase.type}`)
                 .addFields(
-                    { name: 'User', value: `<@${modCase.userId}> (\`${modCase.userId}\`)`, inline: true },
-                    { name: 'Moderator', value: `<@${modCase.moderatorId}>`, inline: true },
-                    { name: 'Reason', value: modCase.reason },
+                    { name: 'Membre', value: `<@${modCase.userId}> (\`${modCase.userId}\`)`, inline: true },
+                    { name: 'Modérateur', value: `<@${modCase.moderatorId}>`, inline: true },
+                    { name: 'Raison', value: modCase.reason },
                 )
                 .setTimestamp(modCase.createdAt)
                 .setColor(0x5865f2);
 
-            if (modCase.duration) embed.addFields({ name: 'Duration', value: modCase.duration, inline: true });
+            if (modCase.duration) embed.addFields({ name: 'Durée', value: modCase.duration, inline: true });
 
-            return interaction.reply({ embeds: [embed] });
+            return interaction.editReply({ embeds: [embed] });
         }
 
         if (sub === 'history') {
@@ -84,7 +89,7 @@ module.exports = {
             const cases = await CaseSchema.find({ guildId: interaction.guild.id, userId: target.id }).sort({ caseId: -1 }).limit(10).lean();
 
             if (!cases.length) {
-                return interaction.reply({ content: `Aucune sanction trouvée pour **${target.tag}**.`, flags: MessageFlags.Ephemeral });
+                return interaction.editReply({ content: `Aucune sanction trouvée pour **${target.tag}**.` });
             }
 
             const lines = cases.map(c => {
@@ -97,9 +102,9 @@ module.exports = {
                 .setTitle(`Historique des sanctions de ${target.tag}`)
                 .setDescription(lines.join('\n'))
                 .setColor(0x5865f2)
-                .setFooter({ text: `Showing up to 10 most recent cases` });
+                .setFooter({ text: 'Les 10 sanctions les plus récentes' });
 
-            return interaction.reply({ embeds: [embed] });
+            return interaction.editReply({ embeds: [embed] });
         }
 
         if (sub === 'delete') {
@@ -107,10 +112,10 @@ module.exports = {
             const deleted = await CaseSchema.findOneAndDelete({ guildId: interaction.guild.id, caseId });
 
             if (!deleted) {
-                return interaction.reply({ content: `Aucune sanction n°${caseId} sur ce serveur.`, flags: MessageFlags.Ephemeral });
+                return interaction.editReply({ content: `Aucune sanction n°${caseId} sur ce serveur.` });
             }
 
-            return interaction.reply({ content: `Sanction n°${caseId} supprimée (${TYPE_LABELS[deleted.type] ?? deleted.type} sur <@${deleted.userId}>).` });
+            return interaction.editReply({ content: `Sanction n°${caseId} supprimée (${TYPE_LABELS[deleted.type] ?? deleted.type} sur <@${deleted.userId}>).` });
         }
     },
 };
