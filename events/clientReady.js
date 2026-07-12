@@ -78,7 +78,7 @@ module.exports = {
         await loadAfkCache();
         scheduleBirthdayCheck(client);
 
-        const { startSocialsScheduler, stopSocialsScheduler } = require('../services/socials');
+        const { startSocialsScheduler, stopSocialsScheduler } = require('../src/services/socials');
         startSocialsScheduler(client);
         client.on('shardDisconnect', () => stopSocialsScheduler());
     }
