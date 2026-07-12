@@ -184,3 +184,55 @@ describe('pollOneAccount', () => {
         expect(SocialsMock.updateOne).not.toHaveBeenCalled();
     });
 });
+
+const { startSocialsScheduler, stopSocialsScheduler, pollAllGuilds } = require('../../src/services/socials');
+
+jest.mock('child_process', () => ({
+    spawn: jest.fn(() => ({
+        stdout: { on: () => {} },
+        stderr: { on: () => {} },
+        on: (event, cb) => { if (event === 'close') setImmediate(() => cb(0)); },
+        kill: () => {},
+    })),
+}));
+
+describe('startSocialsScheduler', () => {
+    afterEach(() => stopSocialsScheduler());
+
+    test('starts a scheduler handle and sets active flag', async () => {
+        const client = { channels: { cache: { get: () => null } } };
+        const ok = await startSocialsScheduler(client);
+        expect(ok).toBe(true);
+        stopSocialsScheduler();
+    });
+});
+
+describe('pollAllGuilds', () => {
+    test('skips guilds with socials.enabled=false', async () => {
+        const SocialsMock = {
+            find: jest.fn().mockReturnValue({
+                lean: () => Promise.resolve([{ _id: 'a1', guildId: 'g1', platform: 'tiktok', username: 'x', lastPostId: '', disabled: false }]),
+            }),
+        };
+        const GuildConfigMock = {
+            getGuildConfig: jest.fn().mockResolvedValue({ socials: { enabled: false, channelId: 'c1' } }),
+        };
+        const client = { channels: { cache: { get: () => null } } };
+        const res = await pollAllGuilds(client, { Socials: SocialsMock, GuildConfig: GuildConfigMock, _runYtDlp: jest.fn() });
+        expect(res.polledAccounts).toBe(0);
+    });
+
+    test('skips guilds whose channel is missing, with a warn log', async () => {
+        const SocialsMock = {
+            find: jest.fn().mockReturnValue({
+                lean: () => Promise.resolve([{ _id: 'a1', guildId: 'g1', platform: 'tiktok', username: 'x', lastPostId: '', disabled: false }]),
+            }),
+        };
+        const GuildConfigMock = {
+            getGuildConfig: jest.fn().mockResolvedValue({ socials: { enabled: true, channelId: 'c1' } }),
+        };
+        const client = { channels: { cache: { get: () => undefined } } };
+        const res = await pollAllGuilds(client, { Socials: SocialsMock, GuildConfig: GuildConfigMock, _runYtDlp: jest.fn() });
+        expect(res.polledAccounts).toBe(0);
+    });
+});

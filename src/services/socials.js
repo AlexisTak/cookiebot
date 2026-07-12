@@ -174,13 +174,87 @@ async function pollOneAccount(client, channel, account, deps = {}) {
     return { sent };
 }
 
+async function pollAllGuilds(client, deps = {}) {
+    const SocialsModel = deps.Socials || Socials;
+    const GuildConfig = deps.GuildConfig || require('../utils/guildConfig');
+    const _run = deps._runYtDlp || _runYtDlp;
+
+    const accounts = await SocialsModel.find({ disabled: { $ne: true } }).lean();
+
+    const byGuild = new Map();
+    for (const a of accounts) {
+        if (!byGuild.has(a.guildId)) byGuild.set(a.guildId, []);
+        byGuild.get(a.guildId).push(a);
+    }
+
+    let polledAccounts = 0;
+
+    for (const [guildId, guildAccounts] of byGuild) {
+        const cfg = await GuildConfig.getGuildConfig(guildId);
+        if (!cfg || !cfg.socials || !cfg.socials.enabled) continue;
+        const channel = client.channels.cache.get(cfg.socials.channelId);
+        if (!channel) {
+            logger.warn(`channel ${cfg.socials.channelId} not found in guild ${guildId}, skipping`);
+            continue;
+        }
+        for (const account of guildAccounts) {
+            try {
+                await pollOneAccount(client, channel, account, { _runYtDlp: _run, Socials: SocialsModel });
+                polledAccounts += 1;
+            } catch (err) {
+                logger.error(`unhandled error polling ${account.platform}/${account.username}: ${err.message}`);
+            }
+        }
+    }
+
+    return { polledGuilds: byGuild.size, polledAccounts };
+}
+
+async function startSocialsScheduler(client, deps = {}) {
+    if (schedulerActive) return true;
+    const spawnImpl = deps.spawnImpl || spawn;
+    schedulerClient = client;
+
+    const probe = spawnImpl('yt-dlp', ['--version']);
+    const available = await new Promise((resolve) => {
+        probe.on('error', () => resolve(false));
+        probe.on('close', (code) => resolve(code === 0));
+    });
+
+    if (!available) {
+        logger.error('yt-dlp not found on PATH, socials scheduler disabled');
+        return false;
+    }
+
+    schedulerHandle = setInterval(async () => {
+        try {
+            await pollAllGuilds(schedulerClient);
+        } catch (err) {
+            logger.error(`scheduler tick error: ${err.message}`);
+        }
+    }, POLL_INTERVAL_MS);
+
+    schedulerActive = true;
+    logger.info(`socials scheduler started (interval ${POLL_INTERVAL_MS / 1000}s)`);
+    return true;
+}
+
+function stopSocialsScheduler() {
+    if (schedulerHandle) {
+        clearInterval(schedulerHandle);
+        schedulerHandle = null;
+    }
+    schedulerActive = false;
+    schedulerClient = null;
+    logger.info('socials scheduler stopped');
+}
+
 module.exports = {
     _runYtDlp,
     profileUrl,
-    // Stubs filled in by later tasks; exporting now so the module shape is stable.
-    startSocialsScheduler: () => {},
-    stopSocialsScheduler: () => {},
-    pollAllGuilds: async () => {},
+    startSocialsScheduler,
+    stopSocialsScheduler,
+    pollAllGuilds,
     pollOneAccount,
     addAccount,
     removeAccount,
