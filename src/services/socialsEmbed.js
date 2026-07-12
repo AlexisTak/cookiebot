@@ -37,7 +37,11 @@ function buildSocialEmbed(post, account) {
         .setFooter({ text: PLATFORM_LABEL[platform] || platform });
 
     if (post.thumbnail) {
-        embed.setImage(post.thumbnail);
+        try {
+            embed.setImage(post.thumbnail);
+        } catch (_) {
+            // invalid URL — skip the image rather than failing the whole embed
+        }
     }
 
     if (post.timestamp) {

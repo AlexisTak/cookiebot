@@ -76,3 +76,111 @@ describe('getAccounts', () => {
         expect(accounts).toEqual([{ username: 'a' }]);
     });
 });
+
+const { pollOneAccount, setChannel } = require('../../src/services/socials');
+const GuildConfig = require('../../utils/guildConfig');
+
+jest.mock('../../utils/guildConfig');
+jest.mock('../../models/SocialsSchema');
+
+function fakeChannel() {
+    return { send: jest.fn().mockResolvedValue({}) };
+}
+
+describe('setChannel', () => {
+    test('updates GuildSchema.socials.channelId and sets enabled=true', async () => {
+        GuildConfig.updateGuildConfig = jest.fn().mockResolvedValue({});
+        await setChannel('g1', 'c1');
+        expect(GuildConfig.updateGuildConfig).toHaveBeenCalledWith('g1', {
+            'socials.channelId': 'c1',
+            'socials.enabled': true,
+        });
+    });
+});
+
+describe('pollOneAccount', () => {
+    const baseAccount = { _id: 'doc1', guildId: 'g1', platform: 'tiktok', username: 'psg', lastPostId: '' };
+
+    test('sends one embed and updates lastPostId for a new post', async () => {
+        const channel = fakeChannel();
+        const SocialsMock = {
+            updateOne: jest.fn().mockResolvedValue({}),
+        };
+        const _runYtDlp = jest.fn().mockResolvedValue(
+            JSON.stringify({ id: 'p1', title: 'new', webpage_url: 'https://x', thumbnail: 't' }) + '\n'
+        );
+        const account = { ...baseAccount, lastPostId: '' };
+        const res = await pollOneAccount(null, channel, account, { _runYtDlp, Socials: SocialsMock });
+        expect(res.sent).toBe(1);
+        expect(channel.send).toHaveBeenCalledTimes(1);
+        expect(SocialsMock.updateOne).toHaveBeenCalledWith(
+            { _id: 'doc1' },
+            expect.objectContaining({ $set: expect.objectContaining({ lastPostId: 'p1' }) })
+        );
+    });
+
+    test('sends nothing when newest post matches lastPostId', async () => {
+        const channel = fakeChannel();
+        const SocialsMock = { updateOne: jest.fn() };
+        const _runYtDlp = jest.fn().mockResolvedValue(
+            JSON.stringify({ id: 'p1', title: 'same', webpage_url: 'https://x' }) + '\n'
+        );
+        const account = { ...baseAccount, lastPostId: 'p1' };
+        const res = await pollOneAccount(null, channel, account, { _runYtDlp, Socials: SocialsMock });
+        expect(res.sent).toBe(0);
+        expect(channel.send).not.toHaveBeenCalled();
+        expect(SocialsMock.updateOne).not.toHaveBeenCalled();
+    });
+
+    test('sends only the new posts (breaks at first match)', async () => {
+        const channel = fakeChannel();
+        const SocialsMock = { updateOne: jest.fn().mockResolvedValue({}) };
+        const lines = [
+            JSON.stringify({ id: 'p3', title: 'newest', webpage_url: 'https://x' }),
+            JSON.stringify({ id: 'p2', title: 'mid', webpage_url: 'https://x' }),
+            JSON.stringify({ id: 'p1', title: 'oldest', webpage_url: 'https://x' }),
+        ].join('\n') + '\n';
+        const _runYtDlp = jest.fn().mockResolvedValue(lines);
+        const account = { ...baseAccount, lastPostId: 'p1' };
+        const res = await pollOneAccount(null, channel, account, { _runYtDlp, Socials: SocialsMock });
+        expect(res.sent).toBe(2);
+        expect(SocialsMock.updateOne).toHaveBeenCalledWith(
+            { _id: 'doc1' },
+            expect.objectContaining({ $set: expect.objectContaining({ lastPostId: 'p3' }) })
+        );
+    });
+
+    test('skips invalid JSONL lines but processes the rest', async () => {
+        const channel = fakeChannel();
+        const SocialsMock = { updateOne: jest.fn().mockResolvedValue({}) };
+        const _runYtDlp = jest.fn().mockResolvedValue(
+            'this is not json\n' +
+            JSON.stringify({ id: 'p1', title: 'good', webpage_url: 'https://x' }) + '\n' +
+            '{also broken\n'
+        );
+        const account = { ...baseAccount, lastPostId: '' };
+        const res = await pollOneAccount(null, channel, account, { _runYtDlp, Socials: SocialsMock });
+        expect(res.sent).toBe(1);
+    });
+
+    test('returns { disabled: true } when stderr indicates account is private', async () => {
+        const channel = fakeChannel();
+        const SocialsMock = { updateOne: jest.fn() };
+        const _runYtDlp = jest.fn().mockRejectedValue(new Error('yt-dlp exit 2: Video is private'));
+        const account = { ...baseAccount };
+        const res = await pollOneAccount(null, channel, account, { _runYtDlp, Socials: SocialsMock });
+        expect(res.disabled).toBe(true);
+        expect(channel.send).not.toHaveBeenCalled();
+    });
+
+    test('swallows rate-limit (429) errors and does not update lastPostId', async () => {
+        const channel = fakeChannel();
+        const SocialsMock = { updateOne: jest.fn() };
+        const _runYtDlp = jest.fn().mockRejectedValue(new Error('yt-dlp exit 1: HTTP Error 429: rate limit'));
+        const account = { ...baseAccount };
+        const res = await pollOneAccount(null, channel, account, { _runYtDlp, Socials: SocialsMock });
+        expect(res.sent).toBe(0);
+        expect(res.disabled).toBeUndefined();
+        expect(SocialsMock.updateOne).not.toHaveBeenCalled();
+    });
+});
