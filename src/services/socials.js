@@ -1,5 +1,6 @@
 const { spawn } = require('child_process');
 const { buildSocialEmbed } = require('./socialsEmbed');
+const Socials = require('../../models/SocialsSchema');
 
 const logger = require('../../utils/log').scope('socials');
 
@@ -62,6 +63,29 @@ function profileUrl(platform, username) {
     throw new Error(`Unknown platform: ${platform}`);
 }
 
+async function addAccount(guildId, platform, username, userId) {
+    const result = await Socials.findOneAndUpdate(
+        { guildId, platform, username },
+        {
+            $setOnInsert: {
+                createdAt: new Date(),
+                createdBy: userId,
+                disabled: false,
+            },
+        },
+        { upsert: true, new: true }
+    );
+    return { created: !!result };
+}
+
+async function removeAccount(guildId, platform, username) {
+    return Socials.deleteOne({ guildId, platform, username });
+}
+
+async function getAccounts(guildId) {
+    return Socials.find({ guildId, disabled: { $ne: true } }).lean();
+}
+
 module.exports = {
     _runYtDlp,
     profileUrl,
@@ -70,8 +94,8 @@ module.exports = {
     stopSocialsScheduler: () => {},
     pollAllGuilds: async () => {},
     pollOneAccount: async () => {},
-    addAccount: async () => {},
-    removeAccount: async () => {},
-    getAccounts: async () => [],
+    addAccount,
+    removeAccount,
+    getAccounts,
     setChannel: async () => {},
 };
