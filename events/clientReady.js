@@ -77,6 +77,10 @@ module.exports = {
         await restoreLockdowns(client);
         await loadAfkCache();
         scheduleBirthdayCheck(client);
+
+        const { startSocialsScheduler, stopSocialsScheduler } = require('../services/socials');
+        startSocialsScheduler(client);
+        client.on('shardDisconnect', () => stopSocialsScheduler());
     }
 };
 
