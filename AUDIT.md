@@ -35,8 +35,18 @@ Périmètre : bot (racine), dashboard (`dashboard/`), infra Docker.
 | P2 | Sondage : deux votes simultanés en effacent un | `handlers/components/pollVote.js` | ✅ corrigé (7ᵉ passe) |
 | P2 | Template de bienvenue pouvant pinger `@everyone` | `events/guildMemberAdd.js`, `guildMemberRemove.js` | ✅ corrigé (7ᵉ passe) |
 | P3 | `parseHexColor` acceptait des valeurs malformées | `utils/embeds.js` | ✅ corrigé (7ᵉ passe) |
+| P0 | Intents privilégiés désactivés → le bot ne se connecte jamais | portail Discord | ✅ corrigé (8ᵉ passe) |
+| P0 | **Récidive du P0 n°1** : `.env` réintroduit `INTERNAL_API_HOST=127.0.0.1` | `docker-compose.yml` | ✅ corrigé (8ᵉ passe) |
+| P1 | Les 92 commandes plantent en message privé (`interaction.member` null) | `events/interactionCreate.js`, `src/cmd.js` | ✅ corrigé (8ᵉ passe) |
+| P1 | Deadline des 3 s dépassée : I/O avant la première réponse | 11 commandes | ✅ corrigé (8ᵉ passe) |
+| P2 | `ephemeral: true` déprécié | 8 commandes | ✅ corrigé (8ᵉ passe) |
+| P2 | `ShopSchema` : `find({ guildId })` sans index | `models/ShopSchema.js` | ✅ corrigé (8ᵉ passe) |
+| P2 | Interface bilingue par accident (bot et dashboard) | ~20 fichiers | ✅ corrigé (8ᵉ passe) |
+| P2 | Secret d'API interne absent → 401 opaque accusant le bot | `dashboard/lib/botApi.ts` | ✅ corrigé (8ᵉ passe) |
 
-Les entrées marquées corrigées l'ont été le 11/07/2026, chacune précédée d'un test qui échouait. Suite complète après correction : 765 tests, 123 suites, tout au vert.
+Les entrées des passes 1 à 7 ont été corrigées le 11/07/2026, chacune précédée d'un test qui échouait. Suite complète après correction : 765 tests, 123 suites, tout au vert.
+
+La 8ᵉ passe date du 12/07/2026. Suite complète après correction : **833 tests bot** (133 suites) et **173 tests dashboard**, tout au vert. Voir la section dédiée en fin de document.
 
 ---
 
@@ -381,3 +391,159 @@ Correctif : liste blanche de mentions. Le message de bienvenue ne peut mentionne
 3. **Fisher–Yates + déduplication du reroll** — équité du tirage et suppression d'une divergence latente.
 4. `USER node`, `timingSafeEqual`, `LAVALINK_PASSWORD` requis — durcissement rapide.
 5. Restauration de la CI, puis chunking des timers de poll.
+
+---
+
+# 8ᵉ passe — 12/07/2026
+
+Contrairement aux précédentes, cette passe a pu **exécuter** le code : les deux suites de tests tournent, le bot a été démarré, et le dashboard piloté dans un navigateur. Les deux constats les plus graves sont donc prouvés par observation, pas déduits d'une lecture.
+
+État après correction : **833 tests bot** (133 suites) · **173 tests dashboard** · lint sans erreur · build de production OK · bot en ligne (`Logged in as CookieBot#1224`).
+
+---
+
+## P0 — Le bot ne pouvait pas se connecter à Discord
+
+`src/index.js` réclame les intents privilégiés `GuildMembers` et `MessageContent`. Discord ferme la connexion tant qu'ils ne sont pas activés côté portail :
+
+```
+[ERROR] [index] [Unhandled Rejection] Error: Used disallowed intents
+```
+
+**Prouvé** : `GET /applications/@me` renvoyait `flags = 0` — aucun intent privilégié activé.
+
+**Corrigé hors code** : intents activés dans le portail développeur. `flags = 565248` désormais, et le bot se connecte. Les deux sont réellement nécessaires (`GuildMembers` porte la bienvenue et l'autorole, `MessageContent` l'automod, le starboard et les déclencheurs).
+
+---
+
+## P0 — Récidive : l'API interne à nouveau injoignable
+
+**Le P0 de la 1ʳᵉ passe est revenu par une autre porte.** Le correctif d'alors était juste — le défaut de `src/internalApi.js` est bien `0.0.0.0`. Mais `.env` définit `INTERNAL_API_HOST=127.0.0.1`, et le service `bot` de `docker-compose.yml` le charge via `env_file` **sans le surcharger**, contrairement à `MONGODB_URL` ou `LAVALINK_HOST`. La configuration annulait le correctif du code.
+
+**Prouvé** depuis le conteneur dashboard :
+
+```
+$ docker compose exec dashboard node -e "fetch('http://bot:4000/internal/health')…"
+ECHEC: fetch failed
+```
+
+Les trois mêmes fonctionnalités étaient donc mortes en Docker : fin et reroll de giveaway, changement de statut d'une suggestion.
+
+**Correctif** — surcharge explicite dans `docker-compose.yml`, à côté des autres surcharges Docker :
+
+```yaml
+  bot:
+    environment:
+      INTERNAL_API_HOST: 0.0.0.0   # joignable sur le réseau compose
+```
+
+Sans danger : le service `bot` n'a toujours aucun `ports:`, le port reste privé au réseau compose, et `x-internal-secret` reste la garde effective. Vérifié après correction : `{"discord":"up","mongo":"up"}`.
+
+**Leçon** : corriger le défaut dans le code ne suffit pas quand la configuration peut le contredire. `CLAUDE.md` documente maintenant les deux cas (bare-metal vs compose) et la raison.
+
+---
+
+## P1 — Les 92 commandes plantaient en message privé
+
+`events/interactionCreate.js` lisait `interaction.member.permissions` — or en DM **`interaction.member` vaut `null`**. La ligne était de surcroît **hors du `try`**, donc la `TypeError` n'était jamais rattrapée : l'utilisateur voyait « L'application n'a pas répondu ».
+
+Aucune des 92 commandes ne se restreignait aux serveurs (`setContexts` / `setDMPermission` : zéro occurrence), alors qu'elles sont toutes conçues pour un serveur.
+
+**Correctif en deux temps, les deux nécessaires :**
+
+1. `src/cmd.js` applique `setContexts(InteractionContextType.Guild)` à chaque builder à l'enregistrement — les 92 d'un coup, et une commande future ne peut pas l'oublier. Vérifié auprès de Discord : **92 commandes publiées, 92 réservées aux serveurs**.
+2. `events/interactionCreate.js` re-teste `interaction.inGuild()` à l'exécution, car une commande publiée avant cette politique reste visible en DM jusqu'à sa republication.
+
+---
+
+## P1 — Deadline des 3 secondes dépassée
+
+Une interaction Discord doit recevoir sa **première** réponse en 3 secondes. La règle appliquée : différer **seulement quand une I/O précède la réponse**, et choisir l'éphémérité **au moment du defer** pour ne rien changer à ce que voit l'utilisateur.
+
+| Commande | Correction |
+| --- | --- |
+| `/weather` | Defer public. Deux appels HTTP externes à **5 s de timeout chacun** — le timeout dépassait la deadline. Plus une garde sur la clé API absente : le code partait en requête même sans clé. |
+| `/userinfo` | Defer public. Le pire du lot : `guild.members.fetch()` **sans argument** télécharge la liste complète des membres pour calculer un rang d'arrivée. |
+| `/unban` | Defer public. Deux appels Discord plus une écriture Mongo. |
+| `/pollend`, `/remind`, `/birthday`, `/reactionrole`, `/tempvc` | Defer **éphémère** : toutes leurs réponses l'étaient déjà, le comportement visible est donc inchangé. |
+| `/ticket` | Defer éphémère sur `setup`, `panel`, `stats`, `reset` ; **public sur `close`**, dont le succès est une annonce publique dans le salon. |
+| `/case` | Defer public — les trois sous-commandes lisent Mongo avant de pouvoir décider. |
+| `/server` | Defer **uniquement sur `info`**, seule branche à faire une I/O. |
+
+Dans la plupart des cas, les gardes (validation de durée, hiérarchie de rôles, permissions) sont **synchrones** : elles continuent de répondre instantanément, et le defer ne se place qu'après elles. C'est ce qui préserve les réponses éphémères existantes.
+
+**Volontairement non différées :**
+
+- **`/poll`** répond **avant** de toucher Mongo. La deadline est déjà tenue, et le différer casserait le `fetchReply()` qui récupère l'ID du message du sondage.
+- **`/server icon` et `banner`** lisent le cache. Ne pas les différer est ce qui **préserve l'éphémérité** de leurs réponses « pas d'icône ».
+- **`/embed edit`** est insoluble sans redesign : il fait un `messages.fetch()` **puis** ouvre un modal, or **`showModal()` ne peut pas suivre un `deferReply()`** — un modal doit être la *première* réponse. Le fetch d'un seul message reste rapide ; risque résiduel.
+
+**Effet de bord assumé** : dans `/afk`, `/case` et `/ticket close`, le succès est public, donc le defer l'est aussi — et les messages d'erreur de ces branches **perdent leur caractère éphémère**. Une erreur publique sur sa propre commande vaut mieux qu'une interaction qui expire sans réponse.
+
+---
+
+## P2 — Points secondaires corrigés
+
+### `ephemeral: true` déprécié
+
+8 commandes utilisaient encore l'ancienne forme, que `CLAUDE.md` proscrit déjà. Toutes migrées vers `flags: MessageFlags.Ephemeral` ; il n'en reste **aucune** occurrence.
+
+Un bug non lié a surgi en corrigeant : `slashCommands/fun/poll.js` utilisait `MessageFlags` **sans l'importer**. Il aurait planté à la première durée invalide saisie.
+
+### `ShopSchema` : requêtes sans index
+
+`itemId` était `unique` (donc indexé) mais **pas `guildId`** — or la boutique est lue par `find({ guildId })`. Chaque affichage parcourait la collection entière, tous serveurs confondus. `shopSchema.index({ guildId: 1 })` ajouté. Seul modèle concerné ; les 21 autres étaient corrects.
+
+### Interface bilingue par accident
+
+Le produit est francophone, mais des chaînes anglaises subsistaient des deux côtés — jusqu'au **message d'anniversaire par défaut** (`"Happy Birthday {user}!…"`), affiché sur tout serveur ne l'ayant pas personnalisé. Balayage complet : giveaways, météo, anniversaires, serveur, sanctions, tickets, niveaux, salons vocaux temporaires, rôles par réaction, et côté dashboard « All », « No tickets created yet », « No one has any credits yet »…
+
+Piège à connaître : l'**index 3** des champs de l'embed de giveaway est réécrit en place par `handlers/components/giveawayEnter.js` via `spliceFields(3, 1, …)` à chaque participation. Renommer le champ imposait de le faire **des deux côtés** — c'est fait, et commenté dans les deux fichiers.
+
+### Secret d'API interne : échec silencieux
+
+Le dashboard faisait `process.env.INTERNAL_API_SECRET ?? ""` : variable absente → en-tête vide → le bot répond 401 → l'erreur remontait comme « Bot returned 401 », ce qui **accuse le bot** au lieu de désigner une variable oubliée. Le code, dupliqué entre les actions giveaway et suggestion, est factorisé dans `dashboard/lib/botApi.ts` et nomme désormais le vrai problème : secret absent, secret divergent entre les deux processus, ou bot injoignable.
+
+---
+
+## Ce que cette passe a introduit, et qu'il faut surveiller
+
+### MongoDB est désormais publié sur la loopback de l'hôte
+
+La section « MongoDB sans authentification » plus haut disait : *« acceptable tant qu'aucun `ports:` ne le publie — ce qui est le cas aujourd'hui »*. **Ce n'est plus le cas** : le confort de développement local (faire tourner le dashboard hors Docker avec `npm run dev`) a nécessité de publier le port.
+
+```yaml
+  mongodb:
+    ports:
+      - "127.0.0.1:27017:27017"
+```
+
+Le binding est **volontairement limité à `127.0.0.1`** et non `0.0.0.0` : la base reste injoignable depuis le réseau, seuls les processus de la machine peuvent l'atteindre. Comme Mongo tourne toujours **sans authentification**, un `"27017:27017"` nu l'aurait exposée à tout le réseau local.
+
+**À faire avant tout déploiement sur une machine qui n'est pas un poste de développement** : retirer ce bloc `ports:`, ou activer l'authentification Mongo. Le bloc porte un commentaire en ce sens dans `docker-compose.yml`.
+
+### Un contournement d'authentification existe en local
+
+`DEV_AUTH_BYPASS=true` désactive entièrement l'OAuth Discord du dashboard : session factice, Manage Server accordé sur tous les serveurs du bot. Deux gardes indépendantes empêchent qu'il n'ouvre une production : le flag **et** un `NODE_ENV` différent de `production` (que `next build` force systématiquement, ce qui rend le flag inerte dans l'image Docker). Couvert par des tests, dont un qui vérifie qu'il reste inactif en production.
+
+---
+
+## Deux constats de cette passe qui se sont révélés faux
+
+Consignés parce qu'un audit qui ne dit que ce qu'il a trouvé est un audit qu'on ne peut pas relire.
+
+- **« CLAUDE.md décrit une arborescence qui n'existe pas »** — faux. Le document utilise bien `slashCommands/<category>/`, `events/`, `handlers/`. J'avais généralisé à tort depuis les commandes `node src/cmd.js`. Une vraie erreur s'y cachait toutefois : il affirmait que l'API interne écoute sur `127.0.0.1`, précisément la configuration qui casse le dashboard. Ligne réécrite.
+- **« `ShopSchema.itemId` unique globalement → collision entre serveurs »** — infondé. `itemId` est un `randomUUID()`, donc unique par construction.
+
+Et un soulagement : **aucun secret n'a jamais été commité**, malgré un dépôt public et trois commits touchant `.env`. Ces fichiers ne contenaient que des clés vides et des commentaires.
+
+---
+
+## Ce qui a été confirmé solide
+
+Vérifié cette fois **par exécution**, pas seulement par lecture :
+
+- **Concurrence** — `$inc` atomiques ; les débits sont gardés par `balance: { $gte: -amount }`, ce qui rend un solde négatif structurellement impossible ; les cooldowns sont réclamés en une opération. Aucune commande ne manipule un solde à la main. Les participations aux giveaways utilisent `$addToSet` / `$pull` — pas de perte d'écriture sous les clics simultanés.
+- **Index uniques composés** sur toutes les collections upsertées en rafale (`Level`, `Economy`, `Inventory`, `Birthday`). C'est ce qui fait fonctionner `upsertWithRetry` : sans eux, un membre en cooldown créerait un document en double **à chaque message**.
+- **Sécurité du dashboard** — les **18 routes** de configuration appellent `requireGuildAccess()`, sans exception. Les trois actions de suggestion délèguent à une fonction interne qui porte la garde : un simple comptage laisse croire à un trou, il n'y en a pas.
+- **`src/internalApi.js`** — comparaison de secret en temps constant, corps plafonné à 1 Mo, entrées validées.

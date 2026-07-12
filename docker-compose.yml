@@ -22,6 +22,12 @@ services:
     restart: unless-stopped
     volumes:
       - mongo_data:/data/db
+    # Bound to the loopback interface only: reachable from the host (so the
+    # dashboard can be run outside Docker with `npm run dev`), never from the
+    # network. Drop this block on any deployment where the host is not a
+    # developer machine.
+    ports:
+      - "127.0.0.1:27017:27017"
     networks:
       - bot-network
 
@@ -41,6 +47,13 @@ services:
       LAVALINK_PORT: 2333
       MONGODB_URL: mongodb://mongodb:27017/discordbot
       INTERNAL_API_PORT: 4000
+      # Overrides the 127.0.0.1 in .env, which is right for a bare-metal run but
+      # wrong here: bound to the container's own loopback, the API is unreachable
+      # from the dashboard container and every giveaway/suggestion action fails.
+      # Safe to open — the port is never published to the host (no `ports:` on
+      # this service), so it only exists on the compose network, and every route
+      # still requires the x-internal-secret header.
+      INTERNAL_API_HOST: 0.0.0.0
     networks:
       - bot-network
     healthcheck:

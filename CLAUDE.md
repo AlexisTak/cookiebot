@@ -54,6 +54,8 @@ Config lives in `.env` at repo root (see `.env.example`); both bot and dashboard
 
 **Slash command changes require running `node src/cmd.js`** (or `./restart.sh --commands`) to publish them to Discord — restarting the bot alone does nothing.
 
+Every command is registered **guild-only**: `src/cmd.js` calls `setContexts(InteractionContextType.Guild)` on each builder, so no individual command has to remember it. This is not cosmetic — in a DM `interaction.member` is `null`, and the permission check in `events/interactionCreate.js` would throw before the command could answer. That router also re-checks `interaction.inGuild()` at runtime, because a command published before this policy stays DM-visible until it is re-registered.
+
 ### Data layer
 
 `models/*.js` — one Mongoose model per collection. Discord snowflakes are stored as `String` (they exceed `Number.MAX_SAFE_INTEGER`). `models/GuildSchema.js` is the single per-guild config document; every feature (automod, starboard, anti-raid, leveling, tickets, birthdays, suggestions…) adds its fields there and reads them via `utils/guildConfig.js` (`getGuildConfig` / `ensureGuildConfig` / `updateGuildConfig`).
@@ -65,7 +67,7 @@ Concurrency helpers worth reusing rather than reinventing:
 
 ### Bot ↔ dashboard boundary
 
-The dashboard has no Discord gateway connection, so anything requiring live Discord I/O is POSTed to the bot's internal API (`src/internalApi.js`, listens on `127.0.0.1:$INTERNAL_API_PORT`, default 4000):
+The dashboard has no Discord gateway connection, so anything requiring live Discord I/O is POSTed to the bot's internal API (`src/internalApi.js`, port `$INTERNAL_API_PORT`, default 4000). It binds `$INTERNAL_API_HOST`: `127.0.0.1` for a bare-metal run, but compose overrides it to `0.0.0.0` — bound to the container's own loopback the API is unreachable from the dashboard container, and every giveaway/suggestion action fails. The port is never published to the host, so it only exists on the compose network.
 
 - `GET /internal/health` — unauthenticated; used by the Docker HEALTHCHECK.
 - `POST /internal/giveaway/end`, `/internal/giveaway/reroll`, `/internal/suggestion/status` — require header `x-internal-secret` matching `INTERNAL_API_SECRET`. Dashboard reaches these at `BOT_INTERNAL_URL` (`http://bot:4000` in compose).
