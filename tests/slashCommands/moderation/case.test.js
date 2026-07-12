@@ -19,6 +19,8 @@ function makeInteraction({ sub, id = 1, user = { id: 'target1', tag: 'Target#000
             getUser: jest.fn().mockReturnValue(user),
         },
         guild: { id: 'g1' },
+        deferReply: jest.fn().mockResolvedValue({}),
+        editReply: jest.fn().mockResolvedValue({}),
         reply: jest.fn().mockResolvedValue({}),
     };
 }
@@ -35,7 +37,7 @@ describe('case command', () => {
 
             await caseCmd.execute(interaction);
 
-            expect(interaction.reply).toHaveBeenCalledWith(
+            expect(interaction.editReply).toHaveBeenCalledWith(
                 expect.objectContaining({ content: expect.stringContaining('Aucune sanction n°99') })
             );
         });
@@ -48,7 +50,7 @@ describe('case command', () => {
 
             await caseCmd.execute(interaction);
 
-            expect(interaction.reply).toHaveBeenCalledWith(
+            expect(interaction.editReply).toHaveBeenCalledWith(
                 expect.objectContaining({ embeds: expect.any(Array) })
             );
         });
@@ -61,7 +63,7 @@ describe('case command', () => {
 
             await caseCmd.execute(interaction);
 
-            expect(interaction.reply).toHaveBeenCalledWith(
+            expect(interaction.editReply).toHaveBeenCalledWith(
                 expect.objectContaining({ content: expect.stringContaining('Aucune sanction trouvée') })
             );
         });
@@ -75,7 +77,7 @@ describe('case command', () => {
 
             expect(query.sort).toHaveBeenCalledWith({ caseId: -1 });
             expect(query.limit).toHaveBeenCalledWith(10);
-            expect(interaction.reply).toHaveBeenCalledWith(
+            expect(interaction.editReply).toHaveBeenCalledWith(
                 expect.objectContaining({ embeds: expect.any(Array) })
             );
         });
@@ -88,7 +90,7 @@ describe('case command', () => {
 
             await caseCmd.execute(interaction);
 
-            expect(interaction.reply).toHaveBeenCalledWith(
+            expect(interaction.editReply).toHaveBeenCalledWith(
                 expect.objectContaining({ content: expect.stringContaining('Aucune sanction n°99') })
             );
         });
@@ -99,7 +101,7 @@ describe('case command', () => {
 
             await caseCmd.execute(interaction);
 
-            expect(interaction.reply).toHaveBeenCalledWith(
+            expect(interaction.editReply).toHaveBeenCalledWith(
                 expect.objectContaining({ content: expect.stringContaining('Sanction n°1 supprimée') })
             );
         });

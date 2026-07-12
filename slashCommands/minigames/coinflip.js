@@ -1,4 +1,4 @@
-const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType } = require('discord.js');
+const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType, MessageFlags } = require('discord.js');
 const { getWallet, updateBalance, formatBalance } = require('../../utils/economy');
 
 module.exports = {
@@ -64,7 +64,7 @@ module.exports = {
                 max: 1,
                 filter: async (i) => {
                     if (i.user.id !== opponent.id) {
-                        await i.reply({ content: 'Ce défi ne t\'est pas destiné !', ephemeral: true });
+                        await i.reply({ content: 'Ce défi ne t\'est pas destiné !', flags: MessageFlags.Ephemeral });
                         return false;
                     }
                     return true;

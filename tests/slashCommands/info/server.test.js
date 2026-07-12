@@ -26,6 +26,8 @@ function makeInteraction({ sub, icon = 'https://example.com/icon.png', banner = 
             bannerURL: jest.fn().mockReturnValue(banner),
         },
         user: { tag: 'User#0001', displayAvatarURL: jest.fn().mockReturnValue('https://example.com/user.png') },
+        deferReply: jest.fn().mockResolvedValue({}),
+        editReply: jest.fn().mockResolvedValue({}),
         reply: jest.fn().mockResolvedValue({}),
     };
 }
@@ -35,14 +37,28 @@ describe('server command', () => {
         jest.clearAllMocks();
     });
 
-    test('info: shows server stats', async () => {
+    test('info: defers, because it fetches the channel list', async () => {
         const interaction = makeInteraction({ sub: 'info' });
 
         await server.execute(interaction);
 
-        expect(interaction.reply).toHaveBeenCalledWith(
+        expect(interaction.deferReply).toHaveBeenCalled();
+        expect(interaction.editReply).toHaveBeenCalledWith(
             expect.objectContaining({ embeds: expect.any(Array) })
         );
+    });
+
+    // icon and banner read the cache, so they must NOT defer — that is what keeps
+    // their "no icon" / "no banner" answers ephemeral.
+    test('icon and banner answer without deferring', async () => {
+        await server.execute(makeInteraction({ sub: 'icon' }));
+        await server.execute(makeInteraction({ sub: 'banner' }));
+
+        const iconInteraction = makeInteraction({ sub: 'icon' });
+        await server.execute(iconInteraction);
+
+        expect(iconInteraction.deferReply).not.toHaveBeenCalled();
+        expect(iconInteraction.reply).toHaveBeenCalled();
     });
 
     describe('icon', () => {

@@ -1,5 +1,9 @@
 node_modules
 .next
-.env
 .git
 *.log
+
+# Every env file, not just .env — .env.local carries the bot token and the local
+# auth bypass. The multi-stage build keeps it out of the final image, but without
+# this it still lands in the builder layer.
+.env*

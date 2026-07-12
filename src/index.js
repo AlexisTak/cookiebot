@@ -55,8 +55,11 @@ process.on('uncaughtException', (err) => {
     logger.error('[Uncaught Exception]', err);
 });
 
+const { stopSocialsScheduler } = require('./services/socials');
+
 async function shutdown(signal) {
     logger.info(`[${signal}] Shutting down gracefully...`);
+    stopSocialsScheduler();
     client.destroy();
     await mongoose.connection.close();
     process.exit(0);

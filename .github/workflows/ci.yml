@@ -18,22 +18,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Must precede setup-node: `cache: pnpm` needs the pnpm binary to resolve the store path.
+      - uses: pnpm/action-setup@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
-          cache-dependency-path: package-lock.json
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
 
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Lint
-        run: npm run lint
+        run: pnpm run lint
 
       - name: Test
         # No MongoDB service needed: tests stub the Mongoose models with jest.mock(),
         # so nothing ever opens a connection.
-        run: npm test
+        run: pnpm test
 
   dashboard:
     name: Dashboard

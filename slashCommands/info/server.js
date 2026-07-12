@@ -22,7 +22,11 @@ module.exports = {
         const sub = interaction.options.getSubcommand();
         const guild = interaction.guild;
 
+        // Only this branch does I/O — `icon` and `banner` read the cache. Deferring
+        // just here keeps their "no icon / no banner" answers ephemeral, which a
+        // blanket deferral would have made public.
         if (sub === 'info') {
+            await interaction.deferReply();
             const channels = await guild.channels.fetch();
 
             const textChannels = channels.filter(c => c.type === ChannelType.GuildText).size;
@@ -42,30 +46,30 @@ module.exports = {
                 .setThumbnail(guild.iconURL({ dynamic: true }))
                 .addFields(
                     {
-                        name: '🛡️ | General',
-                        value: `➥ **Owner:** <@${guild.ownerId}>\n➥ **Name:** ${guild.name}\n➥ **Created:** <t:${Math.floor(guild.createdTimestamp / 1000)}:R>\n➥ **Verification:** ${guild.verificationLevel}\n➥ **Boosts:** ${guild.premiumSubscriptionCount}`
+                        name: '🛡️ | Général',
+                        value: `➥ **Propriétaire :** <@${guild.ownerId}>\n➥ **Nom :** ${guild.name}\n➥ **Créé :** <t:${Math.floor(guild.createdTimestamp / 1000)}:R>\n➥ **Vérification :** ${guild.verificationLevel}\n➥ **Boosts :** ${guild.premiumSubscriptionCount}`
                     },
                     {
-                        name: '👥 | Members',
-                        value: `➥ **Total:** ${guild.memberCount}\n➥ **Humans:** ${humans}\n➥ **Bots:** ${bots}`
+                        name: '👥 | Membres',
+                        value: `➥ **Total :** ${guild.memberCount}\n➥ **Humains :** ${humans}\n➥ **Bots :** ${bots}`
                     },
                     {
-                        name: '🎭 | Roles',
-                        value: `➥ **Total Roles:** ${guild.roles.cache.size}`
+                        name: '🎭 | Rôles',
+                        value: `➥ **Total :** ${guild.roles.cache.size}`
                     },
                     {
-                        name: '💬 | Channels',
-                        value: `➥ **Text:** ${textChannels}\n➥ **Voice:** ${voiceChannels}\n➥ **Threads:** ${threadChannels}\n➥ **Categories:** ${categories}\n➥ **Stages:** ${stageChannels}\n➥ **News:** ${newsChannels}\n\n➥ **Total:** ${totalChannels}`
+                        name: '💬 | Salons',
+                        value: `➥ **Texte :** ${textChannels}\n➥ **Vocaux :** ${voiceChannels}\n➥ **Fils :** ${threadChannels}\n➥ **Catégories :** ${categories}\n➥ **Conférences :** ${stageChannels}\n➥ **Annonces :** ${newsChannels}\n\n➥ **Total :** ${totalChannels}`
                     },
                     {
-                        name: '😎 | Assets',
-                        value: `➥ **Animated:** ${guild.emojis.cache.filter(e => e.animated).size}\n➥ **Static:** ${guild.emojis.cache.filter(e => !e.animated).size}\n➥ **Stickers:** ${guild.stickers.cache.size}`
+                        name: '😎 | Ressources',
+                        value: `➥ **Émojis animés :** ${guild.emojis.cache.filter(e => e.animated).size}\n➥ **Émojis fixes :** ${guild.emojis.cache.filter(e => !e.animated).size}\n➥ **Stickers :** ${guild.stickers.cache.size}`
                     }
                 )
                 .setFooter({ text: `Demandé par ${interaction.user.tag}`, iconURL: interaction.user.displayAvatarURL() })
                 .setTimestamp();
 
-            return interaction.reply({ embeds: [embed] });
+            return interaction.editReply({ embeds: [embed] });
         }
 
         if (sub === 'icon') {

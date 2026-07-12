@@ -55,6 +55,10 @@ export interface GuildDoc {
   birthdayChannelId: string | null;
   birthdayMessage: string | null;
   birthdayRoleId: string | null;
+  socials: {
+    channelId: string;
+    enabled: boolean;
+  };
 }
 
 const guildSchema = new Schema<GuildDoc>({
@@ -119,6 +123,10 @@ const guildSchema = new Schema<GuildDoc>({
   birthdayChannelId: { type: String, default: null },
   birthdayMessage:   { type: String, default: null },
   birthdayRoleId:    { type: String, default: null },
+  socials: {
+    channelId: { type: String, default: "" },
+    enabled: { type: Boolean, default: false },
+  },
 });
 
 export default models.Guild || model<GuildDoc>("Guild", guildSchema);

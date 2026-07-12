@@ -5,13 +5,15 @@ import Level, { LevelDoc } from "@/lib/models/Level";
 import SettingsCard from "@/components/SettingsCard";
 import SectionForm from "@/components/SectionForm";
 import { ChannelField, ToggleField } from "@/components/Field";
+import PageHeader from "@/components/PageHeader";
+import { formatCount } from "@/lib/guildStats";
 import { updateLevelingSettings } from "./actions";
 import LevelRolesForm from "./LevelRolesForm";
 import { requireGuildPage } from "@/lib/authorize";
 
 const STYLES = {
   heading: "mb-6 text-2xl font-semibold text-[var(--text)]",
-  stack: "flex flex-col gap-8 max-w-xl",
+  stack: "flex flex-col gap-8",
   table: "text-sm",
   thead: "border-b border-[var(--border-muted)]",
   th: "pb-3 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]",
@@ -41,11 +43,12 @@ export default async function LevelingPage({
   await requireGuildPage(guildId);
   await connectDB();
 
-  const [guildDoc, channels, allRoles, top] = await Promise.all([
+  const [guildDoc, channels, allRoles, top, trackedMembers] = await Promise.all([
     Guild.findOne({ guildId }).lean<GuildDoc>(),
     fetchGuildChannels(guildId),
     fetchGuildRoles(guildId),
     Level.find({ guildId }).sort({ level: -1, xp: -1 }).limit(20).lean<LevelDoc[]>(),
+    Level.countDocuments({ guildId }),
   ]);
 
   const textChannels = channels.filter((c) => c.type === TEXT_CHANNEL_TYPE);
@@ -59,7 +62,14 @@ export default async function LevelingPage({
 
   return (
     <>
-      <h1 className={STYLES.heading}>Niveaux</h1>
+      <PageHeader
+        title="Niveaux"
+        meta={
+          trackedMembers === 0
+            ? "Aucun membre ne gagne encore d'XP."
+            : `${formatCount(trackedMembers)} membre${trackedMembers > 1 ? "s" : ""} suivi${trackedMembers > 1 ? "s" : ""} · niveau max ${top[0]?.level ?? 0}`
+        }
+      />
       <div className={STYLES.stack}>
         <SectionForm action={updateLevelingSettings.bind(null, guildId)}>
           <SettingsCard title="Paramètres" description="Configure le système de niveaux XP de ce serveur.">
@@ -70,7 +80,7 @@ export default async function LevelingPage({
             />
             <ChannelField
               label="Salon des passages de niveau"
-              description="Where level-up announcements are posted. Leave as None to post in the channel where the member chatted."
+              description="Où sont annoncés les passages de niveau. Laisse sur Aucun pour publier dans le salon où le membre a écrit."
               name="levelUpChannelId"
               defaultValue={guild.levelUpChannelId}
               channels={textChannels}
@@ -81,7 +91,7 @@ export default async function LevelingPage({
         <SettingsCard title="Classement" description="Top 20 par niveau et XP.">
           {top.length === 0 ? (
             <p className={STYLES.empty}>
-              No one has earned XP yet. Members gain XP by chatting.
+              Personne n&apos;a encore gagné d&apos;XP. Les membres en gagnent en discutant.
             </p>
           ) : (
             <table className={STYLES.table}>

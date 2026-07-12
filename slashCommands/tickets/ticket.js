@@ -56,11 +56,11 @@ module.exports = {
             const category = interaction.options.getChannel('category');
             const supportRole = interaction.options.getRole('support-role');
 
+            await interaction.deferReply({ flags: MessageFlags.Ephemeral });
             await updateGuildConfig(interaction.guild.id, { ticketCategoryId: category.id, ticketSupportRoleId: supportRole.id });
 
-            return interaction.reply({
+            return interaction.editReply({
                 content: `Système de tickets configuré.\n**Catégorie :** ${category.name}\n**Rôle d'assistance :** ${supportRole}`,
-                flags: MessageFlags.Ephemeral,
             });
         }
 
@@ -68,14 +68,15 @@ module.exports = {
             if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild))
                 return interaction.reply({ content: 'Tu as besoin de la permission **Gérer le serveur**.', flags: MessageFlags.Ephemeral });
 
+            await interaction.deferReply({ flags: MessageFlags.Ephemeral });
             const config = await getGuildConfig(interaction.guild.id);
 
             if (!config?.ticketCategoryId || !config?.ticketSupportRoleId)
-                return interaction.reply({ content: 'Le système de tickets n\'est pas configuré. Exécute d\'abord `/ticket setup`.', flags: MessageFlags.Ephemeral });
+                return interaction.editReply({ content: 'Le système de tickets n\'est pas configuré. Exécute d\'abord `/ticket setup`.' });
 
             const embed = new EmbedBuilder()
                 .setTitle('Tickets d\'assistance')
-                .setDescription('Click the button below to open a support ticket. Our team will assist you as soon as possible.')
+                .setDescription('Clique sur le bouton ci-dessous pour ouvrir un ticket. L\'équipe te répondra dès que possible.')
                 .setColor(Math.floor(Math.random() * 0xFFFFFF));
 
             const row = new ActionRowBuilder().addComponents(
@@ -87,21 +88,27 @@ module.exports = {
             );
 
             await interaction.channel.send({ embeds: [embed], components: [row] });
-            return interaction.reply({ content: 'Panneau de tickets publié.', flags: MessageFlags.Ephemeral });
+            return interaction.editReply({ content: 'Panneau de tickets publié.' });
         }
 
         if (sub === 'close') {
+            // Unlike the other subcommands this one reads Mongo before it can decide
+            // anything, and its success message is a public announcement in the ticket
+            // channel. The deferral is therefore public, which costs the two guards
+            // below their ephemerality.
+            await interaction.deferReply();
+
             const ticket = await TicketSchema.findOne({ channelId: interaction.channel.id, status: 'open' });
 
             if (!ticket)
-                return interaction.reply({ content: 'Cette commande ne peut être utilisée que dans un salon de ticket ouvert.', flags: MessageFlags.Ephemeral });
+                return interaction.editReply({ content: 'Cette commande ne peut être utilisée que dans un salon de ticket ouvert.' });
 
             const config = await getGuildConfig(interaction.guild.id).catch(() => null);
 
             if (!canCloseTicket(interaction.member, interaction.user.id, ticket, config))
-                return interaction.reply({ content: 'Tu n\'as pas la permission de fermer ce ticket.', flags: MessageFlags.Ephemeral });
+                return interaction.editReply({ content: 'Tu n\'as pas la permission de fermer ce ticket.' });
 
-            await interaction.reply({ content: `Ticket fermé par ${interaction.user}. Ce salon sera supprimé dans 5 secondes.` });
+            await interaction.editReply({ content: `Ticket fermé par ${interaction.user}. Ce salon sera supprimé dans 5 secondes.` });
             await TicketSchema.findOneAndUpdate({ channelId: interaction.channel.id }, { status: 'closed' });
             setTimeout(() => interaction.channel.delete().catch(() => {}), 5000);
         }
@@ -109,6 +116,8 @@ module.exports = {
         if (sub === 'stats') {
             if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild))
                 return interaction.reply({ content: 'Tu as besoin de la permission **Gérer le serveur**.', flags: MessageFlags.Ephemeral });
+
+            await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
             const [config, open, closed] = await Promise.all([
                 getGuildConfig(interaction.guild.id),
@@ -119,26 +128,28 @@ module.exports = {
             const embed = new EmbedBuilder()
                 .setTitle('Statistiques des tickets')
                 .addFields(
-                    { name: 'Total Created', value: `${config?.ticketCount ?? 0}`, inline: true },
-                    { name: 'Currently Open', value: `${open}`, inline: true },
-                    { name: 'Closed', value: `${closed}`, inline: true },
+                    { name: 'Total créés', value: `${config?.ticketCount ?? 0}`, inline: true },
+                    { name: 'Ouverts', value: `${open}`, inline: true },
+                    { name: 'Fermés', value: `${closed}`, inline: true },
                 )
                 .setColor(Math.floor(Math.random() * 0xFFFFFF))
                 .setTimestamp();
 
-            return interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
+            return interaction.editReply({ embeds: [embed] });
         }
 
         if (sub === 'reset') {
             if (!interaction.member.permissions.has(PermissionFlagsBits.Administrator))
                 return interaction.reply({ content: 'Tu as besoin de la permission **Administrateur**.', flags: MessageFlags.Ephemeral });
 
+            await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+
             await Promise.all([
                 updateGuildConfig(interaction.guild.id, { ticketCount: 0 }),
                 TicketSchema.deleteMany({ guildId: interaction.guild.id }),
             ]);
 
-            return interaction.reply({ content: 'Compteur de tickets réinitialisé. Le prochain ticket sera `#0001`.', flags: MessageFlags.Ephemeral });
+            return interaction.editReply({ content: 'Compteur de tickets réinitialisé. Le prochain ticket sera `#0001`.' });
         }
     },
 };

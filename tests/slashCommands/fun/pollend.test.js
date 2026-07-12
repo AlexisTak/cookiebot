@@ -12,6 +12,8 @@ function makeInteraction({ messageId = 'msg1', userId = 'host1', isAdmin = false
         user: { id: userId },
         member: { permissions: { has: jest.fn().mockReturnValue(isAdmin) } },
         client: {},
+        deferReply: jest.fn().mockResolvedValue({}),
+        editReply: jest.fn().mockResolvedValue({}),
         reply: jest.fn().mockResolvedValue({}),
     };
 }
@@ -27,7 +29,7 @@ describe('pollend command', () => {
 
         await pollend.execute(interaction);
 
-        expect(interaction.reply).toHaveBeenCalledWith(
+        expect(interaction.editReply).toHaveBeenCalledWith(
             expect.objectContaining({ content: 'Aucun sondage en cours avec cet identifiant de message.' })
         );
         expect(closePoll).not.toHaveBeenCalled();
@@ -39,7 +41,7 @@ describe('pollend command', () => {
 
         await pollend.execute(interaction);
 
-        expect(interaction.reply).toHaveBeenCalledWith(
+        expect(interaction.editReply).toHaveBeenCalledWith(
             expect.objectContaining({ content: expect.stringContaining('créateur du sondage ou un administrateur') })
         );
         expect(closePoll).not.toHaveBeenCalled();

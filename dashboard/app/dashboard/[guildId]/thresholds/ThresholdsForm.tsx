@@ -30,7 +30,7 @@ const DURATION_OPTIONS: { value: number; label: string }[] = [
 ];
 
 const STYLES = {
-  form: "flex flex-col gap-6 max-w-xl",
+  form: "flex flex-col gap-6",
   footer: "flex items-center gap-3",
   submitButton:
     "cursor-pointer self-start rounded-[8px] bg-[var(--primary)] px-6 py-2.5 text-sm font-medium text-white transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:bg-[var(--border)] disabled:text-[var(--text-muted)] disabled:opacity-100",

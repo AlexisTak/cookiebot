@@ -1,0 +1,4 @@
+# pnpm refuses to run dependency install scripts unless they are allowed here.
+# unrs-resolver is eslint-plugin-import's native resolver; without its build step `pnpm lint` fails.
+allowBuilds:
+  unrs-resolver: true

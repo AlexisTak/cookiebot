@@ -6,12 +6,13 @@ import Ticket, { TicketDoc } from "@/lib/models/Ticket";
 import SettingsCard from "@/components/SettingsCard";
 import SectionForm from "@/components/SectionForm";
 import { ChannelField, RoleField } from "@/components/Field";
+import PageHeader from "@/components/PageHeader";
 import { updateTicketSettings } from "./actions";
 import { requireGuildPage } from "@/lib/authorize";
 
 const STYLES = {
   heading: "mb-6 text-2xl font-semibold text-[var(--text)]",
-  stack: "flex flex-col gap-8 max-w-xl",
+  stack: "flex flex-col gap-8",
   table: "text-sm",
   thead: "border-b border-[var(--border-muted)]",
   th: "pb-3 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]",
@@ -69,7 +70,7 @@ export default async function TicketSettingsPage({
   const ticketQuery: Record<string, unknown> = { guildId };
   if (status === "open" || status === "closed") ticketQuery.status = status;
 
-  const [guildDoc, channels, roles, tickets] = await Promise.all([
+  const [guildDoc, channels, roles, tickets, openCount, totalCount] = await Promise.all([
     Guild.findOne({ guildId }).lean<GuildDoc>(),
     fetchGuildChannels(guildId),
     fetchGuildRoles(guildId),
@@ -77,6 +78,9 @@ export default async function TicketSettingsPage({
       .sort({ ticketNumber: sortAsc ? 1 : -1 })
       .limit(50)
       .lean<TicketDoc[]>(),
+    // Counted, not derived from `tickets`: that list is filtered and capped at 50.
+    Ticket.countDocuments({ guildId, status: "open" }),
+    Ticket.countDocuments({ guildId }),
   ]);
 
   const guild: Pick<GuildDoc, "ticketCategoryId" | "ticketSupportRoleId"> = guildDoc ?? {
@@ -101,7 +105,14 @@ export default async function TicketSettingsPage({
 
   return (
     <>
-      <h1 className={STYLES.heading}>Tickets</h1>
+      <PageHeader
+        title="Tickets"
+        meta={
+          totalCount === 0
+            ? "Aucun ticket n'a encore été ouvert."
+            : `${openCount} ouvert${openCount > 1 ? "s" : ""} · ${totalCount} au total`
+        }
+      />
       <div className={STYLES.stack}>
         <SectionForm action={updateTicketSettings.bind(null, guildId)}>
           <SettingsCard
@@ -124,13 +135,17 @@ export default async function TicketSettingsPage({
         </SectionForm>
         <SettingsCard title="Tickets ouverts et récents" description="Les 50 derniers, du plus récent au plus ancien.">
           <div className={STYLES.filterBar}>
-            <Link href={statusFilterHref()} className={STYLES.filterLink(!status)}>All</Link>
+            <Link href={statusFilterHref()} className={STYLES.filterLink(!status)}>Tous</Link>
             <Link href={statusFilterHref("open")} className={STYLES.filterLink(status === "open")}>Ouvert</Link>
             <Link href={statusFilterHref("closed")} className={STYLES.filterLink(status === "closed")}>Fermé</Link>
           </div>
           {tickets.length === 0 ? (
             <p className={STYLES.empty}>
-              {status ? `No ${status} tickets found.` : "No tickets created yet."}
+              {status === "open"
+                ? "Aucun ticket ouvert."
+                : status === "closed"
+                  ? "Aucun ticket fermé."
+                  : "Aucun ticket n'a encore été ouvert."}
             </p>
           ) : (
             <table className={STYLES.table}>

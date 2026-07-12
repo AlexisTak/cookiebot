@@ -15,6 +15,8 @@ function makeInteraction({ sub, month = null, day = null, year = null } = {}) {
         },
         guild: { id: 'g1' },
         user: { id: 'u1' },
+        deferReply: jest.fn().mockResolvedValue({}),
+        editReply: jest.fn().mockResolvedValue({}),
         reply: jest.fn().mockResolvedValue({}),
     };
 }
@@ -69,8 +71,8 @@ describe('birthday command', () => {
 
         await birthday.execute(interaction);
 
-        expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining("haven't set a birthday") })
+        expect(interaction.editReply).toHaveBeenCalledWith(
+            expect.objectContaining({ content: expect.stringContaining("pas encore enregistré ton anniversaire") })
         );
     });
 
@@ -80,7 +82,7 @@ describe('birthday command', () => {
 
         await birthday.execute(interaction);
 
-        expect(interaction.reply).toHaveBeenCalledWith(
+        expect(interaction.editReply).toHaveBeenCalledWith(
             expect.objectContaining({ content: expect.stringContaining('10 juillet** (1995)') })
         );
     });

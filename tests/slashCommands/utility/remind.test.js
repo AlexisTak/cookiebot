@@ -25,6 +25,8 @@ function makeInteraction({ sub, duration = '10m', message = 'test reminder', id 
         guild: hasGuild ? { id: 'g1' } : null,
         channel: { id: 'chan1' },
         user: { id: 'user1' },
+        deferReply: jest.fn().mockResolvedValue({}),
+        editReply: jest.fn().mockResolvedValue({}),
         reply: jest.fn().mockResolvedValue({}),
     };
 }
@@ -95,7 +97,7 @@ describe('remind command', () => {
 
             await remind.execute(interaction, client);
 
-            expect(interaction.reply).toHaveBeenCalledWith(
+            expect(interaction.editReply).toHaveBeenCalledWith(
                 expect.objectContaining({ content: expect.stringContaining('as déjà 25 rappels en cours') })
             );
             expect(ReminderSchema.create).not.toHaveBeenCalled();
@@ -114,7 +116,7 @@ describe('remind command', () => {
                 expect.objectContaining({ userId: 'user1', guildId: 'g1', channelId: 'chan1', message: 'take a break' })
             );
             expect(setTimeoutSpy).toHaveBeenCalledWith(expect.any(Function), 600000);
-            expect(interaction.reply).toHaveBeenCalledWith(
+            expect(interaction.editReply).toHaveBeenCalledWith(
                 expect.objectContaining({ content: expect.stringContaining("Je te le rappellerai") })
             );
         });
@@ -128,7 +130,7 @@ describe('remind command', () => {
 
             await remind.execute(interaction, client);
 
-            expect(interaction.reply).toHaveBeenCalledWith(
+            expect(interaction.editReply).toHaveBeenCalledWith(
                 expect.objectContaining({ content: 'Tu n\'as aucun rappel en cours.' })
             );
         });
@@ -143,7 +145,7 @@ describe('remind command', () => {
 
             expect(ReminderSchema.find).toHaveBeenCalledWith({ userId: 'user1', sent: false });
             expect(sort).toHaveBeenCalledWith({ remindAt: 1 });
-            expect(interaction.reply).toHaveBeenCalledWith(
+            expect(interaction.editReply).toHaveBeenCalledWith(
                 expect.objectContaining({ embeds: expect.any(Array) })
             );
         });
@@ -166,7 +168,7 @@ describe('remind command', () => {
 
             await remind.execute(interaction, client);
 
-            expect(interaction.reply).toHaveBeenCalledWith(
+            expect(interaction.editReply).toHaveBeenCalledWith(
                 expect.objectContaining({ content: 'Aucun rappel en cours avec cet identifiant.' })
             );
         });
@@ -178,7 +180,7 @@ describe('remind command', () => {
 
             await remind.execute(interaction, client);
 
-            expect(interaction.reply).toHaveBeenCalledWith(
+            expect(interaction.editReply).toHaveBeenCalledWith(
                 expect.objectContaining({ content: 'Rappel annulé.' })
             );
         });

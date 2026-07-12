@@ -60,13 +60,13 @@ module.exports = {
             }
 
             const category = interaction.options.getChannel('category');
+            await interaction.deferReply({ flags: MessageFlags.Ephemeral });
             await updateGuildConfig(interaction.guild.id, { tempVcCategoryId: category?.id ?? null });
 
-            return interaction.reply({
+            return interaction.editReply({
                 content: category
-                    ? `Temp VCs will now be created in the **${category.name}** category.`
-                    : 'Temp VC category cleared — channels will be created in the same category as the caller.',
-                flags: MessageFlags.Ephemeral,
+                    ? `Les salons temporaires seront désormais créés dans la catégorie **${category.name}**.`
+                    : 'Catégorie effacée — les salons seront créés dans la même catégorie que leur créateur.',
             });
         }
 
@@ -79,6 +79,9 @@ module.exports = {
             const name = interaction.options.getString('name');
             const locked = interaction.options.getBoolean('locked') ?? false;
             const limit = interaction.options.getInteger('limit') ?? 0;
+
+            // Below: a config read, a channel creation, a member move and a panel post.
+            await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
             const config = await getGuildConfig(interaction.guild.id);
             const parentId = config?.tempVcCategoryId ?? voiceChannel.parentId;
@@ -109,7 +112,7 @@ module.exports = {
                 });
             } catch (error) {
                 logger.error('Channel creation error:', error);
-                return interaction.reply({ content: 'Impossible de créer le salon vocal. Vérifie que j\'ai la permission **Gérer les salons**.', flags: MessageFlags.Ephemeral });
+                return interaction.editReply({ content: 'Impossible de créer le salon vocal. Vérifie que j\'ai la permission **Gérer les salons**.' });
             }
 
             if (!interaction.client.tempVCs) interaction.client.tempVCs = new Map();
@@ -125,9 +128,8 @@ module.exports = {
 
             const limitText = limit === 0 ? 'illimité' : `${limit}`;
             const lockedText = locked ? 'verrouillé' : 'ouvert';
-            return interaction.reply({
+            return interaction.editReply({
                 content: `**${name}** créé (${lockedText}, ${limitText} places).`,
-                flags: MessageFlags.Ephemeral,
             });
         }
 
@@ -151,6 +153,9 @@ module.exports = {
                 return interaction.reply({ content: 'Tu ne peux pas t\'inviter toi-même.', flags: MessageFlags.Ephemeral });
             }
 
+            // A permission overwrite, a member fetch and a DM — three round trips.
+            await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+
             try {
                 await voiceChannel.permissionOverwrites.edit(target.id, {
                     [PermissionFlagsBits.Connect]: true,
@@ -158,13 +163,13 @@ module.exports = {
 
                 const targetMember = await interaction.guild.members.fetch(target.id).catch(() => null);
                 await targetMember?.send(
-                    `**${member.user.username}** invited you to join **${voiceChannel.name}** in **${interaction.guild.name}**.`
+                    `**${member.user.username}** t'invite à rejoindre **${voiceChannel.name}** sur **${interaction.guild.name}**.`
                 ).catch(() => {});
 
-                return interaction.reply({ content: `**${target.username}** a été invité à rejoindre **${voiceChannel.name}**.`, flags: MessageFlags.Ephemeral });
+                return interaction.editReply({ content: `**${target.username}** a été invité à rejoindre **${voiceChannel.name}**.` });
             } catch (error) {
                 logger.error('Invite error:', error);
-                return interaction.reply({ content: 'Impossible d\'inviter ce membre.', flags: MessageFlags.Ephemeral });
+                return interaction.editReply({ content: 'Impossible d\'inviter ce membre.' });
             }
         }
     },
