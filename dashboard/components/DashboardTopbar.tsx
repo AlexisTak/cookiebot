@@ -1,21 +1,38 @@
 import Link from "next/link";
 import AccountMenu from "@/components/AccountMenu";
+import ThemeToggle from "@/components/ThemeToggle";
 
 const STYLES = {
   topbar:
-    "flex shrink-0 items-center justify-between border-b border-[var(--border-muted)] px-6 py-2.5",
-  topbarLeft: "flex items-center gap-3",
+    "flex shrink-0 items-center justify-between gap-3 border-b border-[var(--border-muted)] bg-[var(--bg)] px-4 py-3 sm:px-6",
+  left: "flex min-w-0 items-center gap-3",
+  right: "flex shrink-0 items-center gap-1",
+  brand: "flex shrink-0 items-center gap-2 text-[var(--text)]",
+  brandMark: "h-6 w-6 shrink-0 text-[var(--primary)]",
+  // On a narrow screen the mark alone carries the brand; the guild name is the
+  // information the user actually needs there.
+  brandName: "display hidden text-[0.9375rem] tracking-tight sm:inline",
+  separator: "hidden select-none text-[var(--border)] sm:inline",
   backLink:
-    "flex items-center gap-1.5 text-sm font-medium text-[var(--text-muted)] hover:text-[var(--text)]",
-  backIcon: "h-3.5 w-3.5",
-  divider: "h-5 w-px bg-[var(--border-muted)]",
-  title: "text-sm font-semibold text-[var(--text)]",
-  guildHeader: "flex items-center gap-2.5",
-  guildIcon: "h-7 w-7 shrink-0 rounded-full object-cover",
+    "hidden shrink-0 rounded-md text-sm font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text)] sm:block",
+  guildHeader: "flex min-w-0 items-center gap-2",
+  guildIcon: "h-6 w-6 shrink-0 rounded-full object-cover",
   guildIconFallback:
-    "flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--primary)] text-xs font-semibold text-[var(--bg-dark)]",
+    "flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--primary)] text-[0.625rem] font-semibold text-[var(--on-primary)]",
   guildName: "truncate text-sm font-semibold text-[var(--text)]",
 };
+
+// The wordmark: a pricked sablé, same docker holes as the section rules.
+function SableMark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth={1.6} />
+      <circle cx="9" cy="9.5" r="1.15" fill="currentColor" />
+      <circle cx="15" cy="10.5" r="1.15" fill="currentColor" />
+      <circle cx="11" cy="15" r="1.15" fill="currentColor" />
+    </svg>
+  );
+}
 
 interface GuildContext {
   name: string;
@@ -33,28 +50,17 @@ interface Props {
 export default function DashboardTopbar({ userId, username, avatar, guild }: Props) {
   return (
     <header className={STYLES.topbar}>
-      <div className={STYLES.topbarLeft}>
-        {guild ? (
-          <Link href="/dashboard" className={STYLES.backLink}>
-            <svg
-              viewBox="0 0 20 20"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className={STYLES.backIcon}
-            >
-              <path d="M12.5 15 7.5 10l5-5" />
-            </svg>
-            All servers
-          </Link>
-        ) : (
-          <span className={STYLES.title}>Tes serveurs</span>
-        )}
+      <div className={STYLES.left}>
+        <Link href="/dashboard" className={STYLES.brand}>
+          <SableMark className={STYLES.brandMark} />
+          <span className={STYLES.brandName}>CookieBot</span>
+        </Link>
+
         {guild && (
           <>
-            <div className={STYLES.divider} />
+            <span className={STYLES.separator} aria-hidden="true">
+              /
+            </span>
             <div className={STYLES.guildHeader}>
               {guild.iconUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -67,7 +73,16 @@ export default function DashboardTopbar({ userId, username, avatar, guild }: Pro
           </>
         )}
       </div>
-      <AccountMenu userId={userId} username={username} avatar={avatar} />
+
+      <div className={STYLES.right}>
+        {guild && (
+          <Link href="/dashboard" className={STYLES.backLink}>
+            Changer de serveur
+          </Link>
+        )}
+        <ThemeToggle />
+        <AccountMenu userId={userId} username={username} avatar={avatar} />
+      </div>
     </header>
   );
 }

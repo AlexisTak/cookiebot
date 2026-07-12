@@ -8,10 +8,17 @@ import DashboardTopbar from "@/components/DashboardTopbar";
 const STYLES = {
   shell: "flex h-screen flex-col overflow-hidden bg-[var(--bg-dark)] font-sans",
   page: "flex flex-1 min-h-0",
+  // Below md the fixed-width rail would crush the content column to a couple of
+  // words per line, so the nav collapses into a disclosure above the content.
   sidebar:
-    "flex w-56 shrink-0 flex-col overflow-y-auto border-r border-[var(--border-muted)] px-4 pt-4 pb-6",
-  main: "flex-1 overflow-y-auto px-10 pt-6 pb-10",
-  mainInner: "max-w-2xl",
+    "hidden md:flex w-56 shrink-0 flex-col overflow-y-auto border-r border-[var(--border-muted)] px-4 pt-4 pb-6",
+  main: "flex-1 overflow-y-auto px-5 pt-5 pb-10 md:px-10 md:pt-6",
+  mainInner: "max-w-5xl",
+  mobileNav:
+    "md:hidden mb-6 rounded-xl border border-[var(--border-muted)] bg-[var(--bg)] px-4 py-3",
+  mobileNavSummary:
+    "cursor-pointer list-none text-sm font-semibold text-[var(--text)] marker:content-none",
+  mobileNavBody: "pt-4",
 };
 
 function guildIconUrl(guildId: string, icon: string | null): string | null {
@@ -58,11 +65,19 @@ export default async function GuildLayout({
         guild={{ name: guild?.name ?? "Server", iconUrl, initial }}
       />
       <div className={STYLES.page}>
-        <aside className={STYLES.sidebar}>
+        <aside className={STYLES.sidebar} aria-label="Sections">
           <GuildNav guildId={guildId} />
         </aside>
         <main className={STYLES.main}>
-          <div className={STYLES.mainInner}>{children}</div>
+          <div className={STYLES.mainInner}>
+            <details className={STYLES.mobileNav}>
+              <summary className={STYLES.mobileNavSummary}>Sections</summary>
+              <div className={STYLES.mobileNavBody}>
+                <GuildNav guildId={guildId} />
+              </div>
+            </details>
+            {children}
+          </div>
         </main>
       </div>
     </div>

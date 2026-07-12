@@ -4,12 +4,15 @@ import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
 const STYLES = {
-  form: "flex flex-col gap-6 max-w-xl",
+  // The form fills its container; the individual controls are capped in
+  // Field.tsx instead. A card can be wide and still hold a readable input.
+  form: "flex flex-col gap-6",
   footer: "flex items-center gap-3",
   submitButton:
-    "cursor-pointer self-start rounded-[8px] bg-[var(--primary)] px-6 py-2.5 text-sm font-medium text-[var(--bg-dark)] transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:bg-[var(--border)] disabled:text-[var(--text-muted)] disabled:opacity-100",
-  savedText: "text-sm text-[var(--success)]",
-  errorText: "text-sm text-[var(--danger)]",
+    "cursor-pointer self-start rounded-lg bg-[var(--primary)] px-6 py-2.5 text-sm font-semibold text-[var(--on-primary)] shadow-[var(--shadow-crumb)] transition-[background-color,opacity] hover:opacity-90 disabled:cursor-not-allowed disabled:bg-[var(--border-muted)] disabled:text-[var(--text-muted)] disabled:opacity-100 disabled:shadow-none",
+  dirtyText: "text-sm text-[var(--text-muted)]",
+  savedText: "text-sm font-medium text-[var(--success)]",
+  errorText: "text-sm font-medium text-[var(--danger)]",
 };
 
 interface Props {
@@ -63,12 +66,19 @@ export default function SectionForm({ action, children }: Props) {
           disabled={isPending || !dirty}
           className={STYLES.submitButton}
         >
-          {isPending ? "Saving..." : "Save changes"}
+          {isPending ? "Enregistrement…" : "Enregistrer"}
         </button>
-        {status === "saved" && <span className={STYLES.savedText}>Enregistré</span>}
-        {status === "error" && (
-          <span className={STYLES.errorText}>Échec de l&apos;enregistrement — réessaie</span>
-        )}
+        <span role="status" aria-live="polite">
+          {dirty && !isPending && status === "idle" && (
+            <span className={STYLES.dirtyText}>Modifications non enregistrées</span>
+          )}
+          {status === "saved" && <span className={STYLES.savedText}>Enregistré</span>}
+          {status === "error" && (
+            <span className={STYLES.errorText}>
+              L&apos;enregistrement a échoué. Réessaie.
+            </span>
+          )}
+        </span>
       </div>
     </form>
   );

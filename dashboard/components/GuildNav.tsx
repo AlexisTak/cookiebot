@@ -4,17 +4,20 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const STYLES = {
-  nav: "flex flex-col gap-4",
+  nav: "flex flex-col gap-6",
   group: "flex flex-col gap-0.5",
   groupLabel:
-    "flex items-center gap-1.5 px-1 pb-1.5 text-[0.6875rem] font-semibold tracking-[0.08em] text-[var(--text-muted)]/70 uppercase",
-  groupIcon: "h-3.5 w-3.5 shrink-0",
+    "flex items-center gap-1.5 px-3 pb-2 text-[0.6875rem] font-semibold tracking-[0.09em] text-[var(--text-muted)] uppercase",
+  groupIcon: "h-3.5 w-3.5 shrink-0 text-[var(--primary)]",
   link: (active: boolean) =>
     [
-      "rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+      // The active row carries a caramel spine on its left edge: at a glance
+      // you can see where you are without reading a word.
+      "relative rounded-lg py-2 pl-4 pr-3 text-sm transition-colors",
+      "before:absolute before:left-0 before:top-1/2 before:h-4 before:w-[3px] before:-translate-y-1/2 before:rounded-full before:transition-colors",
       active
-        ? "bg-[var(--primary)]/10 text-[var(--primary)]"
-        : "text-[var(--text-muted)] hover:bg-[var(--bg-light)] hover:text-[var(--text)]",
+        ? "bg-[var(--primary)]/10 font-semibold text-[var(--text)] before:bg-[var(--primary)]"
+        : "font-medium text-[var(--text-muted)] before:bg-transparent hover:bg-[var(--bg-light)] hover:text-[var(--text)]",
     ].join(" "),
 };
 
@@ -59,7 +62,7 @@ function EconomyIcon({ className }: { className?: string }) {
 
 const GROUPS = [
   {
-    label: "Server",
+    label: "Serveur",
     icon: ServerIcon,
     sections: [
       { slug: "general",   label: "Général" },
@@ -76,11 +79,11 @@ const GROUPS = [
       { slug: "anti-raid",   label: "Anti-raid" },
       { slug: "thresholds",  label: "Paliers d'avertissement" },
       { slug: "warnings",    label: "Avertissements" },
-      { slug: "cases",       label: "Case Log" },
+      { slug: "cases",       label: "Journal des sanctions" },
     ],
   },
   {
-    label: "Community",
+    label: "Communauté",
     icon: CommunityIcon,
     sections: [
       { slug: "leveling",       label: "Niveaux" },
@@ -105,9 +108,21 @@ const GROUPS = [
 
 export default function GuildNav({ guildId }: { guildId: string }) {
   const pathname = usePathname();
+  const overviewHref = `/dashboard/${guildId}`;
 
   return (
     <nav className={STYLES.nav}>
+      {/* Matched exactly, not by prefix: the overview's own href is a prefix of
+          every section below it and would otherwise always read as active. */}
+      <div className={STYLES.group}>
+        <Link
+          href={overviewHref}
+          className={STYLES.link(pathname === overviewHref)}
+        >
+          Vue d&apos;ensemble
+        </Link>
+      </div>
+
       {GROUPS.map((group) => {
         const GroupIcon = group.icon;
         return (

@@ -1,41 +1,54 @@
 @import "tailwindcss";
 
-/* ── Tokens (shared identity with the mcpatras sister project) ────────────── */
+/* ── Sablé ────────────────────────────────────────────────────────────────────
+   Two roasts of one identity. Latte is the default; Espresso is opt-in via the
+   topbar switch, which stamps data-theme="espresso" on <html>.
 
-:root {
-  --bg-dark:      oklch(0.96 0    0);
-  --bg:           oklch(1    0    0);
-  --bg-light:     oklch(1    0    0);
-  --text:         oklch(0.13 0    0);
-  --text-muted:   oklch(0.46 0    0);
-  --highlight:    oklch(0.80 0    0);
-  --border:       oklch(0.74 0    0);
-  --border-muted: oklch(0.84 0    0);
-  --primary:      oklch(0.4  0.1  340);
-  --secondary:    oklch(0.4  0.1  160);
-  --danger:       oklch(0.42 0.12  25);
-  --warning:      oklch(0.5  0.05 100);
-  --success:      oklch(0.5  0.05 160);
-  --info:         oklch(0.5  0.05 260);
+   Hues are held in a narrow band (50–85, the range of baked crumb and roasted
+   bean) so the whole surface reads as one material. Pistachio is the single
+   escape from that band: without it the palette collapses into sepia, and the
+   success states would have no green to speak with.
+   ------------------------------------------------------------------------- */
+
+:root,
+:root[data-theme="latte"] {
+  --bg-dark:      oklch(0.925 0.018 78);   /* oat — the page */
+  --bg:           oklch(0.975 0.011 82);   /* cream — cards */
+  --bg-light:     oklch(0.995 0.005 85);   /* icing — inputs */
+  --text:         oklch(0.26  0.032 52);   /* espresso */
+  --text-muted:   oklch(0.50  0.022 58);
+  --highlight:    oklch(0.87  0.040 75);
+  --border:       oklch(0.80  0.028 72);
+  --border-muted: oklch(0.885 0.020 76);
+  --primary:      oklch(0.52  0.105 60);   /* caramel */
+  --secondary:    oklch(0.50  0.070 145);  /* pistachio */
+  --danger:       oklch(0.50  0.150 28);
+  --warning:      oklch(0.60  0.110 78);
+  --success:      oklch(0.50  0.085 148);
+  --info:         oklch(0.50  0.070 245);
+  --on-primary:   oklch(0.985 0.010 85);   /* text that sits on --primary */
+  --shadow-crumb: 0 1px 2px oklch(0.26 0.032 52 / 0.05),
+                  0 8px 24px -12px oklch(0.26 0.032 52 / 0.12);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg-dark:      oklch(0.16 0    0);
-    --bg:           oklch(0.20 0    0);
-    --bg-light:     oklch(0.25 0    0);
-    --text:         oklch(0.96 0    0);
-    --text-muted:   oklch(0.60 0    0);
-    --highlight:    oklch(0.5  0    0);
-    --border:       oklch(0.28 0    0);
-    --border-muted: oklch(0.22 0    0);
-    --primary:      oklch(0.76 0.1  340);
-    --secondary:    oklch(0.76 0.1  160);
-    --danger:       oklch(0.7  0.05  30);
-    --warning:      oklch(0.7  0.05 100);
-    --success:      oklch(0.7  0.05 160);
-    --info:         oklch(0.7  0.05 260);
-  }
+:root[data-theme="espresso"] {
+  --bg-dark:      oklch(0.185 0.016 52);
+  --bg:           oklch(0.225 0.019 54);
+  --bg-light:     oklch(0.275 0.021 56);
+  --text:         oklch(0.950 0.014 82);   /* cream */
+  --text-muted:   oklch(0.680 0.022 72);
+  --highlight:    oklch(0.400 0.035 62);
+  --border:       oklch(0.330 0.024 58);
+  --border-muted: oklch(0.270 0.020 55);
+  --primary:      oklch(0.800 0.115 72);   /* caramel, lit from within */
+  --secondary:    oklch(0.780 0.085 148);
+  --danger:       oklch(0.700 0.130 28);
+  --warning:      oklch(0.810 0.100 82);
+  --success:      oklch(0.760 0.095 148);
+  --info:         oklch(0.730 0.080 245);
+  --on-primary:   oklch(0.185 0.016 52);
+  --shadow-crumb: 0 1px 2px oklch(0 0 0 / 0.20),
+                  0 8px 24px -12px oklch(0 0 0 / 0.45);
 }
 
 @theme inline {
@@ -53,10 +66,12 @@
   --color-warning:      var(--warning);
   --color-success:      var(--success);
   --color-info:         var(--info);
+  --color-on-primary:   var(--on-primary);
   --color-background:   var(--bg-dark);
   --color-foreground:   var(--text);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans:    var(--font-geist-sans);
+  --font-mono:    var(--font-geist-mono);
+  --font-display: var(--font-bricolage);
 }
 
 body {
@@ -65,9 +80,49 @@ body {
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }
 
+/* ── The signature: a sablé's docker holes ───────────────────────────────────
+   A pricked biscuit is pricked so it bakes flat instead of blistering — the
+   holes are structural, not ornament. Used here the same way: as the rule that
+   closes a section header. Nowhere else, or it stops meaning anything.
+   ------------------------------------------------------------------------- */
+
+.perforation {
+  height: 3px;
+  background-image: radial-gradient(
+    circle at center,
+    var(--border) 0 1.5px,
+    transparent 1.6px
+  );
+  background-size: 9px 3px;
+  background-repeat: repeat-x;
+}
+
+/* Roast-conditional visibility. Lets the theme switch decide which icon shows
+   without React ever knowing the current theme — no hydration mismatch. */
+:root[data-theme="latte"]    .when-espresso { display: none; }
+:root[data-theme="espresso"] .when-latte    { display: none; }
+
+/* Type: the display face earns its keep on titles and the wordmark only.
+   Binding it to h1 as well means the 17 feature pages inherit the page-title
+   treatment without each one repeating it. */
+.display,
+h1 {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+/* One focus treatment for every interactive element. The inputs previously
+   only shifted border colour, which is invisible to most keyboard users. */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
 ::selection {
-  background: color-mix(in oklch, var(--primary) 20%, transparent);
-  color: var(--primary);
+  background: color-mix(in oklch, var(--primary) 22%, transparent);
+  color: var(--text);
 }
 
 ::-webkit-scrollbar       { width: 8px; height: 8px; }
@@ -75,3 +130,13 @@ body {
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
 * { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
