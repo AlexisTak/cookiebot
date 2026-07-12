@@ -1,15 +1,30 @@
 import type { DiscordChannel, DiscordRole } from "@/lib/discord";
 
+// Shared by every text-ish control so they cannot drift apart. The chevron on
+// the selects used to be a hardcoded grey (#888) baked into a data URI, which
+// belonged to neither roast; it is drawn with currentColor now via a mask, so
+// it inherits the field's own text colour in both themes.
+// max-w-lg is the readability cap: the cards around these are now full width,
+// but a text input stretched across a 27" monitor is miserable to read and to
+// aim at. The label and description above it are free to run wider.
+const CONTROL =
+  "w-full max-w-lg rounded-lg border border-[var(--border)] bg-[var(--bg-light)] px-3 py-2 text-sm text-[var(--text)] outline-none transition-colors placeholder:text-[var(--text-muted)] hover:border-[var(--highlight)] focus:border-[var(--primary)]";
+
+const CHEVRON_MASK =
+  "url(\"data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 7.5 10 12.5 15 7.5'/%3E%3C/svg%3E\")";
+
 const STYLES = {
   field: "flex flex-col gap-1.5",
   label: "text-sm font-medium text-[var(--text)]",
-  description: "text-sm text-[var(--text-muted)]",
-  select:
-    "cursor-pointer appearance-none rounded-lg border border-[var(--border)] bg-[var(--bg-light)] bg-[url('data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22none%22%20stroke%3D%22%23888%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%207.5%2010%2012.5%2015%207.5%22%2F%3E%3C%2Fsvg%3E')] bg-no-repeat bg-[length:12px] bg-[right_1rem_center] pl-3 pr-9 py-2 text-sm text-[var(--text)] outline-none transition-colors focus:border-[var(--primary)]",
-  input:
-    "rounded-lg border border-[var(--border)] bg-[var(--bg-light)] px-3 py-2 text-sm text-[var(--text)] outline-none transition-colors focus:border-[var(--primary)]",
-  textarea:
-    "min-h-24 resize-y rounded-lg border border-[var(--border)] bg-[var(--bg-light)] px-3 py-2 text-sm text-[var(--text)] outline-none transition-colors focus:border-[var(--primary)]",
+  description: "text-sm leading-relaxed text-[var(--text-muted)]",
+  // Capped to match the select inside it: the chevron is positioned against
+  // this box's right edge, so a full-width wrapper would strand it in space.
+  selectWrap: "relative max-w-lg",
+  select: `${CONTROL} cursor-pointer appearance-none pr-9`,
+  selectChevron:
+    "pointer-events-none absolute right-3 top-1/2 h-3 w-3 -translate-y-1/2 bg-[var(--text-muted)]",
+  input: CONTROL,
+  textarea: `${CONTROL} min-h-24 resize-y`,
   checkboxRow: "flex items-center justify-between gap-4",
   checkboxText: "flex flex-col gap-1",
   toggleLabel: "relative inline-flex h-6 w-11 shrink-0 cursor-pointer",
@@ -19,6 +34,21 @@ const STYLES = {
     "pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 translate-x-0 rounded-full bg-[var(--bg)] shadow transition-transform peer-checked:translate-x-5",
   toggleInput: "peer sr-only",
 };
+
+function Chevron() {
+  return (
+    <span
+      aria-hidden="true"
+      className={STYLES.selectChevron}
+      style={{
+        maskImage: CHEVRON_MASK,
+        WebkitMaskImage: CHEVRON_MASK,
+        maskRepeat: "no-repeat",
+        maskSize: "contain",
+      }}
+    />
+  );
+}
 
 function FieldShell({
   label,
@@ -55,21 +85,24 @@ export function ChannelField({
 }) {
   return (
     <FieldShell label={label} description={description}>
-      <select
-        key={defaultValue ?? ""}
-        name={name}
-        aria-label={label ?? name}
-        defaultValue={defaultValue ?? ""}
-        className={STYLES.select}
-        onChange={onChange ? (e) => onChange(e.target.value) : undefined}
-      >
-        <option value="">Aucun</option>
-        {channels.map((c) => (
-          <option key={c.id} value={c.id}>
-            #{c.name}
-          </option>
-        ))}
-      </select>
+      <div className={STYLES.selectWrap}>
+        <select
+          key={defaultValue ?? ""}
+          name={name}
+          aria-label={label ?? name}
+          defaultValue={defaultValue ?? ""}
+          className={STYLES.select}
+          onChange={onChange ? (e) => onChange(e.target.value) : undefined}
+        >
+          <option value="">Aucun</option>
+          {channels.map((c) => (
+            <option key={c.id} value={c.id}>
+              #{c.name}
+            </option>
+          ))}
+        </select>
+        <Chevron />
+      </div>
     </FieldShell>
   );
 }
@@ -91,21 +124,24 @@ export function RoleField({
 }) {
   return (
     <FieldShell label={label} description={description}>
-      <select
-        key={defaultValue ?? ""}
-        name={name}
-        aria-label={label ?? name}
-        defaultValue={defaultValue ?? ""}
-        className={STYLES.select}
-        onChange={onChange ? (e) => onChange(e.target.value) : undefined}
-      >
-        <option value="">Aucun</option>
-        {roles.map((r) => (
-          <option key={r.id} value={r.id}>
-            {r.name}
-          </option>
-        ))}
-      </select>
+      <div className={STYLES.selectWrap}>
+        <select
+          key={defaultValue ?? ""}
+          name={name}
+          aria-label={label ?? name}
+          defaultValue={defaultValue ?? ""}
+          className={STYLES.select}
+          onChange={onChange ? (e) => onChange(e.target.value) : undefined}
+        >
+          <option value="">Aucun</option>
+          {roles.map((r) => (
+            <option key={r.id} value={r.id}>
+              {r.name}
+            </option>
+          ))}
+        </select>
+        <Chevron />
+      </div>
     </FieldShell>
   );
 }
@@ -127,19 +163,22 @@ export function SelectField({
 }) {
   return (
     <FieldShell label={label} description={description}>
-      <select
-        key={defaultValue ?? ""}
-        name={name}
-        defaultValue={defaultValue}
-        className={STYLES.select}
-        onChange={onChange ? (e) => onChange(e.target.value) : undefined}
-      >
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
+      <div className={STYLES.selectWrap}>
+        <select
+          key={defaultValue ?? ""}
+          name={name}
+          defaultValue={defaultValue}
+          className={STYLES.select}
+          onChange={onChange ? (e) => onChange(e.target.value) : undefined}
+        >
+          {options.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+        <Chevron />
+      </div>
     </FieldShell>
   );
 }

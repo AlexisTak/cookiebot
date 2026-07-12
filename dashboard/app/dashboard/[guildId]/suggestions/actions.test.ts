@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 const { requireGuildAccess } = vi.hoisted(() => ({ requireGuildAccess: vi.fn() }));
 const { connectDB } = vi.hoisted(() => ({ connectDB: vi.fn() }));
@@ -26,8 +26,13 @@ describe("suggestion actions", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.stubGlobal("fetch", vi.fn());
+    vi.stubEnv("INTERNAL_API_SECRET", "test-secret");
     requireGuildAccess.mockResolvedValue(undefined);
     getSession.mockResolvedValue({ userId: "staff1" });
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   describe("approveSuggestion", () => {

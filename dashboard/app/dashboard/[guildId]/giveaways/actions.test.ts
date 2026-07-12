@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 const { requireGuildAccess } = vi.hoisted(() => ({ requireGuildAccess: vi.fn() }));
 const { connectDB } = vi.hoisted(() => ({ connectDB: vi.fn() }));
@@ -22,7 +22,12 @@ describe("giveaway actions", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.stubGlobal("fetch", vi.fn());
+    vi.stubEnv("INTERNAL_API_SECRET", "test-secret");
     requireGuildAccess.mockResolvedValue(undefined);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   describe("endGiveaway", () => {
@@ -60,7 +65,26 @@ describe("giveaway actions", () => {
 
       const result = await endGiveaway("guild1", "msg1");
 
-      expect(result.error).toMatch(/Could not reach bot/);
+      expect(result.error).toMatch(/injoignable/);
+    });
+
+    it("names the missing secret instead of letting the bot answer a bare 401", async () => {
+      vi.stubEnv("INTERNAL_API_SECRET", "");
+      const { endGiveaway } = await import("./actions");
+
+      const result = await endGiveaway("guild1", "msg1");
+
+      expect(result.error).toMatch(/INTERNAL_API_SECRET/);
+      expect(fetch).not.toHaveBeenCalled();
+    });
+
+    it("says the secret mismatches when the bot rejects it", async () => {
+      vi.mocked(fetch).mockResolvedValue(jsonResponse(401, { error: "Unauthorized" }));
+      const { endGiveaway } = await import("./actions");
+
+      const result = await endGiveaway("guild1", "msg1");
+
+      expect(result.error).toMatch(/diffère entre le bot et le dashboard/);
     });
   });
 

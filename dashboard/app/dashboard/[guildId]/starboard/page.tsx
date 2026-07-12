@@ -9,7 +9,7 @@ import { requireGuildPage } from "@/lib/authorize";
 
 const STYLES = {
   heading: "mb-6 text-2xl font-semibold text-[var(--text)]",
-  stack: "flex flex-col gap-8 max-w-xl",
+  stack: "flex flex-col gap-8",
 };
 
 const TEXT_CHANNEL_TYPE = 0;

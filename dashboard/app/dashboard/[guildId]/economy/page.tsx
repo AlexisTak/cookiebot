@@ -1,6 +1,8 @@
 import { connectDB } from "@/lib/db";
 import Economy, { EconomyDoc } from "@/lib/models/Economy";
 import SettingsCard from "@/components/SettingsCard";
+import PageHeader from "@/components/PageHeader";
+import { formatCount } from "@/lib/guildStats";
 import { requireGuildPage } from "@/lib/authorize";
 
 const STYLES = {
@@ -33,19 +35,31 @@ export default async function EconomyPage({
   await requireGuildPage(guildId);
   await connectDB();
 
-  const top = await Economy.find({ guildId })
-    .sort({ balance: -1 })
-    .limit(20)
-    .lean<EconomyDoc[]>();
+  const [top, holders, coinsAgg] = await Promise.all([
+    Economy.find({ guildId }).sort({ balance: -1 }).limit(20).lean<EconomyDoc[]>(),
+    Economy.countDocuments({ guildId }),
+    Economy.aggregate<{ total: number }>([
+      { $match: { guildId } },
+      { $group: { _id: null, total: { $sum: "$balance" } } },
+    ]),
+  ]);
+  const totalCoins = coinsAgg[0]?.total ?? 0;
 
   return (
     <>
-      <h1 className={STYLES.heading}>Classement économique</h1>
+      <PageHeader
+        title="Classement économique"
+        meta={
+          holders === 0
+            ? "Personne n'a encore de crédits."
+            : `${formatCount(totalCoins)} crédits en circulation · ${formatCount(holders)} membre${holders > 1 ? "s" : ""}`
+        }
+      />
       <SettingsCard title="Membres les plus riches" description="Top 20 par solde de crédits.">
         {top.length === 0 ? (
           <p className={STYLES.empty}>
-            No one has any credits yet. Members earn credits by chatting, using{" "}
-            <code>/daily</code>, or <code>/work</code>.
+            Personne n&apos;a encore de crédits. Les membres en gagnent en discutant,
+            avec <code>/daily</code> ou <code>/work</code>.
           </p>
         ) : (
           <table className={STYLES.table}>

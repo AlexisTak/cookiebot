@@ -6,6 +6,7 @@ import SettingsCard from "@/components/SettingsCard";
 import SectionForm from "@/components/SectionForm";
 import { ChannelField, RoleField } from "@/components/Field";
 import { SuggestionReviewActions, DeleteSuggestionButton } from "./SuggestionActions";
+import PageHeader from "@/components/PageHeader";
 import { updateSuggestionSettings } from "./actions";
 import { requireGuildPage } from "@/lib/authorize";
 
@@ -113,12 +114,16 @@ export default async function SuggestionsPage({
   await requireGuildPage(guildId);
   await connectDB();
 
-  const [guildDoc, channels, roles, suggestions] = await Promise.all([
-    Guild.findOne({ guildId }).lean<GuildDoc>(),
-    fetchGuildChannels(guildId),
-    fetchGuildRoles(guildId),
-    Suggestion.find({ guildId }).sort({ createdAt: -1 }).limit(50).lean<SuggestionDoc[]>(),
-  ]);
+  const [guildDoc, channels, roles, suggestions, pendingCount, totalCount] =
+    await Promise.all([
+      Guild.findOne({ guildId }).lean<GuildDoc>(),
+      fetchGuildChannels(guildId),
+      fetchGuildRoles(guildId),
+      Suggestion.find({ guildId }).sort({ createdAt: -1 }).limit(50).lean<SuggestionDoc[]>(),
+      // Counted, not derived: the list above is capped at 50.
+      Suggestion.countDocuments({ guildId, status: "pending" }),
+      Suggestion.countDocuments({ guildId }),
+    ]);
 
   const guild: Pick<GuildDoc, "suggestChannelId" | "suggestApproverRoleId"> = guildDoc ?? {
     suggestChannelId: null,
@@ -131,8 +136,15 @@ export default async function SuggestionsPage({
 
   return (
     <>
-      <h1 className={STYLES.heading}>Suggestions</h1>
-      <div className="max-w-xl">
+      <PageHeader
+        title="Suggestions"
+        meta={
+          totalCount === 0
+            ? "Aucune suggestion n'a encore été proposée."
+            : `${pendingCount} en attente · ${totalCount} au total`
+        }
+      />
+      <div>
         <div className="mb-6">
           <SectionForm action={updateSuggestionSettings.bind(null, guildId)}>
             <SettingsCard title="Boîte à suggestions" description="Où sont publiées les suggestions et qui peut les examiner.">
