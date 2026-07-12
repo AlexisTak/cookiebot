@@ -1,5 +1,4 @@
 node_modules
-.env
 .git
 *.log
 dashboard
@@ -7,3 +6,6 @@ tests
 *.test.js
 jest.config.js
 eslint.config.js
+
+# Every env file, not just .env — no secret should enter the build context.
+.env*

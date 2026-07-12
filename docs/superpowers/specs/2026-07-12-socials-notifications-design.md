@@ -154,9 +154,9 @@ Fonction interne exportée séparément pour les tests : `_runYtDlp(url, timeout
 
 Embed riche avec :
 - `author` : `{ name: '@username', iconURL: <platform icon> }`
-- `title` : caption du post tronquée à 256 chars
-- `description` : caption complète (si plus longue) tronquée à 1024 chars + `…`
-- `url` : `webpage_url` du post
+- `title` : caption tronquée à 80 chars + `…` si plus longue (cliquable → `url`)
+- `description` : caption complète tronquée à 1024 chars + `…` si plus longue
+- `url` : `webpage_url` du post (rend le title cliquable)
 - `image` : `{ url: post.thumbnail }`
 - `timestamp` : ISO du post (parse de `post.timestamp` epoch si présent, sinon `now`)
 - `footer` : `'TikTok'` ou `'Instagram'`
