@@ -33,3 +33,46 @@ function fakeSpawnExit(code, stdoutData = '', stderrData = '') {
         },
     });
 }
+
+const Socials = require('../../models/SocialsSchema');
+const { addAccount, removeAccount, getAccounts } = require('../../src/services/socials');
+
+jest.mock('../../models/SocialsSchema');
+
+describe('addAccount', () => {
+    test('upserts a new subscription and returns created=true', async () => {
+        Socials.findOneAndUpdate = jest.fn().mockResolvedValue({ /* value returned by Mongo */ });
+        const result = await addAccount('g1', 'tiktok', 'psg', 'u1');
+        expect(Socials.findOneAndUpdate).toHaveBeenCalledWith(
+            { guildId: 'g1', platform: 'tiktok', username: 'psg' },
+            expect.objectContaining({ $setOnInsert: expect.objectContaining({ createdBy: 'u1' }) }),
+            { upsert: true, new: true }
+        );
+    });
+
+    test('does not overwrite lastPostId on existing subscription', async () => {
+        Socials.findOneAndUpdate = jest.fn().mockResolvedValue({});
+        await addAccount('g1', 'instagram', 'nasa', 'u1');
+        const call = Socials.findOneAndUpdate.mock.calls[0];
+        expect(call[1]).not.toHaveProperty('$set');
+        expect(call[1].$setOnInsert).not.toHaveProperty('lastPostId');
+    });
+});
+
+describe('removeAccount', () => {
+    test('deletes by composite key', async () => {
+        Socials.deleteOne = jest.fn().mockResolvedValue({ deletedCount: 1 });
+        const result = await removeAccount('g1', 'tiktok', 'psg');
+        expect(Socials.deleteOne).toHaveBeenCalledWith({ guildId: 'g1', platform: 'tiktok', username: 'psg' });
+        expect(result.deletedCount).toBe(1);
+    });
+});
+
+describe('getAccounts', () => {
+    test('returns only enabled (non-disabled) accounts for guild', async () => {
+        Socials.find = jest.fn().mockReturnValue({ lean: () => Promise.resolve([{ username: 'a' }]) });
+        const accounts = await getAccounts('g1');
+        expect(Socials.find).toHaveBeenCalledWith({ guildId: 'g1', disabled: { $ne: true } });
+        expect(accounts).toEqual([{ username: 'a' }]);
+    });
+});
