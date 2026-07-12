@@ -20,18 +20,18 @@ describe('resume command', () => {
         await resume.execute(interaction, client);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: 'Nothing is playing right now.' })
+            expect.objectContaining({ content: 'Aucune musique n\'est en cours de lecture.' })
         );
     });
 
-    test('rejects when the player is not paused', async () => {
+    test('rejects when the player is n\'est pas en pause', async () => {
         const interaction = makeInteraction();
         const client = makeClient({ paused: false });
 
         await resume.execute(interaction, client);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('not paused') })
+            expect.objectContaining({ content: expect.stringContaining('n\'est pas en pause') })
         );
     });
 
@@ -55,7 +55,7 @@ describe('resume command', () => {
 
         await expect(resume.execute(interaction, client)).resolves.not.toThrow();
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Failed to resume') })
+            expect.objectContaining({ content: expect.stringContaining('Impossible de reprendre la lecture') })
         );
     });
 

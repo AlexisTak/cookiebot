@@ -32,7 +32,7 @@ describe('inventory command', () => {
         await inventory.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('inventory is empty') })
+            expect.objectContaining({ content: expect.stringContaining('inventaire est vide') })
         );
     });
 
@@ -43,7 +43,7 @@ describe('inventory command', () => {
         await inventory.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('inventory is empty') })
+            expect.objectContaining({ content: expect.stringContaining('inventaire est vide') })
         );
     });
 

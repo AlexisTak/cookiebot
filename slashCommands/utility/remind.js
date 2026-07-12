@@ -61,18 +61,25 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('remind')
         .setDescription('Set a personal reminder.')
+        .setDescriptionLocalizations({ fr: 'Crée un rappel personnel.' })
         .addSubcommand(sub =>
             sub.setName('set')
                 .setDescription('Set a new reminder.')
-                .addStringOption(o => o.setName('duration').setDescription('Duration e.g. 10m, 2h, 1d').setRequired(true))
-                .addStringOption(o => o.setName('message').setDescription('What should I remind you about?').setMaxLength(500).setRequired(true)))
+                .setDescriptionLocalizations({ fr: 'Crée un nouveau rappel.' })
+                .addStringOption(o => o.setName('duration').setDescription('Duration e.g. 10m, 2h, 1d')
+.setDescriptionLocalizations({ fr: 'Durée, ex. 10m, 2h, 1d' }).setRequired(true))
+                .addStringOption(o => o.setName('message').setDescription('What should I remind you about?')
+.setDescriptionLocalizations({ fr: 'Que dois-je te rappeler ?' }).setMaxLength(500).setRequired(true)))
         .addSubcommand(sub =>
             sub.setName('list')
-                .setDescription('List your active reminders.'))
+                .setDescription('List your active reminders.')
+                .setDescriptionLocalizations({ fr: 'Liste tes rappels en cours.' }))
         .addSubcommand(sub =>
             sub.setName('cancel')
                 .setDescription('Cancel a reminder.')
-                .addStringOption(o => o.setName('id').setDescription('Reminder ID from /remind list').setRequired(true))),
+                .setDescriptionLocalizations({ fr: 'Annule un rappel.' })
+                .addStringOption(o => o.setName('id').setDescription('Reminder ID from /remind list')
+.setDescriptionLocalizations({ fr: 'Identifiant du rappel, visible via /remind list' }).setRequired(true))),
 
     sendReminder,
     scheduleReminder,
@@ -82,20 +89,20 @@ module.exports = {
 
         if (sub === 'set') {
             if (!interaction.guild) {
-                return interaction.reply({ content: 'Reminders can only be set in a server, not in DMs.', flags: MessageFlags.Ephemeral });
+                return interaction.reply({ content: 'Les rappels ne peuvent être créés que sur un serveur, pas en message privé.', flags: MessageFlags.Ephemeral });
             }
 
             const durationStr = interaction.options.getString('duration');
             const message = interaction.options.getString('message').trim();
 
             const ms = parseDuration(durationStr);
-            if (!ms) return interaction.reply({ content: 'Invalid duration. Use formats like `10m`, `2h`, `1d`.', flags: MessageFlags.Ephemeral });
-            if (ms < 10000) return interaction.reply({ content: 'Duration must be at least 10 seconds.', flags: MessageFlags.Ephemeral });
-            if (ms > 90 * 86400000) return interaction.reply({ content: 'Duration must be at most 90 days.', flags: MessageFlags.Ephemeral });
+            if (!ms) return interaction.reply({ content: 'Durée invalide. Utilise des formats comme `10m`, `2h`, `1d`.', flags: MessageFlags.Ephemeral });
+            if (ms < 10000) return interaction.reply({ content: 'La durée doit être d\'au moins 10 secondes.', flags: MessageFlags.Ephemeral });
+            if (ms > 90 * 86400000) return interaction.reply({ content: 'La durée ne peut pas dépasser 90 jours.', flags: MessageFlags.Ephemeral });
 
             const activeCount = await ReminderSchema.countDocuments({ userId: interaction.user.id, sent: false });
             if (activeCount >= MAX_ACTIVE_PER_USER) {
-                return interaction.reply({ content: `You already have ${MAX_ACTIVE_PER_USER} active reminders. Cancel some with \`/remind cancel\` first.`, flags: MessageFlags.Ephemeral });
+                return interaction.reply({ content: `Tu as déjà ${MAX_ACTIVE_PER_USER} rappels en cours. Annules-en avec \`/remind cancel\`.`, flags: MessageFlags.Ephemeral });
             }
 
             const remindAt = new Date(Date.now() + ms);
@@ -111,7 +118,7 @@ module.exports = {
             scheduleReminder(client, reminder, ms);
 
             return interaction.reply({
-                content: `Got it! I'll remind you <t:${Math.floor(remindAt.getTime() / 1000)}:R>.`,
+                content: `C'est noté ! Je te le rappellerai <t:${Math.floor(remindAt.getTime() / 1000)}:R>.`,
                 flags: MessageFlags.Ephemeral,
             });
         }
@@ -120,7 +127,7 @@ module.exports = {
             const reminders = await ReminderSchema.find({ userId: interaction.user.id, sent: false }).sort({ remindAt: 1 });
 
             if (!reminders.length) {
-                return interaction.reply({ content: 'You have no active reminders.', flags: MessageFlags.Ephemeral });
+                return interaction.reply({ content: 'Tu n\'as aucun rappel en cours.', flags: MessageFlags.Ephemeral });
             }
 
             const lines = reminders.map(r => `• \`${r._id}\` — ${r.message} — <t:${Math.floor(r.remindAt.getTime() / 1000)}:R>`);
@@ -131,7 +138,7 @@ module.exports = {
             }
 
             const embed = new EmbedBuilder()
-                .setTitle('⏰ Your Reminders')
+                .setTitle('⏰ Tes rappels')
                 .setColor(Math.floor(Math.random() * 0xFFFFFF))
                 .setDescription(description);
 
@@ -143,12 +150,12 @@ module.exports = {
 
             const result = await ReminderSchema.deleteOne({ _id: id, userId: interaction.user.id, sent: false }).catch(() => null);
             if (!result || result.deletedCount === 0) {
-                return interaction.reply({ content: 'No active reminder found with that ID.', flags: MessageFlags.Ephemeral });
+                return interaction.reply({ content: 'Aucun rappel en cours avec cet identifiant.', flags: MessageFlags.Ephemeral });
             }
 
             cancelScheduledReminder(id);
 
-            return interaction.reply({ content: 'Reminder cancelled.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({ content: 'Rappel annulé.', flags: MessageFlags.Ephemeral });
         }
     },
 };

@@ -31,7 +31,7 @@ describe('birthday command', () => {
 
         expect(BirthdaySchema.findOneAndUpdate).not.toHaveBeenCalled();
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining("doesn't have a day 30") })
+            expect.objectContaining({ content: expect.stringContaining("n'a pas de jour 30") })
         );
     });
 
@@ -81,7 +81,7 @@ describe('birthday command', () => {
         await birthday.execute(interaction);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('July 10** (1995)') })
+            expect.objectContaining({ content: expect.stringContaining('10 juillet** (1995)') })
         );
     });
 });

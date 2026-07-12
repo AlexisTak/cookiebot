@@ -7,9 +7,11 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('remove')
         .setDescription('Remove a track from the queue.')
+        .setDescriptionLocalizations({ fr: 'Retire une piste de la file d\'attente.' })
         .addIntegerOption(option =>
             option.setName('position')
                 .setDescription('Queue position to remove')
+                .setDescriptionLocalizations({ fr: 'Position à retirer de la file d\'attente' })
                 .setMinValue(1)
                 .setRequired(true)
         ),
@@ -23,14 +25,14 @@ module.exports = {
         const player = client.lavalink.getPlayer(interaction.guild.id);
 
         if (!player || !player.queue.current) {
-            return interaction.reply({ content: 'Nothing is playing right now.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({ content: 'Aucune musique n\'est en cours de lecture.', flags: MessageFlags.Ephemeral });
         }
 
         const position = interaction.options.getInteger('position');
 
         if (position > player.queue.tracks.length) {
             return interaction.reply({
-                content: `Position ${position} doesn't exist. The queue has ${player.queue.tracks.length} track(s).`,
+                content: `La position ${position} n'existe pas. La file contient ${player.queue.tracks.length} piste(s).`,
                 flags: MessageFlags.Ephemeral,
             });
         }
@@ -43,12 +45,12 @@ module.exports = {
 
             const embed = new EmbedBuilder()
                 .setColor(Math.floor(Math.random() * 0xFFFFFF))
-                .setDescription(`🗑️ Removed **${removed.info.title}** from the queue.`);
+                .setDescription(`🗑️ **${removed.info.title}** retirée de la file d'attente.`);
 
             await interaction.reply({ embeds: [embed] });
         } catch (error) {
             logger.error('Lavalink error:', error);
-            await interaction.reply({ content: 'Failed to remove that track. Please try again.', flags: MessageFlags.Ephemeral }).catch(() => {});
+            await interaction.reply({ content: 'Impossible de retirer cette piste. Réessaie.', flags: MessageFlags.Ephemeral }).catch(() => {});
         }
     },
 };

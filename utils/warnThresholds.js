@@ -19,11 +19,11 @@ async function logEscalation(guild, member, action, reason) {
     const embed = new EmbedBuilder()
         .setColor(0xED4245)
         .setAuthor({ name: member.user.username, iconURL: member.user.displayAvatarURL({ size: 64 }) })
-        .setDescription(`Auto-escalation triggered by warning threshold`)
+        .setDescription(`Escalade automatique déclenchée par un palier d'avertissements`)
         .addFields(
-            { name: 'User',   value: `${member} (\`${member.id}\`)`, inline: true },
+            { name: 'Membre',   value: `${member} (\`${member.id}\`)`, inline: true },
             { name: 'Action', value: action,                          inline: true },
-            { name: 'Reason', value: reason,                          inline: false },
+            { name: 'Raison', value: reason,                          inline: false },
         )
         .setTimestamp();
 

@@ -7,9 +7,11 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('play')
         .setDescription('Play a song or playlist from YouTube, Spotify, SoundCloud, and more.')
+        .setDescriptionLocalizations({ fr: 'Lit une musique ou une playlist depuis YouTube, Spotify, SoundCloud et bien d\'autres.' })
         .addStringOption(option =>
             option.setName('query')
                 .setDescription('Song name or URL')
+                .setDescriptionLocalizations({ fr: 'Nom de la musique ou URL' })
                 .setRequired(true)
         ),
 
@@ -18,7 +20,7 @@ module.exports = {
         const voiceChannel = member.voice?.channel;
 
         if (!voiceChannel) {
-            return interaction.reply({ content: 'You need to be in a voice channel first.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({ content: 'Tu dois d\'abord être dans un salon vocal.', flags: MessageFlags.Ephemeral });
         }
 
         const botMember = interaction.guild.members.me;
@@ -36,7 +38,7 @@ module.exports = {
         if (SPOTIFY_TRACK_URL.test(query)) {
             const resolved = await resolveSpotifyTrackQuery(query).catch(() => null);
             if (!resolved) {
-                return interaction.reply({ content: 'Could not resolve that Spotify link.', flags: MessageFlags.Ephemeral });
+                return interaction.reply({ content: 'Impossible de résoudre ce lien Spotify.', flags: MessageFlags.Ephemeral });
             }
             query = resolved;
             searchedFromSpotify = true;
@@ -65,7 +67,7 @@ module.exports = {
             );
 
             if (!result || result.loadType === 'empty' || result.loadType === 'error') {
-                return interaction.editReply({ content: 'No results found for that query.' });
+                return interaction.editReply({ content: 'Aucun résultat pour cette recherche.' });
             }
 
             if (result.loadType === 'playlist') {
@@ -73,10 +75,10 @@ module.exports = {
 
                 const embed = new EmbedBuilder()
                     .setColor(Math.floor(Math.random() * 0xFFFFFF))
-                    .setTitle('📋 Playlist Queued')
+                    .setTitle('📋 Playlist ajoutée à la file')
                     .setDescription(`**${result.playlist.name}**`)
                     .addFields({ name: 'Tracks', value: `${result.tracks.length}`, inline: true })
-                    .setFooter({ text: `Requested by ${interaction.user.tag}` });
+                    .setFooter({ text: `Demandé par ${interaction.user.tag}` });
 
                 await interaction.editReply({ embeds: [embed] });
             } else {
@@ -99,7 +101,7 @@ module.exports = {
             if (!player.playing) await player.play();
         } catch (error) {
             logger.error('Lavalink error:', error);
-            const payload = { content: 'Music service is unavailable. Please try again later.' };
+            const payload = { content: 'Le service musical est indisponible. Réessaie plus tard.' };
             await interaction.editReply(payload).catch(() => {});
         }
     },

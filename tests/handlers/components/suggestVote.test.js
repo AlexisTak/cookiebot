@@ -50,7 +50,7 @@ describe('suggestVote handlers', () => {
             await handler('suggest_up:')(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('no longer accepting votes') })
+                expect.objectContaining({ content: expect.stringContaining('n\'accepte plus de votes') })
             );
             expect(SuggestionSchema.findByIdAndUpdate).not.toHaveBeenCalled();
         });
@@ -86,14 +86,14 @@ describe('suggestVote handlers', () => {
     });
 
     describe('review', () => {
-        test('rejects without the approver role or Manage Server', async () => {
+        test('rejects without the approver role or Gérer le serveur', async () => {
             getGuildConfig.mockResolvedValue({ suggestApproverRoleId: 'role1' });
             const interaction = makeInteraction({ customId: 'suggest_review:s1' });
 
             await handler('suggest_review:')(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('do not have permission') })
+                expect.objectContaining({ content: expect.stringContaining('n\'as pas la permission') })
             );
         });
 
@@ -119,20 +119,20 @@ describe('suggestVote handlers', () => {
             await handler('suggest_review:')(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('already been reviewed') })
+                expect.objectContaining({ content: expect.stringContaining('a déjà été examinée') })
             );
         });
     });
 
     describe('staff actions', () => {
-        test('rejects without the approver role or Manage Server', async () => {
+        test('rejects without the approver role or Gérer le serveur', async () => {
             getGuildConfig.mockResolvedValue({ suggestApproverRoleId: 'role1' });
             const interaction = makeInteraction({ customId: 'suggest_approve:s1' });
 
             await handler('suggest_approve:')(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('do not have permission') })
+                expect.objectContaining({ content: expect.stringContaining('n\'as pas la permission') })
             );
             expect(applyStatus).not.toHaveBeenCalled();
         });
@@ -160,7 +160,7 @@ describe('suggestVote handlers', () => {
             await handler('suggest_deny:')(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('already been reviewed') })
+                expect.objectContaining({ content: expect.stringContaining('a déjà été examinée') })
             );
             expect(applyStatus).not.toHaveBeenCalled();
         });

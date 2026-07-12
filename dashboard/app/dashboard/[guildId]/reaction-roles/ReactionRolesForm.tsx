@@ -104,20 +104,20 @@ export default function ReactionRolesForm({
   return (
     <form onSubmit={handleSubmit} className={STYLES.form}>
       <SettingsCard
-        title="Reaction Roles"
-        description="Assign a role when a member reacts to a message with a specific emoji."
+        title="Rôles par réaction"
+        description="Attribue un rôle quand un membre réagit à un message avec un émoji donné."
       >
         <p className={STYLES.note}>
-          Paste a message ID, enter the emoji (unicode or <code>&lt;:name:id&gt;</code>), and pick a role. Takes effect immediately. Use <code>/reactionrole add</code> in Discord to auto-add the bot&apos;s reaction.
+          Colle un identifiant de message, saisis l&apos;émoji (unicode ou <code>&lt;:nom:id&gt;</code>) et choisis un rôle. L&apos;effet est immédiat. Utilise <code>/reactionrole add</code> sur Discord pour que le bot ajoute lui-même la réaction.
         </p>
 
         {rows.length === 0 ? (
-          <p className={STYLES.empty}>No reaction roles configured. Add one below.</p>
+          <p className={STYLES.empty}>Aucun rôle par réaction configuré. Ajoutes-en un ci-dessous.</p>
         ) : (
           rows.map((row) => (
             <div key={row.key} className={STYLES.row}>
               <div className={STYLES.rowField}>
-                <label className={STYLES.label}>Message ID</label>
+                <label className={STYLES.label}>Identifiant du message</label>
                 <input
                   type="text"
                   value={row.messageId}
@@ -128,7 +128,7 @@ export default function ReactionRolesForm({
               </div>
 
               <div className={STYLES.rowField}>
-                <label className={STYLES.label}>Emoji</label>
+                <label className={STYLES.label}>Émoji</label>
                 <input
                   type="text"
                   value={row.emoji}
@@ -139,7 +139,7 @@ export default function ReactionRolesForm({
               </div>
 
               <div className={STYLES.rowField}>
-                <label className={STYLES.label}>Role</label>
+                <label className={STYLES.label}>Rôle</label>
                 <select
                   value={row.roleId}
                   onChange={(e) => updateRow(row.key, { roleId: e.target.value })}
@@ -175,9 +175,9 @@ export default function ReactionRolesForm({
         >
           {isPending ? "Saving..." : "Save changes"}
         </button>
-        {status === "saved" && <span className={STYLES.savedText}>Saved</span>}
+        {status === "saved" && <span className={STYLES.savedText}>Enregistré</span>}
         {status === "error" && (
-          <span className={STYLES.errorText}>Failed to save — try again</span>
+          <span className={STYLES.errorText}>Échec de l&apos;enregistrement — réessaie</span>
         )}
       </div>
     </form>

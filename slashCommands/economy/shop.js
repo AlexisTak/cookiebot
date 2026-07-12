@@ -7,23 +7,29 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('shop')
         .setDescription('Browse or buy items from the server shop.')
+        .setDescriptionLocalizations({ fr: 'Parcourt ou achète des articles de la boutique du serveur.' })
         .addSubcommand(sub =>
             sub.setName('browse')
-                .setDescription('Browse all available items in the shop'))
+                .setDescription('Browse all available items in the shop')
+                .setDescriptionLocalizations({ fr: 'Parcourt tous les articles disponibles en boutique' }))
         .addSubcommand(sub =>
             sub.setName('buy')
                 .setDescription('Buy an item from the shop')
+                .setDescriptionLocalizations({ fr: 'Achète un article de la boutique' })
                 .addStringOption(opt =>
                     opt.setName('item')
                         .setDescription('Item name to buy')
+                        .setDescriptionLocalizations({ fr: 'Nom de l\'article à acheter' })
                         .setRequired(true)
                         .setAutocomplete(true)))
         .addSubcommand(sub =>
             sub.setName('sell')
                 .setDescription('Sell an item from your inventory for 50% of its original price')
+                .setDescriptionLocalizations({ fr: 'Vend un article de ton inventaire pour 50 % de son prix d\'origine' })
                 .addStringOption(opt =>
                     opt.setName('item')
                         .setDescription('Item to sell')
+                        .setDescriptionLocalizations({ fr: 'Article à vendre' })
                         .setRequired(true)
                         .setAutocomplete(true))),
 
@@ -59,7 +65,7 @@ module.exports = {
             const items = await ShopSchema.find({ guildId: interaction.guild.id, enabled: true });
 
             if (!items.length) {
-                return interaction.editReply({ content: 'The shop is empty. An admin can add items with `/shopmanage add`.' });
+                return interaction.editReply({ content: 'La boutique est vide. Un administrateur peut ajouter des articles avec `/shopmanage add`.' });
             }
 
             const lines = items.map(item => {
@@ -69,10 +75,10 @@ module.exports = {
             });
 
             const embed = new EmbedBuilder()
-                .setTitle(`${interaction.guild.name} Shop`)
+                .setTitle(`Boutique de ${interaction.guild.name}`)
                 .setDescription(lines.join('\n\n'))
                 .setColor(Math.floor(Math.random() * 0xFFFFFF))
-                .setFooter({ text: `Buy an item with /shop buy • ${items.length} item(s) available` });
+                .setFooter({ text: `Achète un article avec /shop buy • ${items.length} article(s) disponible(s)` });
 
             return interaction.editReply({ embeds: [embed] });
         }
@@ -103,14 +109,14 @@ module.exports = {
             }
 
             const embed = new EmbedBuilder()
-                .setTitle('Item Sold')
+                .setTitle('Article vendu')
                 .setDescription(
                     refund > 0
                         ? `You sold **${ownedItem.name}** and received **${formatBalance(refund)} coins** (50% of original price).`
                         : `You removed **${ownedItem.name}** from your inventory. No refund — the item is no longer in the shop.`
                 )
                 .setColor(Math.floor(Math.random() * 0xFFFFFF))
-                .setFooter({ text: `New balance: ${formatBalance(updated.balance)} coins` });
+                .setFooter({ text: `Nouveau solde : ${formatBalance(updated.balance)} pièces` });
 
             return interaction.editReply({ embeds: [embed] });
         }
@@ -118,7 +124,7 @@ module.exports = {
         // buy
         const itemId = interaction.options.getString('item');
         const item = await ShopSchema.findOne({ itemId, guildId: interaction.guild.id, enabled: true });
-        if (!item) return interaction.editReply({ content: 'That item does not exist or is no longer available.' });
+        if (!item) return interaction.editReply({ content: 'Cet article n\'existe pas ou n\'est plus disponible.' });
 
         // Atomically add to inventory only if not already owned — prevents double-buy race
         const inventoryResult = await InventorySchema.findOneAndUpdate(
@@ -128,7 +134,7 @@ module.exports = {
         ).catch(() => null);
 
         if (!inventoryResult) {
-            return interaction.editReply({ content: `You already own **${item.name}**.` });
+            return interaction.editReply({ content: `Tu possèdes déjà **${item.name}**.` });
         }
 
         // Deduct coins — if this fails (insufficient funds), roll back the inventory entry
@@ -140,7 +146,7 @@ module.exports = {
             );
             const wallet = await getWallet(interaction.user.id, interaction.guild.id);
             return interaction.editReply({
-                content: `You don't have enough coins. **${item.name}** costs ${formatBalance(item.price)} coins and your balance is ${formatBalance(wallet.balance)}.`,
+                content: `Tu n'as pas assez de pièces. **${item.name}** coûte ${formatBalance(item.price)} pièces et ton solde est de ${formatBalance(wallet.balance)}.`,
             });
         }
 
@@ -156,7 +162,7 @@ module.exports = {
                         { userId: interaction.user.id, guildId: interaction.guild.id },
                         { $pull: { items: { itemId: item.itemId } } }
                     );
-                    return interaction.editReply({ content: `Purchase failed: I don't have permission to grant the **${item.name}** role. Your coins have been refunded.` });
+                    return interaction.editReply({ content: `Achat échoué : je n'ai pas la permission d'attribuer le rôle **${item.name}**. Tes pièces ont été remboursées.` });
                 }
             }
         }
@@ -166,10 +172,10 @@ module.exports = {
             : `The badge **${item.emoji}** will appear on your \`/profile\`.`;
 
         const embed = new EmbedBuilder()
-            .setTitle('Purchase Successful!')
+            .setTitle('Achat réussi !')
             .setDescription(`You bought **${item.name}** for **${formatBalance(item.price)} coins**.\n${typeNote}`)
             .setColor(0x538d4e)
-            .setFooter({ text: `New balance: ${formatBalance(updated.balance)} coins` });
+            .setFooter({ text: `Nouveau solde : ${formatBalance(updated.balance)} pièces` });
 
         return interaction.editReply({ embeds: [embed] });
     },

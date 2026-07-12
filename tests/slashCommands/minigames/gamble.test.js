@@ -57,7 +57,7 @@ describe('gamble command', () => {
         await gamble.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining("don't have enough credits") })
+            expect.objectContaining({ content: expect.stringContaining("n'as pas assez de crédits") })
         );
         expect(interaction._collector.on).not.toHaveBeenCalled();
     });
@@ -99,7 +99,7 @@ describe('gamble command', () => {
 
         expect(updateBalance).toHaveBeenCalledWith('user1', 'g1', 100);
         expect(i.update).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('tie') })
+            expect.objectContaining({ content: expect.stringContaining('Égalité') })
         );
     });
 

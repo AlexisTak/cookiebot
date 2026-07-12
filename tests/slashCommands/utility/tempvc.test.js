@@ -45,13 +45,13 @@ describe('tempvc command', () => {
     });
 
     describe('setup', () => {
-        test('rejects without Manage Server permission', async () => {
+        test('rejects without permission Gérer le serveur', async () => {
             const interaction = makeInteraction({ sub: 'setup', member: makeMember({ hasPermission: false }) });
 
             await tempvc.execute(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('Manage Server') })
+                expect.objectContaining({ content: expect.stringContaining('Gérer le serveur') })
             );
             expect(updateGuildConfig).not.toHaveBeenCalled();
         });
@@ -86,7 +86,7 @@ describe('tempvc command', () => {
             await tempvc.execute(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('must be in a voice channel') })
+                expect.objectContaining({ content: expect.stringContaining('dois être dans un salon vocal') })
             );
         });
 
@@ -103,7 +103,7 @@ describe('tempvc command', () => {
             expect(interaction.client.tempVCs.get('vc1')).toBe('user1');
             expect(member.voice.setChannel).toHaveBeenCalled();
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('locked, 5 slots') })
+                expect.objectContaining({ content: expect.stringContaining('verrouillé, 5 places') })
             );
         });
 
@@ -115,7 +115,7 @@ describe('tempvc command', () => {
 
             await expect(tempvc.execute(interaction)).resolves.not.toThrow();
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('Failed to create the voice channel') })
+                expect.objectContaining({ content: expect.stringContaining('Impossible de créer le salon vocal') })
             );
         });
     });
@@ -127,7 +127,7 @@ describe('tempvc command', () => {
             await tempvc.execute(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('must be in your temp VC') })
+                expect.objectContaining({ content: expect.stringContaining('dois être dans ton salon temporaire') })
             );
         });
 
@@ -139,7 +139,7 @@ describe('tempvc command', () => {
             await tempvc.execute(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: 'You are not in a temp VC.' })
+                expect.objectContaining({ content: 'Tu n\'es pas dans un salon vocal temporaire.' })
             );
         });
 
@@ -151,7 +151,7 @@ describe('tempvc command', () => {
             await tempvc.execute(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('Only the creator') })
+                expect.objectContaining({ content: expect.stringContaining('Seul le créateur') })
             );
         });
 
@@ -163,7 +163,7 @@ describe('tempvc command', () => {
             await tempvc.execute(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: 'You cannot invite yourself.' })
+                expect.objectContaining({ content: 'Tu ne peux pas t\'inviter toi-même.' })
             );
         });
 
@@ -177,7 +177,7 @@ describe('tempvc command', () => {
 
             expect(edit).toHaveBeenCalled();
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('has been invited') })
+                expect.objectContaining({ content: expect.stringContaining('a été invité') })
             );
         });
 
@@ -189,7 +189,7 @@ describe('tempvc command', () => {
 
             await expect(tempvc.execute(interaction)).resolves.not.toThrow();
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: 'Failed to invite the user.' })
+                expect.objectContaining({ content: 'Impossible d\'inviter ce membre.' })
             );
         });
     });

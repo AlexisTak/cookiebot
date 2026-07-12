@@ -77,11 +77,11 @@ export default async function CasesPage({
 
   return (
     <>
-      <h1 className={STYLES.heading}>Mod Case Log</h1>
+      <h1 className={STYLES.heading}>Journal des sanctions</h1>
       <div className="max-w-xl">
         <SettingsCard
-          title="Cases"
-          description="Every moderation action, searchable by user ID."
+          title="Sanctions"
+          description="Chaque action de modération, recherchable par identifiant de membre."
         >
           <CaseSearch defaultValue={userId ?? ""} order={order ?? "desc"} />
           {cases.length === 0 ? (
@@ -98,9 +98,9 @@ export default async function CasesPage({
                     </Link>
                   </th>
                   <th className={STYLES.th}>Type</th>
-                  <th className={STYLES.th}>User</th>
-                  <th className={STYLES.th}>Moderator</th>
-                  <th className={STYLES.th}>Reason</th>
+                  <th className={STYLES.th}>Membre</th>
+                  <th className={STYLES.th}>Modérateur</th>
+                  <th className={STYLES.th}>Raison</th>
                   <th className={STYLES.thRight}>Date</th>
                   <th className={STYLES.th}></th>
                 </tr>

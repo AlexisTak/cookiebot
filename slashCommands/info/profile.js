@@ -8,9 +8,11 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('profile')
         .setDescription("View a member's server profile — level, balance, warns, and more.")
+        .setDescriptionLocalizations({ fr: 'Affiche le profil serveur d\'un membre — niveau, solde, avertissements et plus encore.' })
         .addUserOption(option =>
             option.setName('user')
                 .setDescription('The member to look up (leave blank to check yourself)')
+                .setDescriptionLocalizations({ fr: 'Le membre à consulter (laisse vide pour te consulter toi-même)' })
                 .setRequired(false)),
 
     async execute(interaction) {
@@ -68,7 +70,7 @@ module.exports = {
                 { name: '🗓️ Account Created', value: createdAt, inline: true },
                 { name: '🏅 Badges', value: badgeText, inline: true },
             )
-            .setFooter({ text: `Requested by ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
+            .setFooter({ text: `Demandé par ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
             .setTimestamp();
 
         await interaction.editReply({ embeds: [embed], allowedMentions: { repliedUser: false } });

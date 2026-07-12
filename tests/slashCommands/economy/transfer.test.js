@@ -32,7 +32,7 @@ describe('transfer command', () => {
         await transfer.execute(interaction);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: 'You cannot transfer credits to yourself.' })
+            expect.objectContaining({ content: 'Tu ne peux pas te transférer des crédits à toi-même.' })
         );
         expect(updateBalance).not.toHaveBeenCalled();
     });
@@ -43,7 +43,7 @@ describe('transfer command', () => {
         await transfer.execute(interaction);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: 'You cannot transfer credits to a bot.' })
+            expect.objectContaining({ content: 'Tu ne peux pas transférer de crédits à un bot.' })
         );
     });
 
@@ -55,7 +55,7 @@ describe('transfer command', () => {
         await transfer.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining("don't have enough credits") })
+            expect.objectContaining({ content: expect.stringContaining("n'as pas assez de crédits") })
         );
         expect(updateBalance).toHaveBeenCalledTimes(1);
     });
@@ -86,7 +86,7 @@ describe('transfer command', () => {
 
         expect(updateBalance).toHaveBeenNthCalledWith(3, 'sender1', 'g1', 100);
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('coins have been returned') })
+            expect.objectContaining({ content: expect.stringContaining('pièces ont été rendues') })
         );
     });
 });

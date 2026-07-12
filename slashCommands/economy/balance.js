@@ -5,9 +5,11 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('balance')
         .setDescription('Check your or another user\'s balance.')
+        .setDescriptionLocalizations({ fr: 'Consulte ton solde ou celui d\'un autre membre.' })
         .addUserOption(option =>
             option.setName('user')
                 .setDescription('The user to check (defaults to you)')
+                .setDescriptionLocalizations({ fr: 'Le membre à consulter (toi-même par défaut)' })
                 .setRequired(false)),
 
     async execute(interaction) {

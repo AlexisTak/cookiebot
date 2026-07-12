@@ -51,7 +51,7 @@ describe('remind command', () => {
             await remind.execute(interaction, client);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('only be set in a server') })
+                expect.objectContaining({ content: expect.stringContaining('ne peuvent être créés que sur un serveur') })
             );
         });
 
@@ -62,7 +62,7 @@ describe('remind command', () => {
             await remind.execute(interaction, client);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('Invalid duration') })
+                expect.objectContaining({ content: expect.stringContaining('Durée invalide') })
             );
         });
 
@@ -73,7 +73,7 @@ describe('remind command', () => {
             await remind.execute(interaction, client);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('at least 10 seconds') })
+                expect.objectContaining({ content: expect.stringContaining('d\'au moins 10 secondes') })
             );
         });
 
@@ -84,7 +84,7 @@ describe('remind command', () => {
             await remind.execute(interaction, client);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('at most 90 days') })
+                expect.objectContaining({ content: expect.stringContaining('ne peut pas dépasser 90 jours') })
             );
         });
 
@@ -96,7 +96,7 @@ describe('remind command', () => {
             await remind.execute(interaction, client);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('already have 25 active reminders') })
+                expect.objectContaining({ content: expect.stringContaining('as déjà 25 rappels en cours') })
             );
             expect(ReminderSchema.create).not.toHaveBeenCalled();
         });
@@ -115,7 +115,7 @@ describe('remind command', () => {
             );
             expect(setTimeoutSpy).toHaveBeenCalledWith(expect.any(Function), 600000);
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining("I'll remind you") })
+                expect.objectContaining({ content: expect.stringContaining("Je te le rappellerai") })
             );
         });
     });
@@ -129,7 +129,7 @@ describe('remind command', () => {
             await remind.execute(interaction, client);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: 'You have no active reminders.' })
+                expect.objectContaining({ content: 'Tu n\'as aucun rappel en cours.' })
             );
         });
 
@@ -167,7 +167,7 @@ describe('remind command', () => {
             await remind.execute(interaction, client);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: 'No active reminder found with that ID.' })
+                expect.objectContaining({ content: 'Aucun rappel en cours avec cet identifiant.' })
             );
         });
 
@@ -179,7 +179,7 @@ describe('remind command', () => {
             await remind.execute(interaction, client);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: 'Reminder cancelled.' })
+                expect.objectContaining({ content: 'Rappel annulé.' })
             );
         });
     });

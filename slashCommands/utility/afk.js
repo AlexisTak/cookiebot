@@ -8,9 +8,11 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('afk')
         .setDescription('Set your AFK status. The bot will notify people who mention you.')
+        .setDescriptionLocalizations({ fr: 'Définit ton statut AFK. Le bot préviendra les personnes qui te mentionnent.' })
         .addStringOption(option =>
             option.setName('reason')
                 .setDescription('Why are you going AFK? (optional)')
+                .setDescriptionLocalizations({ fr: 'Pourquoi passes-tu AFK ? (facultatif)' })
                 .setMaxLength(100)
                 .setRequired(false)),
 
@@ -27,7 +29,7 @@ module.exports = {
                 await AfkSchema.deleteOne({ userId: interaction.user.id, guildId: interaction.guild.id });
                 clearAfk(interaction.guild.id, interaction.user.id);
                 return interaction.reply({
-                    content: `Welcome back, ${interaction.user}! Your AFK status has been removed.`,
+                    content: `Bon retour, ${interaction.user} ! Ton statut AFK a été retiré.`,
                     allowedMentions: { users: [] },
                 });
             }
@@ -41,12 +43,12 @@ module.exports = {
             markAfk(interaction.guild.id, interaction.user.id);
 
             await interaction.reply({
-                content: `You are now AFK: **${reason}**`,
+                content: `Tu es désormais AFK : **${reason}**`,
                 allowedMentions: { users: [] },
             });
         } catch (error) {
             logger.error('DB error:', error);
-            const payload = { content: 'Something went wrong. Please try again.', flags: MessageFlags.Ephemeral };
+            const payload = { content: 'Une erreur est survenue. Réessaie.', flags: MessageFlags.Ephemeral };
             if (interaction.replied || interaction.deferred) {
                 await interaction.editReply(payload).catch(() => {});
             } else {

@@ -52,7 +52,7 @@ describe('server command', () => {
             await server.execute(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: 'This server has no icon.' })
+                expect.objectContaining({ content: 'Ce serveur n\'a pas d\'icône.' })
             );
         });
 
@@ -68,13 +68,13 @@ describe('server command', () => {
     });
 
     describe('banner', () => {
-        test('rejects when the server has no banner', async () => {
+        test('rejects when the server has n\'a pas de bannière', async () => {
             const interaction = makeInteraction({ sub: 'banner', banner: null });
 
             await server.execute(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('no banner') })
+                expect.objectContaining({ content: expect.stringContaining('n\'a pas de bannière') })
             );
         });
 

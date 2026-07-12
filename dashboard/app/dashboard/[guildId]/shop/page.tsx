@@ -28,7 +28,7 @@ export default async function ShopPage({
 
   return (
     <>
-      <h1 className={STYLES.heading}>Shop</h1>
+      <h1 className={STYLES.heading}>Boutique</h1>
       <ShopForm guildId={guildId} initial={initial} roles={roles} />
     </>
   );

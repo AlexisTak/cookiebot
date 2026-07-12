@@ -6,9 +6,11 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('slowmode')
         .setDescription('Set the slowmode delay for the current channel. Use 0 to disable.')
+        .setDescriptionLocalizations({ fr: 'Définit le délai du mode lent pour le salon actuel. Utilise 0 pour le désactiver.' })
         .addIntegerOption(option =>
             option.setName('seconds')
                 .setDescription('Slowmode delay in seconds (0 to disable, max 21600)')
+                .setDescriptionLocalizations({ fr: 'Délai du mode lent en secondes (0 pour désactiver, max 21600)' })
                 .setRequired(true)
                 .setMinValue(0)
                 .setMaxValue(21600))
@@ -35,7 +37,7 @@ module.exports = {
         } catch (error) {
             logger.error('Error:', error);
             await interaction.reply({
-                content: 'Failed to set slowmode. Make sure I have the **Manage Channels** permission.',
+                content: 'Impossible d\'activer le mode lent. Vérifie que j\'ai la permission **Gérer les salons**.',
                 flags: MessageFlags.Ephemeral,
             });
         }

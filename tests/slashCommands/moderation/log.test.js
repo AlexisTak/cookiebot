@@ -27,7 +27,7 @@ describe('log command', () => {
 
         expect(updateGuildConfig).toHaveBeenCalledWith('g1', { logChannelId: 'c1' });
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Log channel set to') })
+            expect.objectContaining({ content: expect.stringContaining('Salon de journalisation défini sur') })
         );
     });
 
@@ -38,7 +38,7 @@ describe('log command', () => {
 
         expect(updateGuildConfig).toHaveBeenCalledWith('g1', { logChannelId: null });
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: 'Event logging has been disabled.' })
+            expect.objectContaining({ content: 'La journalisation des événements a été désactivée.' })
         );
     });
 });

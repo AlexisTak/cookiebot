@@ -93,7 +93,7 @@ export function DeleteGiveawayButton({
   return (
     <div className={STYLES.wrap}>
       <button onClick={handleClick} disabled={pending} className={STYLES.btn("danger")}>
-        {pending ? "…" : "Delete"}
+        {pending ? "…" : "Supprimer"}
       </button>
       {error && <p className={STYLES.error}>{error}</p>}
     </div>

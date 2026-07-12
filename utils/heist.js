@@ -28,8 +28,8 @@ async function launchHeist(message, guild) {
     if (!heist) return;
 
     const disabledRow = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId('heist_join').setLabel('Join Heist').setEmoji('🔫').setStyle(ButtonStyle.Primary).setDisabled(true),
-        new ButtonBuilder().setCustomId('heist_cancel').setLabel('Cancel').setStyle(ButtonStyle.Danger).setDisabled(true),
+        new ButtonBuilder().setCustomId('heist_join').setLabel('Rejoindre le braquage').setEmoji('🔫').setStyle(ButtonStyle.Primary).setDisabled(true),
+        new ButtonBuilder().setCustomId('heist_cancel').setLabel('Annuler').setStyle(ButtonStyle.Danger).setDisabled(true),
     );
 
     if (heist.members.length < 2) {
@@ -37,8 +37,8 @@ async function launchHeist(message, guild) {
         await updateBalance(heist.leaderId, guild.id, heist.entryFee);
 
         const embed = new EmbedBuilder()
-            .setTitle('Heist Cancelled')
-            .setDescription('Not enough crew members joined. The heist has been called off.\n\nThe entry fee has been refunded to the organizer.')
+            .setTitle('Braquage annulé')
+            .setDescription('Pas assez de complices ont rejoint l\'équipe. Le braquage est annulé.\n\nLes frais de participation ont été remboursés à l\'organisateur.')
             .setColor(0xc0392b);
 
         return message.edit({ embeds: [embed], components: [disabledRow] });
@@ -52,15 +52,15 @@ async function launchHeist(message, guild) {
     if (!heistSucceeds) {
         // Everyone loses their entry fee
         const embed = new EmbedBuilder()
-            .setTitle('Heist Failed — Busted!')
+            .setTitle('Braquage raté — pris sur le fait !')
             .setDescription(
-                `The crew got caught by the police!\n\n` +
+                `L'équipe s'est fait prendre par la police !\n\n` +
                 `**Crew:** ${members.map(m => m.username).join(', ')}\n` +
                 `**Lost:** ${formatBalance(heist.entryFee)} coins each\n\n` +
                 `*Better luck next time.*`
             )
             .setColor(0xc0392b)
-            .setFooter({ text: `Success chance was ${Math.round(chance * 100)}%` });
+            .setFooter({ text: `La probabilité de réussite était de ${Math.round(chance * 100)} %` });
 
         return message.edit({ embeds: [embed], components: [disabledRow] });
     }
@@ -84,9 +84,9 @@ async function launchHeist(message, guild) {
         : '';
 
     const embed = new EmbedBuilder()
-        .setTitle('Heist Successful!')
+        .setTitle('Braquage réussi !')
         .setDescription(
-            `The crew cracked the vault and made it out!\n\n` +
+            `L'équipe a fracturé le coffre et s'en est sortie !\n\n` +
             `**Crew:** ${members.map(m => m.username).join(', ')}\n` +
             caughtLine +
             `**Loot multiplier:** ${multiplier.toFixed(2)}x\n` +
@@ -94,7 +94,7 @@ async function launchHeist(message, guild) {
             `**Payout per survivor:** ${formatBalance(perPerson)} coins`
         )
         .setColor(0x538d4e)
-        .setFooter({ text: `Success chance was ${Math.round(chance * 100)}%` });
+        .setFooter({ text: `La probabilité de réussite était de ${Math.round(chance * 100)} %` });
 
     return message.edit({ embeds: [embed], components: [disabledRow] });
 }

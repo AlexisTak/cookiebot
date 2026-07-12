@@ -20,7 +20,7 @@ describe('shuffle command', () => {
         await shuffle.execute(interaction, client);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: 'Nothing is playing right now.' })
+            expect.objectContaining({ content: 'Aucune musique n\'est en cours de lecture.' })
         );
     });
 
@@ -32,7 +32,7 @@ describe('shuffle command', () => {
         await shuffle.execute(interaction, client);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Not enough tracks') })
+            expect.objectContaining({ content: expect.stringContaining('Pas assez de pistes') })
         );
     });
 
@@ -56,7 +56,7 @@ describe('shuffle command', () => {
 
         await expect(shuffle.execute(interaction, client)).resolves.not.toThrow();
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Failed to shuffle') })
+            expect.objectContaining({ content: expect.stringContaining('Impossible de mélanger la file d\'attente') })
         );
     });
 

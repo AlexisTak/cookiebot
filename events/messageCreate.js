@@ -61,7 +61,7 @@ module.exports = {
                     ? `${awayHours}h ${awayMins % 60}m`
                     : `${awayMins}m`;
                 await message.reply({
-                    content: `Welcome back, ${author}! You were AFK for **${timeAway}**.`,
+                    content: `Bon retour, ${author} ! Tu étais AFK pendant **${timeAway}**.`,
                     allowedMentions: { users: [] },
                 }).catch(() => {});
                 return;
@@ -85,7 +85,7 @@ module.exports = {
                             ? `${awayHours}h ${awayMins % 60}m`
                             : `${awayMins}m`;
                         await message.reply({
-                            content: `**${mentionedUser.tag}** is currently AFK: **${mentionedAfk.reason}** (${timeAway} ago)`,
+                            content: `**${mentionedUser.tag}** est actuellement AFK : **${mentionedAfk.reason}** (il y a ${timeAway})`,
                             allowedMentions: { users: [] },
                         }).catch(() => {});
                     }

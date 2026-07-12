@@ -146,7 +146,7 @@ describe('messageCreate', () => {
 
             expect(AfkSchema.deleteOne).toHaveBeenCalledWith({ userId: 'user1', guildId: 'g1' });
             expect(message.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('Welcome back') })
+                expect.objectContaining({ content: expect.stringContaining('Bon retour') })
             );
         });
 
@@ -172,7 +172,7 @@ describe('messageCreate', () => {
             await messageCreate.execute(message);
 
             expect(message.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('is currently AFK') })
+                expect.objectContaining({ content: expect.stringContaining('est actuellement AFK') })
             );
         });
 

@@ -5,9 +5,11 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('warnings')
         .setDescription('View all warnings for a member.')
+        .setDescriptionLocalizations({ fr: 'Affiche tous les avertissements d\'un membre.' })
         .addUserOption(option =>
             option.setName('user')
                 .setDescription('The user to check')
+                .setDescriptionLocalizations({ fr: 'Le membre à consulter' })
                 .setRequired(true))
         .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers),
 
@@ -20,11 +22,11 @@ module.exports = {
         const warnings = await WarnSchema.find({ guildId: interaction.guild.id, userId: target.id }).sort({ createdAt: 1 });
 
         if (warnings.length === 0) {
-            return interaction.editReply({ content: `**${target.tag}** has no warnings.` });
+            return interaction.editReply({ content: `**${target.tag}** n'a aucun avertissement.` });
         }
 
         const embed = new EmbedBuilder()
-            .setTitle(`Warnings for ${target.tag}`)
+            .setTitle(`Avertissements de ${target.tag}`)
             .setColor(0xFFA500)
             .setDescription(
                 warnings.map((w, i) =>

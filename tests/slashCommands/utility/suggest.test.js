@@ -37,14 +37,14 @@ describe('suggest command', () => {
     });
 
     describe('submit', () => {
-        test('rejects when the suggestion box is not configured', async () => {
+        test('rejects when the suggestion box is n\'est pas configuré', async () => {
             getGuildConfig.mockResolvedValue(null);
             const interaction = makeInteraction({ sub: 'submit' });
 
             await suggest.execute(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('not configured') })
+                expect.objectContaining({ content: expect.stringContaining('n\'est pas configuré') })
             );
             expect(SuggestionSchema.create).not.toHaveBeenCalled();
         });
@@ -74,7 +74,7 @@ describe('suggest command', () => {
             );
             expect(channel.send).toHaveBeenCalled();
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('Jump to message') })
+                expect.objectContaining({ content: expect.stringContaining('Aller au message') })
             );
 
             // Only the vote/review row is posted publicly — Approve/Deny/Implement must never
@@ -87,13 +87,13 @@ describe('suggest command', () => {
     });
 
     describe('setup', () => {
-        test('rejects without Manage Server permission', async () => {
+        test('rejects without permission Gérer le serveur', async () => {
             const interaction = makeInteraction({ sub: 'setup', hasPermission: false });
 
             await suggest.execute(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('Manage Server') })
+                expect.objectContaining({ content: expect.stringContaining('Gérer le serveur') })
             );
             expect(updateGuildConfig).not.toHaveBeenCalled();
         });
@@ -105,7 +105,7 @@ describe('suggest command', () => {
 
             expect(updateGuildConfig).toHaveBeenCalledWith('g1', { suggestChannelId: 'chan1', suggestApproverRoleId: 'role1' });
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('configured') })
+                expect.objectContaining({ content: expect.stringContaining('configurée') })
             );
         });
     });
@@ -118,7 +118,7 @@ describe('suggest command', () => {
             await suggest.execute(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('No pending suggestions') })
+                expect.objectContaining({ content: expect.stringContaining('Aucune suggestion en attente') })
             );
         });
 

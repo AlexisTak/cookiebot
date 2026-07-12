@@ -73,18 +73,25 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('suggest')
         .setDescription('Submit and manage suggestions.')
+        .setDescriptionLocalizations({ fr: 'Soumet et gère les suggestions.' })
         .addSubcommand(sub =>
             sub.setName('submit')
                 .setDescription('Submit a suggestion for staff to review.')
-                .addStringOption(o => o.setName('text').setDescription('Your suggestion').setRequired(true)))
+                .setDescriptionLocalizations({ fr: 'Soumet une suggestion à l\'examen du staff.' })
+                .addStringOption(o => o.setName('text').setDescription('Your suggestion')
+.setDescriptionLocalizations({ fr: 'Ta suggestion' }).setRequired(true)))
         .addSubcommand(sub =>
             sub.setName('setup')
                 .setDescription('Configure the suggestion box. (Manage Server)')
-                .addChannelOption(o => o.setName('channel').setDescription('Channel suggestions are posted to').setRequired(true))
-                .addRoleOption(o => o.setName('approver-role').setDescription('Role that can approve/deny/implement suggestions').setRequired(true)))
+                .setDescriptionLocalizations({ fr: 'Configure la boîte à suggestions. (Gérer le serveur)' })
+                .addChannelOption(o => o.setName('channel').setDescription('Channel suggestions are posted to')
+.setDescriptionLocalizations({ fr: 'Salon où les suggestions sont publiées' }).setRequired(true))
+                .addRoleOption(o => o.setName('approver-role').setDescription('Role that can approve/deny/implement suggestions')
+.setDescriptionLocalizations({ fr: 'Rôle pouvant approuver, refuser ou appliquer les suggestions' }).setRequired(true)))
         .addSubcommand(sub =>
             sub.setName('list')
-                .setDescription('List pending suggestions in this server.')),
+                .setDescription('List pending suggestions in this server.')
+                .setDescriptionLocalizations({ fr: 'Liste les suggestions en attente sur ce serveur.' })),
 
     // No shared `permissions` field on purpose, submit is open to everyone but setup needs Manage Server.
     suggestionEmbed,
@@ -101,11 +108,11 @@ module.exports = {
             const config = await getGuildConfig(interaction.guild.id);
 
             if (!config?.suggestChannelId)
-                return interaction.reply({ content: 'The suggestion box is not configured. Ask an admin to run `/suggest setup`.', flags: MessageFlags.Ephemeral });
+                return interaction.reply({ content: 'La boîte à suggestions n\'est pas configurée. Demande à un administrateur d\'exécuter `/suggest setup`.', flags: MessageFlags.Ephemeral });
 
             const channel = await interaction.guild.channels.fetch(config.suggestChannelId).catch(() => null);
             if (!channel)
-                return interaction.reply({ content: 'The configured suggestion channel no longer exists. Ask an admin to run `/suggest setup` again.', flags: MessageFlags.Ephemeral });
+                return interaction.reply({ content: 'Le salon de suggestions configuré n\'existe plus. Demande à un administrateur de relancer `/suggest setup`.', flags: MessageFlags.Ephemeral });
 
             await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
@@ -123,12 +130,12 @@ module.exports = {
             suggestion.messageId = msg.id;
             await suggestion.save();
 
-            return interaction.editReply({ content: `Suggestion submitted! [Jump to message](https://discord.com/channels/${interaction.guild.id}/${channel.id}/${msg.id})` });
+            return interaction.editReply({ content: `Suggestion envoyée ! [Aller au message](https://discord.com/channels/${interaction.guild.id}/${channel.id}/${msg.id})` });
         }
 
         if (sub === 'setup') {
             if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild))
-                return interaction.reply({ content: 'You need the **Manage Server** permission.', flags: MessageFlags.Ephemeral });
+                return interaction.reply({ content: 'Tu as besoin de la permission **Gérer le serveur**.', flags: MessageFlags.Ephemeral });
 
             const channel = interaction.options.getChannel('channel');
             const approverRole = interaction.options.getRole('approver-role');
@@ -136,7 +143,7 @@ module.exports = {
             await updateGuildConfig(interaction.guild.id, { suggestChannelId: channel.id, suggestApproverRoleId: approverRole.id });
 
             return interaction.reply({
-                content: `Suggestion box configured.\n**Channel:** ${channel}\n**Approver Role:** ${approverRole}`,
+                content: `Boîte à suggestions configurée.\n**Salon :** ${channel}\n**Rôle approbateur :** ${approverRole}`,
                 flags: MessageFlags.Ephemeral,
             });
         }
@@ -145,7 +152,7 @@ module.exports = {
             const suggestions = await SuggestionSchema.find({ guildId: interaction.guild.id, status: 'pending' }).sort({ createdAt: -1 }).limit(10);
 
             if (!suggestions.length)
-                return interaction.reply({ content: 'No pending suggestions in this server.', flags: MessageFlags.Ephemeral });
+                return interaction.reply({ content: 'Aucune suggestion en attente sur ce serveur.', flags: MessageFlags.Ephemeral });
 
             const lines = suggestions.map(s => {
                 const jump = `https://discord.com/channels/${s.guildId}/${s.channelId}/${s.messageId}`;
@@ -153,7 +160,7 @@ module.exports = {
             });
 
             const embed = new EmbedBuilder()
-                .setTitle('Pending Suggestions')
+                .setTitle('Suggestions en attente')
                 .setColor(Math.floor(Math.random() * 0xFFFFFF))
                 .setDescription(lines.join('\n'));
 

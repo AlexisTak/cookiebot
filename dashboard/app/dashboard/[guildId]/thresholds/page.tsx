@@ -21,7 +21,7 @@ export default async function ThresholdsPage({
 
   return (
     <>
-      <h1 className={STYLES.heading}>Warn Thresholds</h1>
+      <h1 className={STYLES.heading}>Paliers d&apos;avertissement</h1>
       <ThresholdsForm guildId={guildId} initial={initial} />
     </>
   );

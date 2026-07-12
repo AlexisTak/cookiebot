@@ -38,7 +38,7 @@ describe('levelrole command', () => {
             await levelrole.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('No level roles configured') })
+                expect.objectContaining({ content: expect.stringContaining('Aucun rôle de niveau configuré') })
             );
         });
 
@@ -62,7 +62,7 @@ describe('levelrole command', () => {
             await levelrole.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('managed by an integration') })
+                expect.objectContaining({ content: expect.stringContaining('géré par une intégration') })
             );
         });
 
@@ -84,7 +84,7 @@ describe('levelrole command', () => {
             await levelrole.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('at or above my highest role') })
+                expect.objectContaining({ content: expect.stringContaining('égal ou supérieur à mon rôle le plus élevé') })
             );
         });
 
@@ -107,7 +107,7 @@ describe('levelrole command', () => {
             await levelrole.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('No level role mapping found') })
+                expect.objectContaining({ content: expect.stringContaining('Aucune association de rôle trouvée') })
             );
             expect(updateGuildConfig).not.toHaveBeenCalled();
         });
@@ -131,7 +131,7 @@ describe('levelrole command', () => {
         await levelrole.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('above your highest role') })
+            expect.objectContaining({ content: expect.stringContaining('supérieur à ton rôle le plus élevé') })
         );
         expect(updateGuildConfig).not.toHaveBeenCalled();
     });

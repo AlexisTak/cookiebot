@@ -5,7 +5,8 @@ const { formatBalance } = require('../../utils/economy');
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('economyleaderboard')
-        .setDescription('Show the richest members in this server.'),
+        .setDescription('Show the richest members in this server.')
+        .setDescriptionLocalizations({ fr: 'Affiche les membres les plus riches de ce serveur.' }),
 
     async execute(interaction) {
         await interaction.deferReply();
@@ -15,7 +16,7 @@ module.exports = {
             .limit(10);
 
         if (!top.length) {
-            return interaction.editReply({ content: 'No one has any credits yet. Use `/daily` to get started!' });
+            return interaction.editReply({ content: 'Personne n\'a encore de crédits. Utilise `/daily` pour démarrer !' });
         }
 
         const medals = ['🥇', '🥈', '🥉'];
@@ -30,7 +31,7 @@ module.exports = {
         );
 
         const embed = new EmbedBuilder()
-            .setTitle(`💰 ${interaction.guild.name} — Richest Members`)
+            .setTitle(`💰 ${interaction.guild.name} — Membres les plus riches`)
             .setColor(0xF1C40F)
             .setDescription(rows.join('\n'));
 

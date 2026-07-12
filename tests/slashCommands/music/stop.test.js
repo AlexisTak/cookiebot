@@ -20,7 +20,7 @@ describe('stop command', () => {
         await stop.execute(interaction, client);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: 'Nothing is playing right now.' })
+            expect.objectContaining({ content: 'Aucune musique n\'est en cours de lecture.' })
         );
     });
 
@@ -50,7 +50,7 @@ describe('stop command', () => {
 
         await expect(stop.execute(interaction, client)).resolves.not.toThrow();
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Failed to stop playback') })
+            expect.objectContaining({ content: expect.stringContaining('Impossible d\'arrêter la lecture') })
         );
     });
 

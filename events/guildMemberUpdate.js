@@ -34,12 +34,12 @@ module.exports = {
                     name: newMember.user.username,
                     iconURL: newMember.user.displayAvatarURL({ size: 64 }),
                 })
-                .setDescription(`**${newMember.user.username}** had their nickname changed`)
+                .setDescription(`**${newMember.user.username}** a changé de pseudo`)
                 .addFields(
-                    { name: 'User ID', value: `\`${newMember.user.id}\``, inline: true },
-                    ...(moderatorId ? [{ name: 'Changed By', value: `**${moderator}**\n\`${moderatorId}\``, inline: true }] : []),
-                    { name: 'Before', value: oldMember.nickname || '*None*', inline: true },
-                    { name: 'After', value: newMember.nickname || '*None*', inline: true }
+                    { name: 'Identifiant du membre', value: `\`${newMember.user.id}\``, inline: true },
+                    ...(moderatorId ? [{ name: 'Modifié par', value: `**${moderator}**\n\`${moderatorId}\``, inline: true }] : []),
+                    { name: 'Avant', value: oldMember.nickname || '*None*', inline: true },
+                    { name: 'Après', value: newMember.nickname || '*None*', inline: true }
                 )
                 .setTimestamp();
 
@@ -66,12 +66,12 @@ module.exports = {
             } catch {}
 
             const fields = [
-                { name: 'User ID', value: `\`${newMember.user.id}\``, inline: true },
-                ...(moderatorId ? [{ name: 'Changed By', value: `**${moderator}**\n\`${moderatorId}\``, inline: true }] : []),
+                { name: 'Identifiant du membre', value: `\`${newMember.user.id}\``, inline: true },
+                ...(moderatorId ? [{ name: 'Modifié par', value: `**${moderator}**\n\`${moderatorId}\``, inline: true }] : []),
             ];
 
-            if (addedRoles.size > 0) fields.push({ name: 'Roles Added', value: addedRoles.map(r => `<@&${r.id}>`).join(', '), inline: false });
-            if (removedRoles.size > 0) fields.push({ name: 'Roles Removed', value: removedRoles.map(r => `<@&${r.id}>`).join(', '), inline: false });
+            if (addedRoles.size > 0) fields.push({ name: 'Rôles ajoutés', value: addedRoles.map(r => `<@&${r.id}>`).join(', '), inline: false });
+            if (removedRoles.size > 0) fields.push({ name: 'Rôles retirés', value: removedRoles.map(r => `<@&${r.id}>`).join(', '), inline: false });
 
             const embed = new EmbedBuilder()
                 .setColor(Math.floor(Math.random() * 0xFFFFFF))
@@ -79,7 +79,7 @@ module.exports = {
                     name: newMember.user.username,
                     iconURL: newMember.user.displayAvatarURL({ size: 64 }),
                 })
-                .setDescription(`**${newMember.user.username}** had their roles updated`)
+                .setDescription(`**${newMember.user.username}** a vu ses rôles modifiés`)
                 .addFields(fields)
                 .setTimestamp();
 

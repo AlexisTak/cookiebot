@@ -126,16 +126,16 @@ export default function ThresholdsForm({
   return (
     <form onSubmit={handleSubmit} className={STYLES.form}>
       <SettingsCard
-        title="Warning Thresholds"
-        description="Each threshold fires once, the moment a member hits that warning count."
+        title="Paliers d'avertissement"
+        description="Chaque palier se déclenche une seule fois, dès qu'un membre atteint ce nombre d'avertissements."
       >
         {rows.length === 0 ? (
-          <p className={STYLES.empty}>No thresholds configured. Add one below.</p>
+          <p className={STYLES.empty}>Aucun palier configuré. Ajoutes-en un ci-dessous.</p>
         ) : (
           rows.map((row) => (
             <div key={row.key} className={STYLES.row}>
               <div className={STYLES.rowField}>
-                <label className={STYLES.label}>Warnings</label>
+                <label className={STYLES.label}>Avertissements</label>
                 <input
                   type="number"
                   min={1}
@@ -162,7 +162,7 @@ export default function ThresholdsForm({
 
               {row.action === "timeout" && (
                 <div className={STYLES.rowField}>
-                  <label className={STYLES.label}>Duration</label>
+                  <label className={STYLES.label}>Durée</label>
                   <select
                     value={row.duration ?? 300}
                     onChange={(e) =>
@@ -201,9 +201,9 @@ export default function ThresholdsForm({
         >
           {isPending ? "Saving..." : "Save changes"}
         </button>
-        {status === "saved" && <span className={STYLES.savedText}>Saved</span>}
+        {status === "saved" && <span className={STYLES.savedText}>Enregistré</span>}
         {status === "error" && (
-          <span className={STYLES.errorText}>Failed to save — try again</span>
+          <span className={STYLES.errorText}>Échec de l&apos;enregistrement — réessaie</span>
         )}
       </div>
     </form>

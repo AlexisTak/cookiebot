@@ -40,13 +40,13 @@ describe('ticket command', () => {
     });
 
     describe('setup', () => {
-        test('rejects without Manage Server permission', async () => {
+        test('rejects without permission Gérer le serveur', async () => {
             const interaction = makeInteraction({ sub: 'setup', hasPermission: false });
 
             await ticket.execute(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('Manage Server') })
+                expect.objectContaining({ content: expect.stringContaining('Gérer le serveur') })
             );
             expect(updateGuildConfig).not.toHaveBeenCalled();
         });
@@ -58,13 +58,13 @@ describe('ticket command', () => {
 
             expect(updateGuildConfig).toHaveBeenCalledWith('g1', { ticketCategoryId: 'cat1', ticketSupportRoleId: 'role1' });
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('Ticket system configured') })
+                expect.objectContaining({ content: expect.stringContaining('Système de tickets configuré') })
             );
         });
     });
 
     describe('panel', () => {
-        test('rejects without Manage Server permission', async () => {
+        test('rejects without permission Gérer le serveur', async () => {
             const interaction = makeInteraction({ sub: 'panel', hasPermission: false });
 
             await ticket.execute(interaction);
@@ -79,7 +79,7 @@ describe('ticket command', () => {
             await ticket.execute(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('not configured') })
+                expect.objectContaining({ content: expect.stringContaining('n\'est pas configuré') })
             );
             expect(interaction.channel.send).not.toHaveBeenCalled();
         });
@@ -94,7 +94,7 @@ describe('ticket command', () => {
                 expect.objectContaining({ embeds: expect.any(Array), components: expect.any(Array) })
             );
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: 'Ticket panel posted.' })
+                expect.objectContaining({ content: 'Panneau de tickets publié.' })
             );
         });
     });
@@ -107,7 +107,7 @@ describe('ticket command', () => {
             await ticket.execute(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('open ticket channel') })
+                expect.objectContaining({ content: expect.stringContaining('salon de ticket ouvert') })
             );
         });
 
@@ -118,7 +118,7 @@ describe('ticket command', () => {
             await ticket.execute(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('do not have permission') })
+                expect.objectContaining({ content: expect.stringContaining('n\'as pas la permission') })
             );
             expect(TicketSchema.findOneAndUpdate).not.toHaveBeenCalled();
         });
@@ -148,7 +148,7 @@ describe('ticket command', () => {
     });
 
     describe('stats', () => {
-        test('rejects without Manage Server permission', async () => {
+        test('rejects without permission Gérer le serveur', async () => {
             const interaction = makeInteraction({ sub: 'stats', hasPermission: false });
 
             await ticket.execute(interaction);
@@ -170,13 +170,13 @@ describe('ticket command', () => {
     });
 
     describe('reset', () => {
-        test('rejects without Administrator permission', async () => {
+        test('rejects without Administrateur permission', async () => {
             const interaction = makeInteraction({ sub: 'reset', hasPermission: false });
 
             await ticket.execute(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('Administrator') })
+                expect.objectContaining({ content: expect.stringContaining('Administrateur') })
             );
             expect(TicketSchema.deleteMany).not.toHaveBeenCalled();
         });

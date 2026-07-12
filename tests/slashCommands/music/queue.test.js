@@ -28,7 +28,7 @@ describe('queue command', () => {
         await queue.execute(interaction, client);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: 'Nothing is playing right now.' })
+            expect.objectContaining({ content: 'Aucune musique n\'est en cours de lecture.' })
         );
     });
 
@@ -40,7 +40,7 @@ describe('queue command', () => {
         await queue.execute(interaction, client);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining("doesn't exist") })
+            expect.objectContaining({ content: expect.stringContaining("n'existe pas") })
         );
     });
 
@@ -65,7 +65,7 @@ describe('queue command', () => {
         await queue.execute(interaction, client);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Failed to fetch queue') })
+            expect.objectContaining({ content: expect.stringContaining('Impossible de récupérer la file d\'attente') })
         );
     });
 });

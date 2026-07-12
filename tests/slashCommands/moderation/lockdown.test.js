@@ -38,7 +38,7 @@ describe('lockdown command', () => {
         await lockdown.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('does not support permission overwrites') })
+            expect.objectContaining({ content: expect.stringContaining('ne gère pas les permissions personnalisées') })
         );
     });
 
@@ -49,7 +49,7 @@ describe('lockdown command', () => {
             await lockdown.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: 'This channel is already locked.' })
+                expect.objectContaining({ content: 'Ce salon est déjà verrouillé.' })
             );
             expect(interaction.channel.permissionOverwrites.edit).not.toHaveBeenCalled();
         });
@@ -77,7 +77,7 @@ describe('lockdown command', () => {
             await lockdown.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: 'This channel is not locked.' })
+                expect.objectContaining({ content: 'Ce salon n\'est pas verrouillé.' })
             );
         });
 
@@ -92,7 +92,7 @@ describe('lockdown command', () => {
                 expect.objectContaining({ reason: expect.stringContaining('removed') })
             );
             expect(interaction.followUp).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('unlocked') })
+                expect.objectContaining({ content: expect.stringContaining('déverrouillé') })
             );
         });
     });

@@ -34,7 +34,7 @@ describe('rob command', () => {
         await rob.execute(interaction);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: 'You cannot rob yourself.' })
+            expect.objectContaining({ content: 'Tu ne peux pas te voler toi-même.' })
         );
         expect(interaction.deferReply).not.toHaveBeenCalled();
     });
@@ -45,7 +45,7 @@ describe('rob command', () => {
         await rob.execute(interaction);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: 'You cannot rob a bot.' })
+            expect.objectContaining({ content: 'Tu ne peux pas voler un bot.' })
         );
     });
 
@@ -56,7 +56,7 @@ describe('rob command', () => {
         await rob.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('laying low') })
+            expect.objectContaining({ content: expect.stringContaining('profil bas') })
         );
         expect(claimCooldown).not.toHaveBeenCalled();
     });
@@ -68,7 +68,7 @@ describe('rob command', () => {
         await rob.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining("doesn't have enough credits to rob") })
+            expect.objectContaining({ content: expect.stringContaining("n'a pas assez de crédits à voler") })
         );
         expect(claimCooldown).not.toHaveBeenCalled();
     });
@@ -82,7 +82,7 @@ describe('rob command', () => {
         await rob.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('laying low') })
+            expect.objectContaining({ content: expect.stringContaining('profil bas') })
         );
         expect(updateBalance).not.toHaveBeenCalled();
     });
@@ -129,7 +129,7 @@ describe('rob command', () => {
         await rob.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('no longer has enough credits to rob') })
+            expect.objectContaining({ content: expect.stringContaining('n\'a plus assez de crédits à voler') })
         );
         expect(updateBalance).toHaveBeenCalledTimes(1);
         Math.random.mockRestore();

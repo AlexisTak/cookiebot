@@ -120,7 +120,7 @@ function buildEmbed(message, guildId, channelId, messageId) {
         .setDescription(message.content || null)
         .addFields({
             name: '​',
-            value: `[**Click to jump to message!**](https://discord.com/channels/${guildId}/${channelId}/${messageId})`,
+            value: `[**Clique pour aller au message !**](https://discord.com/channels/${guildId}/${channelId}/${messageId})`,
         })
         .setTimestamp(message.createdAt);
 

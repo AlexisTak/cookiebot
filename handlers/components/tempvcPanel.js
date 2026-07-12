@@ -24,18 +24,18 @@ function buildPanel(channel) {
 
     const embed = new EmbedBuilder()
         .setColor(Math.floor(Math.random() * 0xFFFFFF))
-        .setTitle('🎙️ Voice Channel Controls')
+        .setTitle('🎙️ Contrôles du salon vocal')
         .setDescription(`**${channel.name}**`)
         .addFields(
             { name: 'Status', value: locked ? '🔒 Locked' : '🔓 Open', inline: true },
             { name: 'User Limit', value: limit, inline: true },
         )
-        .setFooter({ text: 'Only the channel owner can use these controls.' });
+        .setFooter({ text: 'Seul le propriétaire peut utiliser ces contrôles.' });
 
     const row = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
             .setCustomId(`tempvc_rename:${channel.id}`)
-            .setLabel('Rename')
+            .setLabel('Renommer')
             .setEmoji('✏️')
             .setStyle(ButtonStyle.Secondary),
         new ButtonBuilder()
@@ -45,7 +45,7 @@ function buildPanel(channel) {
             .setStyle(ButtonStyle.Secondary),
         new ButtonBuilder()
             .setCustomId(`tempvc_limit:${channel.id}`)
-            .setLabel('Set Limit')
+            .setLabel('Définir la limite')
             .setEmoji('👥')
             .setStyle(ButtonStyle.Secondary),
     );
@@ -59,18 +59,18 @@ async function guardOwner(interaction) {
     const ownerId = interaction.client.tempVCs?.get(channelId);
 
     if (!ownerId) {
-        await interaction.reply({ content: 'This is no longer an active temp VC.', flags: MessageFlags.Ephemeral });
+        await interaction.reply({ content: 'Ce salon vocal temporaire n\'est plus actif.', flags: MessageFlags.Ephemeral });
         return null;
     }
 
     if (ownerId !== interaction.user.id) {
-        await interaction.reply({ content: 'Only the channel owner can manage this VC.', flags: MessageFlags.Ephemeral });
+        await interaction.reply({ content: 'Seul le propriétaire peut gérer ce salon vocal.', flags: MessageFlags.Ephemeral });
         return null;
     }
 
     const channel = interaction.guild.channels.cache.get(channelId);
     if (!channel) {
-        await interaction.reply({ content: 'Channel not found.', flags: MessageFlags.Ephemeral });
+        await interaction.reply({ content: 'Salon introuvable.', flags: MessageFlags.Ephemeral });
         return null;
     }
 
@@ -83,12 +83,12 @@ async function handleRenameButton(interaction) {
 
     const modal = new ModalBuilder()
         .setCustomId(`tempvc_rename:${channel.id}`)
-        .setTitle('Rename Voice Channel')
+        .setTitle('Renommer le salon vocal')
         .addComponents(
             new ActionRowBuilder().addComponents(
                 new TextInputBuilder()
                     .setCustomId('name')
-                    .setLabel('New channel name')
+                    .setLabel('Nouveau nom du salon')
                     .setStyle(TextInputStyle.Short)
                     .setMinLength(1)
                     .setMaxLength(100)
@@ -112,7 +112,7 @@ async function handleLockToggle(interaction) {
         await interaction.update(buildPanel(channel));
     } catch (err) {
         logger.error('Lock toggle error:', err);
-        await interaction.reply({ content: 'Failed to update channel permissions.', flags: MessageFlags.Ephemeral });
+        await interaction.reply({ content: 'Impossible de modifier les permissions du salon.', flags: MessageFlags.Ephemeral });
     }
 }
 
@@ -122,12 +122,12 @@ async function handleLimitButton(interaction) {
 
     const modal = new ModalBuilder()
         .setCustomId(`tempvc_limit:${channel.id}`)
-        .setTitle('Set User Limit')
+        .setTitle('Définir la limite de membres')
         .addComponents(
             new ActionRowBuilder().addComponents(
                 new TextInputBuilder()
                     .setCustomId('limit')
-                    .setLabel('Max members (0 = unlimited, max 99)')
+                    .setLabel('Membres max (0 = illimité, max 99)')
                     .setStyle(TextInputStyle.Short)
                     .setMinLength(1)
                     .setMaxLength(2)
@@ -143,14 +143,14 @@ async function handleRenameModal(interaction) {
     const channelId = interaction.customId.split(':')[1];
     const ownerId = interaction.client.tempVCs?.get(channelId);
 
-    if (!ownerId) return interaction.reply({ content: 'This is no longer an active temp VC.', flags: MessageFlags.Ephemeral });
-    if (ownerId !== interaction.user.id) return interaction.reply({ content: 'Only the channel owner can manage this VC.', flags: MessageFlags.Ephemeral });
+    if (!ownerId) return interaction.reply({ content: 'Ce salon vocal temporaire n\'est plus actif.', flags: MessageFlags.Ephemeral });
+    if (ownerId !== interaction.user.id) return interaction.reply({ content: 'Seul le propriétaire peut gérer ce salon vocal.', flags: MessageFlags.Ephemeral });
 
     const channel = interaction.guild.channels.cache.get(channelId);
-    if (!channel) return interaction.reply({ content: 'Channel not found.', flags: MessageFlags.Ephemeral });
+    if (!channel) return interaction.reply({ content: 'Salon introuvable.', flags: MessageFlags.Ephemeral });
 
     const name = interaction.fields.getTextInputValue('name').trim();
-    if (!name) return interaction.reply({ content: 'Name cannot be empty.', flags: MessageFlags.Ephemeral });
+    if (!name) return interaction.reply({ content: 'Le nom ne peut pas être vide.', flags: MessageFlags.Ephemeral });
 
     try {
         await channel.setName(name);
@@ -160,13 +160,13 @@ async function handleRenameModal(interaction) {
         const panel = buildPanel(channel);
         if (panelMsg) {
             await panelMsg.edit(panel);
-            await interaction.reply({ content: `Channel renamed to **${name}**.`, flags: MessageFlags.Ephemeral });
+            await interaction.reply({ content: `Salon renommé en **${name}**.`, flags: MessageFlags.Ephemeral });
         } else {
-            await interaction.reply({ content: `Channel renamed to **${name}**.`, flags: MessageFlags.Ephemeral });
+            await interaction.reply({ content: `Salon renommé en **${name}**.`, flags: MessageFlags.Ephemeral });
         }
     } catch (err) {
         logger.error('Rename error:', err);
-        await interaction.reply({ content: 'Failed to rename the channel.', flags: MessageFlags.Ephemeral });
+        await interaction.reply({ content: 'Impossible de renommer le salon.', flags: MessageFlags.Ephemeral });
     }
 }
 
@@ -174,16 +174,16 @@ async function handleLimitModal(interaction) {
     const channelId = interaction.customId.split(':')[1];
     const ownerId = interaction.client.tempVCs?.get(channelId);
 
-    if (!ownerId) return interaction.reply({ content: 'This is no longer an active temp VC.', flags: MessageFlags.Ephemeral });
-    if (ownerId !== interaction.user.id) return interaction.reply({ content: 'Only the channel owner can manage this VC.', flags: MessageFlags.Ephemeral });
+    if (!ownerId) return interaction.reply({ content: 'Ce salon vocal temporaire n\'est plus actif.', flags: MessageFlags.Ephemeral });
+    if (ownerId !== interaction.user.id) return interaction.reply({ content: 'Seul le propriétaire peut gérer ce salon vocal.', flags: MessageFlags.Ephemeral });
 
     const channel = interaction.guild.channels.cache.get(channelId);
-    if (!channel) return interaction.reply({ content: 'Channel not found.', flags: MessageFlags.Ephemeral });
+    if (!channel) return interaction.reply({ content: 'Salon introuvable.', flags: MessageFlags.Ephemeral });
 
     const raw = interaction.fields.getTextInputValue('limit').trim();
     const limit = parseInt(raw, 10);
     if (isNaN(limit) || limit < 0 || limit > 99) {
-        return interaction.reply({ content: 'Please enter a number between 0 and 99 (0 = unlimited).', flags: MessageFlags.Ephemeral });
+        return interaction.reply({ content: 'Saisis un nombre entre 0 et 99 (0 = illimité).', flags: MessageFlags.Ephemeral });
     }
 
     try {
@@ -193,13 +193,13 @@ async function handleLimitModal(interaction) {
         const panel = buildPanel(channel);
         if (panelMsg) {
             await panelMsg.edit(panel);
-            await interaction.reply({ content: `User limit set to **${limit === 0 ? 'unlimited' : limit}**.`, flags: MessageFlags.Ephemeral });
+            await interaction.reply({ content: `Limite de membres définie sur **${limit === 0 ? 'illimité' : limit}**.`, flags: MessageFlags.Ephemeral });
         } else {
-            await interaction.reply({ content: `User limit set to **${limit === 0 ? 'unlimited' : limit}**.`, flags: MessageFlags.Ephemeral });
+            await interaction.reply({ content: `Limite de membres définie sur **${limit === 0 ? 'illimité' : limit}**.`, flags: MessageFlags.Ephemeral });
         }
     } catch (err) {
         logger.error('Limit error:', err);
-        await interaction.reply({ content: 'Failed to update the user limit.', flags: MessageFlags.Ephemeral });
+        await interaction.reply({ content: 'Impossible de modifier la limite de membres.', flags: MessageFlags.Ephemeral });
     }
 }
 

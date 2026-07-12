@@ -56,16 +56,16 @@ module.exports = {
 
         if (kicked) {
             embed.addFields(
-                { name: 'User ID', value: `\`${member.user.id}\``, inline: true },
-                { name: 'Moderator', value: `**${moderator}**\n\`${moderatorId}\``, inline: true },
-                { name: 'Member Count', value: `${member.guild.memberCount}`, inline: true },
-                { name: 'Roles', value: roles }
+                { name: 'Identifiant du membre', value: `\`${member.user.id}\``, inline: true },
+                { name: 'Modérateur', value: `**${moderator}**\n\`${moderatorId}\``, inline: true },
+                { name: 'Nombre de membres', value: `${member.guild.memberCount}`, inline: true },
+                { name: 'Rôles', value: roles }
             );
         } else {
             embed.addFields(
-                { name: 'User ID', value: `\`${member.user.id}\``, inline: true },
-                { name: 'Member Count', value: `${member.guild.memberCount}`, inline: true },
-                { name: 'Roles', value: roles }
+                { name: 'Identifiant du membre', value: `\`${member.user.id}\``, inline: true },
+                { name: 'Nombre de membres', value: `${member.guild.memberCount}`, inline: true },
+                { name: 'Rôles', value: roles }
             );
         }
 

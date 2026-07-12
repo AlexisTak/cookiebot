@@ -23,7 +23,7 @@ export default function GuildError({
 
   return (
     <div className={STYLES.page}>
-      <h2 className={STYLES.heading}>Something went wrong</h2>
+      <h2 className={STYLES.heading}>Une erreur est survenue</h2>
       <p className={STYLES.message}>{error.message || "An unexpected error occurred."}</p>
       <button onClick={reset} className={STYLES.button}>
         Try again

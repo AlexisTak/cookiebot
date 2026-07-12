@@ -35,7 +35,7 @@ describe('afk command', () => {
 
         expect(AfkSchema.deleteOne).toHaveBeenCalledWith({ userId: 'user1', guildId: 'g1' });
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Welcome back') })
+            expect.objectContaining({ content: expect.stringContaining('Bon retour') })
         );
     });
 
@@ -49,7 +49,7 @@ describe('afk command', () => {
             expect.objectContaining({ userId: 'user1', guildId: 'g1', reason: 'No reason provided' })
         );
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('You are now AFK') })
+            expect.objectContaining({ content: expect.stringContaining('Tu es désormais AFK') })
         );
     });
 
@@ -70,7 +70,7 @@ describe('afk command', () => {
 
         await expect(afk.execute(interaction)).resolves.not.toThrow();
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Something went wrong') })
+            expect.objectContaining({ content: expect.stringContaining('Une erreur est survenue') })
         );
     });
 
@@ -82,7 +82,7 @@ describe('afk command', () => {
         await afk.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Something went wrong') })
+            expect.objectContaining({ content: expect.stringContaining('Une erreur est survenue') })
         );
         expect(interaction.reply).not.toHaveBeenCalled();
     });

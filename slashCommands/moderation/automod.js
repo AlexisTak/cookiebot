@@ -17,17 +17,21 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('automod')
         .setDescription('Configure auto-moderation for this server.')
+        .setDescriptionLocalizations({ fr: 'Configure l\'auto-modération de ce serveur.' })
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
         .addSubcommand(sub =>
             sub.setName('toggle')
-                .setDescription('Enable or disable auto-moderation entirely.'))
+                .setDescription('Enable or disable auto-moderation entirely.')
+                .setDescriptionLocalizations({ fr: 'Active ou désactive entièrement l\'auto-modération.' }))
         .addSubcommand(sub =>
             sub.setName('filter')
                 .setDescription('Enable or disable a specific filter.')
+                .setDescriptionLocalizations({ fr: 'Active ou désactive un filtre précis.' })
                 .addStringOption(o =>
-                    o.setName('name').setDescription('Filter to toggle.').setRequired(true)
+                    o.setName('name').setDescription('Filter to toggle.')
+.setDescriptionLocalizations({ fr: 'Filtre à activer ou désactiver.' }).setRequired(true)
                         .addChoices(
-                            { name: 'Banned Words', value: 'automodBannedWords' },
+                            { name: 'Mots interdits', value: 'automodBannedWords' },
                             { name: 'Spam/Flood',   value: 'automodSpam' },
                             { name: 'Mentions',     value: 'automodMentions' },
                             { name: 'Invite Links', value: 'automodInvites' },
@@ -35,37 +39,49 @@ module.exports = {
         .addSubcommand(sub =>
             sub.setName('action')
                 .setDescription('Set what happens when a message is filtered.')
+                .setDescriptionLocalizations({ fr: 'Définit ce qui se passe lorsqu\'un message est filtré.' })
                 .addStringOption(o =>
-                    o.setName('type').setDescription('Action to take.').setRequired(true)
+                    o.setName('type').setDescription('Action to take.')
+.setDescriptionLocalizations({ fr: 'Action à appliquer.' }).setRequired(true)
                         .addChoices(
                             { name: 'Delete only', value: 'delete' },
                             { name: 'Delete + Warn', value: 'warn' },
                             { name: 'Delete + Timeout', value: 'timeout' },
                         ))
                 .addStringOption(o =>
-                    o.setName('duration').setDescription('Timeout duration (e.g. 5m, 1h) — required for the timeout action.').setRequired(false)))
+                    o.setName('duration').setDescription('Timeout duration (e.g. 5m, 1h) — required for the timeout action.')
+.setDescriptionLocalizations({ fr: 'Durée de l\'exclusion (ex. 5m, 1h) — obligatoire pour l\'action timeout.' }).setRequired(false)))
         .addSubcommand(sub =>
             sub.setName('mentionlimit')
                 .setDescription('Set the max mentions allowed per message before it is filtered.')
+                .setDescriptionLocalizations({ fr: 'Définit le nombre maximal de mentions autorisées par message avant filtrage.' })
                 .addIntegerOption(o =>
-                    o.setName('count').setDescription('Mention limit (default 5).').setMinValue(1).setRequired(true)))
+                    o.setName('count').setDescription('Mention limit (default 5).')
+.setDescriptionLocalizations({ fr: 'Limite de mentions (5 par défaut).' }).setMinValue(1).setRequired(true)))
         .addSubcommandGroup(group =>
             group.setName('word')
                 .setDescription('Manage the banned word list.')
+                .setDescriptionLocalizations({ fr: 'Gère la liste des mots interdits.' })
                 .addSubcommand(sub =>
                     sub.setName('add')
                         .setDescription('Add a word to the banned word list.')
-                        .addStringOption(o => o.setName('word').setDescription('Word to ban.').setMaxLength(100).setRequired(true)))
+                        .setDescriptionLocalizations({ fr: 'Ajoute un mot à la liste des mots interdits.' })
+                        .addStringOption(o => o.setName('word').setDescription('Word to ban.')
+.setDescriptionLocalizations({ fr: 'Mot à interdire.' }).setMaxLength(100).setRequired(true)))
                 .addSubcommand(sub =>
                     sub.setName('remove')
                         .setDescription('Remove a word from the banned word list.')
-                        .addStringOption(o => o.setName('word').setDescription('Word to unban.').setMaxLength(100).setRequired(true)))
+                        .setDescriptionLocalizations({ fr: 'Retire un mot de la liste des mots interdits.' })
+                        .addStringOption(o => o.setName('word').setDescription('Word to unban.')
+.setDescriptionLocalizations({ fr: 'Mot à autoriser de nouveau.' }).setMaxLength(100).setRequired(true)))
                 .addSubcommand(sub =>
                     sub.setName('list')
-                        .setDescription('List all banned words.')))
+                        .setDescription('List all banned words.')
+                        .setDescriptionLocalizations({ fr: 'Liste tous les mots interdits.' })))
         .addSubcommand(sub =>
             sub.setName('view')
-                .setDescription('View the current auto-moderation configuration.')),
+                .setDescription('View the current auto-moderation configuration.')
+                .setDescriptionLocalizations({ fr: 'Affiche la configuration actuelle de l\'auto-modération.' })),
 
     permissions: PermissionFlagsBits.ManageGuild,
 
@@ -82,29 +98,29 @@ module.exports = {
 
             if (sub === 'add') {
                 const word = interaction.options.getString('word').trim().toLowerCase();
-                if (!word) return interaction.editReply({ content: 'Please provide a valid word.' });
-                if (wordList.includes(word)) return interaction.editReply({ content: `**${word}** is already banned.` });
+                if (!word) return interaction.editReply({ content: 'Fournis un mot valide.' });
+                if (wordList.includes(word)) return interaction.editReply({ content: `**${word}** est déjà interdit.` });
                 if (wordList.length >= MAX_BANNED_WORDS) {
-                    return interaction.editReply({ content: `Banned word list is capped at ${MAX_BANNED_WORDS} words.` });
+                    return interaction.editReply({ content: `La liste des mots interdits est limitée à ${MAX_BANNED_WORDS} mots.` });
                 }
 
                 await updateGuildConfig(guild.id, { automodBannedWordList: [...wordList, word] });
-                return interaction.editReply({ content: `Added **${word}** to the banned word list.` });
+                return interaction.editReply({ content: `**${word}** ajouté à la liste des mots interdits.` });
             }
 
             if (sub === 'remove') {
                 const word = interaction.options.getString('word').trim().toLowerCase();
-                if (!wordList.includes(word)) return interaction.editReply({ content: `**${word}** is not in the banned word list.` });
+                if (!wordList.includes(word)) return interaction.editReply({ content: `**${word}** ne figure pas dans la liste des mots interdits.` });
 
                 await updateGuildConfig(guild.id, { automodBannedWordList: wordList.filter(w => w !== word) });
-                return interaction.editReply({ content: `Removed **${word}** from the banned word list.` });
+                return interaction.editReply({ content: `**${word}** retiré de la liste des mots interdits.` });
             }
 
             if (sub === 'list') {
-                if (!wordList.length) return interaction.editReply({ content: 'No banned words configured.' });
+                if (!wordList.length) return interaction.editReply({ content: 'Aucun mot interdit configuré.' });
 
                 const embed = new EmbedBuilder()
-                    .setTitle('Banned Words')
+                    .setTitle('Mots interdits')
                     .setColor(Math.floor(Math.random() * 0xFFFFFF))
                     .setDescription(wordList.map(w => `\`${w}\``).join(', '));
                 return interaction.editReply({ embeds: [embed] });
@@ -116,8 +132,8 @@ module.exports = {
             const guildData = await ensureGuildConfig(guild.id);
             const enabled = !guildData.automodEnabled;
             await updateGuildConfig(guild.id, { automodEnabled: enabled });
-            const status = enabled ? '**Enabled**' : '**Disabled**';
-            return interaction.editReply({ content: `Auto-moderation is now ${status} for **${guild.name}**.` });
+            const status = enabled ? '**activée**' : '**désactivée**';
+            return interaction.editReply({ content: `L'auto-modération est désormais ${status} sur **${guild.name}**.` });
         }
 
         if (sub === 'filter') {
@@ -127,13 +143,13 @@ module.exports = {
             await updateGuildConfig(guild.id, { [name]: enabled });
 
             const labels = {
-                automodBannedWords: 'Banned Words',
+                automodBannedWords: 'Mots interdits',
                 automodSpam: 'Spam/Flood',
                 automodMentions: 'Mentions',
                 automodInvites: 'Invite Links',
             };
-            const status = enabled ? '**enabled**' : '**disabled**';
-            return interaction.editReply({ content: `${labels[name]} filter is now ${status}.` });
+            const status = enabled ? '**activé**' : '**désactivé**';
+            return interaction.editReply({ content: `Le filtre ${labels[name]} est désormais ${status}.` });
         }
 
         if (sub === 'action') {
@@ -144,14 +160,14 @@ module.exports = {
 
             if (type === 'timeout') {
                 if (!durStr) {
-                    return interaction.editReply({ content: 'A duration is required for the timeout action (e.g. `5m`, `1h`, `1d`).' });
+                    return interaction.editReply({ content: 'Une durée est obligatoire pour l\'action timeout (ex. `5m`, `1h`, `1d`).' });
                 }
                 const duration = parseDuration(durStr);
                 if (!duration) {
-                    return interaction.editReply({ content: 'Invalid duration format. Use a number followed by `s`, `m`, `h`, or `d` (e.g. `5m`).' });
+                    return interaction.editReply({ content: 'Format de durée invalide. Utilise un nombre suivi de `s`, `m`, `h` ou `d` (ex. `5m`).' });
                 }
                 if (duration > MAX_TIMEOUT_SECONDS) {
-                    return interaction.editReply({ content: 'Timeout duration cannot exceed 28 days.' });
+                    return interaction.editReply({ content: 'La durée d\'exclusion ne peut pas dépasser 28 jours.' });
                 }
                 update.automodTimeoutSeconds = duration;
             }
@@ -161,13 +177,13 @@ module.exports = {
             const label = type === 'timeout'
                 ? `Delete + Timeout (${formatDuration(update.automodTimeoutSeconds * 1000)})`
                 : type === 'warn' ? 'Delete + Warn' : 'Delete only';
-            return interaction.editReply({ content: `Auto-mod action set to **${label}**.` });
+            return interaction.editReply({ content: `Action d'auto-modération définie sur **${label}**.` });
         }
 
         if (sub === 'mentionlimit') {
             const count = interaction.options.getInteger('count');
             await updateGuildConfig(guild.id, { automodMentionLimit: count });
-            return interaction.editReply({ content: `Mention limit set to **${count}**.` });
+            return interaction.editReply({ content: `Limite de mentions définie sur **${count}**.` });
         }
 
         if (sub === 'view') {
@@ -178,11 +194,11 @@ module.exports = {
 
             const embed = new EmbedBuilder()
                 .setColor(Math.floor(Math.random() * 0xFFFFFF))
-                .setTitle('Auto-Moderation Configuration')
+                .setTitle('Configuration de l\'auto-modération')
                 .addFields(
                     { name: 'Status', value: config?.automodEnabled ? '✅ Enabled' : '❌ Disabled', inline: true },
                     { name: 'Action', value: actionLabels[action] + (action === 'timeout' ? ` (${formatDuration((config?.automodTimeoutSeconds ?? 300) * 1000)})` : ''), inline: true },
-                    { name: 'Banned Words', value: config?.automodBannedWords ? `✅ Enabled (${wordList.length} word${wordList.length === 1 ? '' : 's'})` : '❌ Disabled', inline: true },
+                    { name: 'Mots interdits', value: config?.automodBannedWords ? `✅ Enabled (${wordList.length} word${wordList.length === 1 ? '' : 's'})` : '❌ Disabled', inline: true },
                     { name: 'Spam/Flood', value: config?.automodSpam ? '✅ Enabled' : '❌ Disabled', inline: true },
                     { name: 'Mentions', value: config?.automodMentions ? `✅ Enabled (limit ${config?.automodMentionLimit ?? 5})` : '❌ Disabled', inline: true },
                     { name: 'Invite Links', value: config?.automodInvites ? '✅ Enabled' : '❌ Disabled', inline: true },

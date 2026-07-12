@@ -8,9 +8,11 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('github')
         .setDescription('Shows GitHub statistics for a user.')
+        .setDescriptionLocalizations({ fr: 'Affiche les statistiques GitHub d\'un utilisateur.' })
         .addStringOption(option =>
             option.setName('username')
                 .setDescription('GitHub username (e.g., octocat)')
+                .setDescriptionLocalizations({ fr: 'Nom d\'utilisateur GitHub (ex. octocat)' })
                 .setRequired(true)),
 
     async execute(interaction) {
@@ -103,7 +105,7 @@ module.exports = {
             embed.addFields(...sinceAndContribs);
 
             embed
-                .setFooter({ text: `Requested by ${interaction.user.tag}`, iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
+                .setFooter({ text: `Demandé par ${interaction.user.tag}`, iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                 .setTimestamp();
 
             let files = [];
@@ -133,12 +135,12 @@ module.exports = {
 
         } catch (err) {
             if (err.response?.status === 404) {
-                await interaction.editReply({ content: `GitHub user **${username}** was not found.`, flags: MessageFlags.Ephemeral });
+                await interaction.editReply({ content: `L'utilisateur GitHub **${username}** est introuvable.`, flags: MessageFlags.Ephemeral });
             } else if (err.response?.status === 403) {
-                await interaction.editReply({ content: 'GitHub API rate limit exceeded. Please try again later.', flags: MessageFlags.Ephemeral });
+                await interaction.editReply({ content: 'Limite de requêtes de l\'API GitHub atteinte. Réessaie plus tard.', flags: MessageFlags.Ephemeral });
             } else {
                 logger.error('Error:', err);
-                await interaction.editReply({ content: 'An error occurred while fetching GitHub data.', flags: MessageFlags.Ephemeral });
+                await interaction.editReply({ content: 'Une erreur est survenue lors de la récupération des données GitHub.', flags: MessageFlags.Ephemeral });
             }
         }
     }

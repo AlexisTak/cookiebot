@@ -35,12 +35,12 @@ export default async function ModerationSettingsPage({
 
   return (
     <>
-      <h1 className={STYLES.heading}>Moderation</h1>
+      <h1 className={STYLES.heading}>Modération</h1>
       <div className={STYLES.stack}>
         <SectionForm action={updateModerationSettings.bind(null, guildId)}>
           <SettingsCard
-            title="Mute role"
-            description="Role applied to members muted by moderation commands."
+            title="Rôle de mute"
+            description="Rôle appliqué aux membres mute par les commandes de modération."
           >
             <RoleField
               name="muteRoleId"
@@ -49,8 +49,8 @@ export default async function ModerationSettingsPage({
             />
           </SettingsCard>
           <SettingsCard
-            title="Autorole"
-            description="Role automatically assigned to every new member when they join."
+            title="Autorôle"
+            description="Rôle attribué automatiquement à chaque nouveau membre à son arrivée."
           >
             <RoleField
               name="autoroleId"

@@ -4,15 +4,19 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('server')
         .setDescription('Show server information and assets.')
+        .setDescriptionLocalizations({ fr: 'Affiche les informations et les ressources du serveur.' })
         .addSubcommand(sub =>
             sub.setName('info')
-                .setDescription('Display information about the server'))
+                .setDescription('Display information about the server')
+                .setDescriptionLocalizations({ fr: 'Affiche les informations du serveur' }))
         .addSubcommand(sub =>
             sub.setName('icon')
-                .setDescription("Show the server's icon"))
+                .setDescription("Show the server's icon")
+                .setDescriptionLocalizations({ fr: 'Affiche l\'icône du serveur' }))
         .addSubcommand(sub =>
             sub.setName('banner')
-                .setDescription("Show the server's banner")),
+                .setDescription("Show the server's banner")
+                .setDescriptionLocalizations({ fr: 'Affiche la bannière du serveur' })),
 
     async execute(interaction) {
         const sub = interaction.options.getSubcommand();
@@ -33,7 +37,7 @@ module.exports = {
             const humans = guild.memberCount - bots;
 
             const embed = new EmbedBuilder()
-                .setTitle('Server Information')
+                .setTitle('Informations du serveur')
                 .setColor(Math.floor(Math.random() * 0xFFFFFF))
                 .setThumbnail(guild.iconURL({ dynamic: true }))
                 .addFields(
@@ -58,7 +62,7 @@ module.exports = {
                         value: `➥ **Animated:** ${guild.emojis.cache.filter(e => e.animated).size}\n➥ **Static:** ${guild.emojis.cache.filter(e => !e.animated).size}\n➥ **Stickers:** ${guild.stickers.cache.size}`
                     }
                 )
-                .setFooter({ text: `Requested by ${interaction.user.tag}`, iconURL: interaction.user.displayAvatarURL() })
+                .setFooter({ text: `Demandé par ${interaction.user.tag}`, iconURL: interaction.user.displayAvatarURL() })
                 .setTimestamp();
 
             return interaction.reply({ embeds: [embed] });
@@ -66,14 +70,14 @@ module.exports = {
 
         if (sub === 'icon') {
             const icon = guild.iconURL({ size: 4096, dynamic: true });
-            if (!icon) return interaction.reply({ content: 'This server has no icon.', flags: MessageFlags.Ephemeral });
+            if (!icon) return interaction.reply({ content: 'Ce serveur n\'a pas d\'icône.', flags: MessageFlags.Ephemeral });
 
             const embed = new EmbedBuilder()
                 .setColor(Math.floor(Math.random() * 0xFFFFFF))
-                .setTitle(`${guild.name} — Icon`)
+                .setTitle(`${guild.name} — Icône`)
                 .setDescription(`[png](${guild.iconURL({ size: 2048, extension: 'png' })}) | [jpg](${guild.iconURL({ size: 2048, extension: 'jpg' })}) | [webp](${guild.iconURL({ size: 2048, extension: 'webp' })})`)
                 .setImage(icon)
-                .setFooter({ text: `Requested by ${interaction.user.tag}`, iconURL: interaction.user.displayAvatarURL() })
+                .setFooter({ text: `Demandé par ${interaction.user.tag}`, iconURL: interaction.user.displayAvatarURL() })
                 .setTimestamp();
 
             return interaction.reply({ embeds: [embed] });
@@ -81,14 +85,14 @@ module.exports = {
 
         if (sub === 'banner') {
             const banner = guild.bannerURL({ size: 4096, dynamic: true });
-            if (!banner) return interaction.reply({ content: 'This server has no banner. Banners require a boosted server (level 2+).', flags: MessageFlags.Ephemeral });
+            if (!banner) return interaction.reply({ content: 'Ce serveur n\'a pas de bannière. Les bannières nécessitent un serveur boosté (niveau 2 ou plus).', flags: MessageFlags.Ephemeral });
 
             const embed = new EmbedBuilder()
                 .setColor(Math.floor(Math.random() * 0xFFFFFF))
-                .setTitle(`${guild.name} — Banner`)
+                .setTitle(`${guild.name} — Bannière`)
                 .setDescription(`[png](${guild.bannerURL({ size: 2048, extension: 'png' })}) | [jpg](${guild.bannerURL({ size: 2048, extension: 'jpg' })}) | [webp](${guild.bannerURL({ size: 2048, extension: 'webp' })})`)
                 .setImage(banner)
-                .setFooter({ text: `Requested by ${interaction.user.tag}`, iconURL: interaction.user.displayAvatarURL() })
+                .setFooter({ text: `Demandé par ${interaction.user.tag}`, iconURL: interaction.user.displayAvatarURL() })
                 .setTimestamp();
 
             return interaction.reply({ embeds: [embed] });

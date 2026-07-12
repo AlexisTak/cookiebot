@@ -27,7 +27,7 @@ describe('levelchannel command', () => {
 
         expect(updateGuildConfig).toHaveBeenCalledWith('g1', { levelUpChannelId: 'c1' });
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('will now post in') })
+            expect.objectContaining({ content: expect.stringContaining('seront désormais publiées dans') })
         );
     });
 
@@ -38,7 +38,7 @@ describe('levelchannel command', () => {
 
         expect(updateGuildConfig).toHaveBeenCalledWith('g1', { levelUpChannelId: null });
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('where the member chatted') })
+            expect.objectContaining({ content: expect.stringContaining('là où le membre a écrit') })
         );
     });
 });

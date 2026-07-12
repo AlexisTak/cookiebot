@@ -11,14 +11,14 @@ function lobbyEmbed(heist) {
         : '*No one yet — be the first!*';
 
     return new EmbedBuilder()
-        .setTitle('Bank Heist — Lobby Open')
+        .setTitle('Braquage — Salle d\'attente ouverte')
         .setDescription(
-            `A heist is being planned! Pay the entry fee to join the crew.\n\n` +
+            `Un braquage se prépare ! Paie les frais de participation pour rejoindre l'équipe.\n\n` +
             `**Entry Fee:** ${formatBalance(heist.entryFee)} coins\n` +
             `**Crew (${heist.members.length}):**\n${memberList}`
         )
         .setColor(Math.floor(Math.random() * 0xFFFFFF))
-        .setFooter({ text: `Heist launches in 60s — minimum 2 crew members required` });
+        .setFooter({ text: `Le braquage démarre dans 60 s — 2 complices minimum requis` });
 }
 
 function lobbyRow(memberCount = 1) {
@@ -26,26 +26,26 @@ function lobbyRow(memberCount = 1) {
     return new ActionRowBuilder().addComponents(
         new ButtonBuilder()
             .setCustomId('heist_join')
-            .setLabel('Join Heist')
+            .setLabel('Rejoindre le braquage')
             .setEmoji('🔫')
             .setStyle(ButtonStyle.Primary),
         new ButtonBuilder()
             .setCustomId('heist_begin')
-            .setLabel('Begin Early')
+            .setLabel('Démarrer plus tôt')
             .setEmoji('🚀')
             .setStyle(ButtonStyle.Success)
             .setDisabled(!canBegin),
         new ButtonBuilder()
             .setCustomId('heist_cancel')
-            .setLabel('Cancel')
+            .setLabel('Annuler')
             .setStyle(ButtonStyle.Danger),
     );
 }
 
 const DISABLED_ROW = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId('heist_join').setLabel('Join Heist').setEmoji('🔫').setStyle(ButtonStyle.Primary).setDisabled(true),
-    new ButtonBuilder().setCustomId('heist_begin').setLabel('Begin Early').setEmoji('🚀').setStyle(ButtonStyle.Success).setDisabled(true),
-    new ButtonBuilder().setCustomId('heist_cancel').setLabel('Cancel').setStyle(ButtonStyle.Danger).setDisabled(true),
+    new ButtonBuilder().setCustomId('heist_join').setLabel('Rejoindre le braquage').setEmoji('🔫').setStyle(ButtonStyle.Primary).setDisabled(true),
+    new ButtonBuilder().setCustomId('heist_begin').setLabel('Démarrer plus tôt').setEmoji('🚀').setStyle(ButtonStyle.Success).setDisabled(true),
+    new ButtonBuilder().setCustomId('heist_cancel').setLabel('Annuler').setStyle(ButtonStyle.Danger).setDisabled(true),
 );
 
 module.exports = [
@@ -56,13 +56,13 @@ module.exports = [
         async execute(interaction) {
             const heist = await HeistSchema.findOne({ messageId: interaction.message.id, finished: false });
             if (!heist) {
-                return interaction.reply({ content: 'This heist is no longer active.', flags: MessageFlags.Ephemeral });
+                return interaction.reply({ content: 'Ce braquage n\'est plus actif.', flags: MessageFlags.Ephemeral });
             }
 
             const wallet = await getWallet(interaction.user.id, interaction.guild.id);
             if (wallet.balance < heist.entryFee) {
                 return interaction.reply({
-                    content: `You don't have enough coins to join. Entry fee is **${formatBalance(heist.entryFee)}** and your balance is **${formatBalance(wallet.balance)}**.`,
+                    content: `Tu n'as pas assez de pièces pour participer. Les frais sont de **${formatBalance(heist.entryFee)}** et ton solde est de **${formatBalance(wallet.balance)}**.`,
                     flags: MessageFlags.Ephemeral,
                 });
             }
@@ -75,7 +75,7 @@ module.exports = [
             );
 
             if (!updated) {
-                return interaction.reply({ content: 'You have already joined this heist.', flags: MessageFlags.Ephemeral });
+                return interaction.reply({ content: 'Tu as déjà rejoint ce braquage.', flags: MessageFlags.Ephemeral });
             }
 
             // Fee deducted only after confirmed membership — no lost coins if the save had failed
@@ -91,11 +91,11 @@ module.exports = [
         async execute(interaction) {
             const heist = await HeistSchema.findOne({ messageId: interaction.message.id, finished: false });
             if (!heist) {
-                return interaction.reply({ content: 'This heist is no longer active.', flags: MessageFlags.Ephemeral });
+                return interaction.reply({ content: 'Ce braquage n\'est plus actif.', flags: MessageFlags.Ephemeral });
             }
 
             if (heist.leaderId !== interaction.user.id) {
-                return interaction.reply({ content: 'Only the heist organizer can cancel it.', flags: MessageFlags.Ephemeral });
+                return interaction.reply({ content: 'Seul l\'organisateur peut annuler le braquage.', flags: MessageFlags.Ephemeral });
             }
 
             heist.finished = true;
@@ -105,7 +105,7 @@ module.exports = [
             await Promise.all(heist.members.map(m => updateBalance(m.userId, interaction.guild.id, heist.entryFee)));
 
             const embed = new EmbedBuilder()
-                .setTitle('Heist Cancelled')
+                .setTitle('Braquage annulé')
                 .setDescription('The organizer called off the heist. All entry fees have been refunded.')
                 .setColor(0xc0392b);
 
@@ -119,15 +119,15 @@ module.exports = [
         async execute(interaction) {
             const heist = await HeistSchema.findOne({ messageId: interaction.message.id, finished: false });
             if (!heist) {
-                return interaction.reply({ content: 'This heist is no longer active.', flags: MessageFlags.Ephemeral });
+                return interaction.reply({ content: 'Ce braquage n\'est plus actif.', flags: MessageFlags.Ephemeral });
             }
 
             if (heist.leaderId !== interaction.user.id) {
-                return interaction.reply({ content: 'Only the heist organizer can begin the heist early.', flags: MessageFlags.Ephemeral });
+                return interaction.reply({ content: 'Seul l\'organisateur peut démarrer le braquage plus tôt.', flags: MessageFlags.Ephemeral });
             }
 
             if (heist.members.length < 2) {
-                return interaction.reply({ content: 'You need at least 2 crew members to begin the heist.', flags: MessageFlags.Ephemeral });
+                return interaction.reply({ content: 'Il faut au moins 2 complices pour démarrer le braquage.', flags: MessageFlags.Ephemeral });
             }
 
             await interaction.update({ components: [DISABLED_ROW] });
@@ -141,7 +141,7 @@ module.exports = [
                     await Promise.all(fresh.members.map(m => updateBalance(m.userId, interaction.guild.id, fresh.entryFee)));
                     await HeistSchema.updateOne({ _id: fresh._id }, { $set: { finished: true } });
                 }
-                await interaction.message.edit({ content: 'The heist failed to launch due to an error. All entry fees have been refunded.', components: [DISABLED_ROW] });
+                await interaction.message.edit({ content: 'Le braquage n\'a pas pu démarrer à cause d\'une erreur. Tous les frais de participation ont été remboursés.', components: [DISABLED_ROW] });
             }
         },
     },

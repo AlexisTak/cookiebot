@@ -33,7 +33,7 @@ describe('lyrics command', () => {
         await lyrics.execute(interaction, client);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Nothing is playing') })
+            expect.objectContaining({ content: expect.stringContaining('Aucune musique n\'est en cours de lecture') })
         );
     });
 
@@ -47,7 +47,7 @@ describe('lyrics command', () => {
         await lyrics.execute(interaction, client);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining("Couldn't find lyrics") })
+            expect.objectContaining({ content: expect.stringContaining("Paroles introuvables") })
         );
     });
 
@@ -106,7 +106,7 @@ describe('lyrics command', () => {
 
         await expect(lyrics.execute(interaction, client)).resolves.not.toThrow();
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Failed to fetch lyrics') })
+            expect.objectContaining({ content: expect.stringContaining('Impossible de récupérer les paroles') })
         );
     });
 });

@@ -7,14 +7,17 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('blackjack')
         .setDescription('Play Blackjack against the dealer and bet your coins.')
+        .setDescriptionLocalizations({ fr: 'Joue au Blackjack contre le croupier et mise tes pièces.' })
         .addIntegerOption(opt =>
             opt.setName('bet')
                 .setDescription('Amount of coins to bet')
+                .setDescriptionLocalizations({ fr: 'Montant de pièces à miser' })
                 .setRequired(true)
                 .setMinValue(1))
         .addUserOption(opt =>
             opt.setName('opponent')
                 .setDescription('Challenge another player to Blackjack')
+                .setDescriptionLocalizations({ fr: 'Défie un autre joueur au Blackjack' })
                 .setRequired(false)),
 
     async execute(interaction) {
@@ -25,24 +28,24 @@ module.exports = {
 
         // PvP mode
         if (opponent) {
-            if (opponent.bot) return interaction.editReply({ content: 'You cannot challenge a bot.' });
-            if (opponent.id === interaction.user.id) return interaction.editReply({ content: 'You cannot challenge yourself.' });
+            if (opponent.bot) return interaction.editReply({ content: 'Tu ne peux pas défier un bot.' });
+            if (opponent.id === interaction.user.id) return interaction.editReply({ content: 'Tu ne peux pas te défier toi-même.' });
 
             const challengerWallet = await getWallet(interaction.user.id, interaction.guild.id);
             if (challengerWallet.balance < bet) {
-                return interaction.editReply({ content: `You don't have enough coins. Your balance is **${formatBalance(challengerWallet.balance)}**.` });
+                return interaction.editReply({ content: `Tu n'as pas assez de pièces. Ton solde est de **${formatBalance(challengerWallet.balance)}**.` });
             }
 
             const challengeRow = new ActionRowBuilder().addComponents(
-                new ButtonBuilder().setCustomId('bj_pvp_accept').setLabel('Accept').setStyle(ButtonStyle.Success),
-                new ButtonBuilder().setCustomId('bj_pvp_decline').setLabel('Decline').setStyle(ButtonStyle.Danger),
+                new ButtonBuilder().setCustomId('bj_pvp_accept').setLabel('Accepter').setStyle(ButtonStyle.Success),
+                new ButtonBuilder().setCustomId('bj_pvp_decline').setLabel('Refuser').setStyle(ButtonStyle.Danger),
             );
 
             const challengeEmbed = new EmbedBuilder()
-                .setTitle('Blackjack Challenge')
-                .setDescription(`${interaction.user} has challenged you to Blackjack for **${formatBalance(bet)}** coins! Do you accept?`)
+                .setTitle('Défi Blackjack')
+                .setDescription(`${interaction.user} te défie au Blackjack pour **${formatBalance(bet)}** pièces ! Tu acceptes ?`)
                 .setColor(Math.floor(Math.random() * 0xFFFFFF))
-                .setFooter({ text: 'You have 30 seconds to respond.' });
+                .setFooter({ text: 'Tu as 30 secondes pour répondre.' });
 
             const response = await interaction.editReply({ content: `${opponent}`, embeds: [challengeEmbed], components: [challengeRow] });
 
@@ -52,7 +55,7 @@ module.exports = {
                 max: 1,
                 filter: async (i) => {
                     if (i.user.id !== opponent.id) {
-                        await i.reply({ content: 'This challenge is not for you!', ephemeral: true });
+                        await i.reply({ content: 'Ce défi ne t\'est pas destiné !', ephemeral: true });
                         return false;
                     }
                     return true;
@@ -61,12 +64,12 @@ module.exports = {
 
             acceptCollector.on('collect', async (i) => {
                 if (i.customId === 'bj_pvp_decline') {
-                    return i.update({ embeds: [new EmbedBuilder().setTitle('Challenge Declined').setDescription(`${opponent} declined the Blackjack challenge.`).setColor(0xc0392b)], components: [] });
+                    return i.update({ embeds: [new EmbedBuilder().setTitle('Défi refusé').setDescription(`${opponent} a refusé le défi Blackjack.`).setColor(0xc0392b)], components: [] });
                 }
 
                 const opponentWallet = await getWallet(opponent.id, interaction.guild.id);
                 if (opponentWallet.balance < bet) {
-                    return i.update({ content: `${opponent} doesn't have enough coins to accept.`, embeds: [], components: [] });
+                    return i.update({ content: `${opponent} n'a pas assez de pièces pour accepter.`, embeds: [], components: [] });
                 }
 
                 const deck = buildDeck();
@@ -83,7 +86,7 @@ module.exports = {
                 if (!challengerDebit || !opponentDebit) {
                     if (challengerDebit) await updateBalance(interaction.user.id, interaction.guild.id, bet);
                     if (opponentDebit) await updateBalance(opponent.id, interaction.guild.id, bet);
-                    return i.update({ content: 'One of the players no longer has enough coins. Challenge cancelled and bets refunded.', embeds: [], components: [] });
+                    return i.update({ content: 'L\'un des joueurs n\'a plus assez de pièces. Défi annulé et mises remboursées.', embeds: [], components: [] });
                 }
 
                 const challengerWallet2 = await getWallet(interaction.user.id, interaction.guild.id);
@@ -112,7 +115,7 @@ module.exports = {
 
             acceptCollector.on('end', (collected, reason) => {
                 if (reason === 'time' && collected.size === 0) {
-                    interaction.editReply({ content: `${opponent} didn't respond in time. Challenge cancelled.`, embeds: [], components: [] });
+                    interaction.editReply({ content: `${opponent} n'a pas répondu à temps. Défi annulé.`, embeds: [], components: [] });
                 }
             });
 
@@ -122,7 +125,7 @@ module.exports = {
         // vs dealer mode (original)
         const wallet = await getWallet(interaction.user.id, interaction.guild.id);
         if (wallet.balance < bet) {
-            return interaction.editReply({ content: `You don't have enough coins. Your balance is **${formatBalance(wallet.balance)}**.` });
+            return interaction.editReply({ content: `Tu n'as pas assez de pièces. Ton solde est de **${formatBalance(wallet.balance)}**.` });
         }
 
         await updateBalance(interaction.user.id, interaction.guild.id, -bet);

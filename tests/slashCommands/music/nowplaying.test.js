@@ -20,7 +20,7 @@ describe('nowplaying command', () => {
         await nowplaying.execute(interaction, client);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Nothing is playing') })
+            expect.objectContaining({ content: expect.stringContaining('Aucune musique n\'est en cours de lecture') })
         );
     });
 
@@ -62,7 +62,7 @@ describe('nowplaying command', () => {
         await nowplaying.execute(interaction, client);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Failed to fetch track info') })
+            expect.objectContaining({ content: expect.stringContaining('Impossible de récupérer les informations de la piste') })
         );
     });
 });

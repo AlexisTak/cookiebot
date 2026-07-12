@@ -17,14 +17,14 @@ describe('clearwarnings command', () => {
         jest.clearAllMocks();
     });
 
-    test('reports nothing to clear when there are no warnings', async () => {
+    test('reports nothing to clear when there are n\'a aucun avertissement', async () => {
         const interaction = makeInteraction();
         WarnSchema.deleteMany.mockResolvedValue({ deletedCount: 0 });
 
         await clearwarnings.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('no warnings to clear') })
+            expect.objectContaining({ content: expect.stringContaining('n\'a aucun avertissement à effacer') })
         );
     });
 
@@ -36,7 +36,7 @@ describe('clearwarnings command', () => {
 
         expect(WarnSchema.deleteMany).toHaveBeenCalledWith({ guildId: 'g1', userId: 'target1' });
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Cleared **3**') })
+            expect.objectContaining({ content: expect.stringContaining('**3** avertissements effacés') })
         );
     });
 });

@@ -40,7 +40,7 @@ describe('weather command', () => {
         await weather.execute(interaction);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: '❌ City not found.' })
+            expect.objectContaining({ content: '❌ Ville introuvable.' })
         );
     });
 
@@ -69,7 +69,7 @@ describe('weather command', () => {
         await weather.execute(interaction);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('found **2** locations'), components: expect.any(Array) })
+            expect.objectContaining({ content: expect.stringContaining('trouvé **2** lieux'), components: expect.any(Array) })
         );
     });
 
@@ -80,7 +80,7 @@ describe('weather command', () => {
         await weather.execute(interaction);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: '❌ Error fetching weather data.' })
+            expect.objectContaining({ content: '❌ Erreur lors de la récupération des données météo.' })
         );
     });
 
@@ -98,7 +98,7 @@ describe('weather command', () => {
         await interaction._collector.handlers.collect(i);
 
         expect(i.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('not for you') })
+            expect.objectContaining({ content: expect.stringContaining('ne t\'est pas destiné') })
         );
     });
 
@@ -141,7 +141,7 @@ describe('weather command', () => {
         interaction._collector.handlers.end(new Map());
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: '❌ Time expired.', components: [] })
+            expect.objectContaining({ content: '❌ Temps écoulé.', components: [] })
         );
     });
 });

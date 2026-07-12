@@ -48,7 +48,7 @@ describe('shop command', () => {
             await shop.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('shop is empty') })
+                expect.objectContaining({ content: expect.stringContaining('boutique est vide') })
             );
         });
 
@@ -65,18 +65,18 @@ describe('shop command', () => {
     });
 
     describe('buy', () => {
-        test('rejects when the item does not exist', async () => {
+        test('rejects when the item n\'existe pas', async () => {
             const interaction = makeInteraction({ sub: 'buy' });
             ShopSchema.findOne.mockResolvedValue(null);
 
             await shop.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('does not exist') })
+                expect.objectContaining({ content: expect.stringContaining('n\'existe pas') })
             );
         });
 
-        test('rejects when the item is already owned (inventory upsert filter excludes it)', async () => {
+        test('rejects when the item is possèdes déjàed (inventory upsert filter excludes it)', async () => {
             const interaction = makeInteraction({ sub: 'buy' });
             ShopSchema.findOne.mockResolvedValue({ itemId: 'item1', name: 'VIP', price: 500, type: 'badge' });
             InventorySchema.findOneAndUpdate.mockResolvedValue(null);
@@ -84,7 +84,7 @@ describe('shop command', () => {
             await shop.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('already own') })
+                expect.objectContaining({ content: expect.stringContaining('possèdes déjà') })
             );
             expect(updateBalance).not.toHaveBeenCalled();
         });
@@ -103,7 +103,7 @@ describe('shop command', () => {
                 { $pull: { items: { itemId: 'item1' } } }
             );
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining("don't have enough coins") })
+                expect.objectContaining({ content: expect.stringContaining("n'as pas assez de pièces") })
             );
         });
 
@@ -136,7 +136,7 @@ describe('shop command', () => {
                 { $pull: { items: { itemId: 'item1' } } }
             );
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('coins have been refunded') })
+                expect.objectContaining({ content: expect.stringContaining('pièces ont été remboursées') })
             );
         });
     });

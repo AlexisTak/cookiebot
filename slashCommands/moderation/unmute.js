@@ -6,13 +6,16 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('unmute')
         .setDescription('Unmute a member by removing the mute role.')
+        .setDescriptionLocalizations({ fr: 'Démute un membre en lui retirant le rôle de mute.' })
         .addUserOption(option =>
             option.setName('user')
                 .setDescription('The user to unmute')
+                .setDescriptionLocalizations({ fr: 'Le membre à démute' })
                 .setRequired(true))
         .addStringOption(option =>
             option.setName('reason')
                 .setDescription('Reason for the unmute')
+                .setDescriptionLocalizations({ fr: 'Raison du démute' })
                 .setRequired(false))
         .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers),
 
@@ -25,29 +28,29 @@ module.exports = {
         const reason = interaction.options.getString('reason') ?? 'No reason provided';
 
         if (!target) {
-            return interaction.editReply({ content: 'That user is not in this server.' });
+            return interaction.editReply({ content: 'Ce membre n\'est pas sur ce serveur.' });
         }
 
         const guildData = await getGuildConfig(interaction.guild.id);
 
         if (!guildData?.muteRoleId) {
-            return interaction.editReply({ content: 'No mute role set. Use `/setmuterole` first.' });
+            return interaction.editReply({ content: 'Aucun rôle de mute défini. Utilise d\'abord `/setmuterole`.' });
         }
 
         const muteRole = interaction.guild.roles.cache.get(guildData.muteRoleId);
 
         if (!muteRole) {
-            return interaction.editReply({ content: 'The configured mute role no longer exists. Use `/setmuterole` to set a new one.' });
+            return interaction.editReply({ content: 'Le rôle de mute configuré n\'existe plus. Utilise `/setmuterole` pour en définir un nouveau.' });
         }
 
         if (!target.roles.cache.has(muteRole.id)) {
-            return interaction.editReply({ content: 'That user is not muted.' });
+            return interaction.editReply({ content: 'Ce membre n\'est pas mute.' });
         }
 
         const [, modCase] = await Promise.all([
             target.roles.remove(muteRole, reason),
             createCase({ guildId: interaction.guild.id, type: 'unmute', userId: target.id, moderatorId: interaction.user.id, reason }),
         ]);
-        return interaction.editReply({ content: `Unmuted **${target.user.tag}** for \`${reason}\` | Case #${modCase.caseId}` });
+        return interaction.editReply({ content: `**${target.user.tag}** démute — raison : \`${reason}\` | Case #${modCase.caseId}` });
     },
 };

@@ -50,7 +50,7 @@ describe('blackjack command (vs dealer)', () => {
         await blackjack.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining("don't have enough coins") })
+            expect.objectContaining({ content: expect.stringContaining("n'as pas assez de pièces") })
         );
         expect(updateBalance).not.toHaveBeenCalled();
     });
@@ -109,7 +109,7 @@ describe('blackjack command (pvp)', () => {
         await blackjack.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: 'You cannot challenge a bot.' })
+            expect.objectContaining({ content: 'Tu ne peux pas défier un bot.' })
         );
     });
 
@@ -119,7 +119,7 @@ describe('blackjack command (pvp)', () => {
         await blackjack.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: 'You cannot challenge yourself.' })
+            expect.objectContaining({ content: 'Tu ne peux pas te défier toi-même.' })
         );
     });
 
@@ -130,7 +130,7 @@ describe('blackjack command (pvp)', () => {
         await blackjack.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining("don't have enough coins") })
+            expect.objectContaining({ content: expect.stringContaining("n'as pas assez de pièces") })
         );
     });
 

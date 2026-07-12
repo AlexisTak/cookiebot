@@ -30,7 +30,7 @@ describe('hangman command', () => {
         await hangman.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('already have an active Hangman game') })
+            expect.objectContaining({ content: expect.stringContaining('as déjà une partie du pendu en cours') })
         );
         expect(HangmanGame.create).not.toHaveBeenCalled();
     });

@@ -36,7 +36,7 @@ describe('case command', () => {
             await caseCmd.execute(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('No case #99 found') })
+                expect.objectContaining({ content: expect.stringContaining('Aucune sanction n°99') })
             );
         });
 
@@ -62,7 +62,7 @@ describe('case command', () => {
             await caseCmd.execute(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('No cases found') })
+                expect.objectContaining({ content: expect.stringContaining('Aucune sanction trouvée') })
             );
         });
 
@@ -89,7 +89,7 @@ describe('case command', () => {
             await caseCmd.execute(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('No case #99 found') })
+                expect.objectContaining({ content: expect.stringContaining('Aucune sanction n°99') })
             );
         });
 
@@ -100,7 +100,7 @@ describe('case command', () => {
             await caseCmd.execute(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('Deleted case #1') })
+                expect.objectContaining({ content: expect.stringContaining('Sanction n°1 supprimée') })
             );
         });
     });

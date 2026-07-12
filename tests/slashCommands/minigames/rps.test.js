@@ -42,7 +42,7 @@ describe('rps command', () => {
             await rps.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining("don't have enough credits") })
+                expect.objectContaining({ content: expect.stringContaining("n'as pas assez de crédits") })
             );
         });
 
@@ -93,7 +93,7 @@ describe('rps command', () => {
             await rps.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: 'You cannot challenge a bot.' })
+                expect.objectContaining({ content: 'Tu ne peux pas défier un bot.' })
             );
         });
 
@@ -103,7 +103,7 @@ describe('rps command', () => {
             await rps.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: 'You cannot challenge yourself.' })
+                expect.objectContaining({ content: 'Tu ne peux pas te défier toi-même.' })
             );
         });
 
@@ -114,7 +114,7 @@ describe('rps command', () => {
             await rps.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining("don't have enough credits") })
+                expect.objectContaining({ content: expect.stringContaining("n'as pas assez de crédits") })
             );
         });
 

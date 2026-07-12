@@ -9,23 +9,29 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('autorole')
         .setDescription('Manage the role automatically assigned to new members.')
+        .setDescriptionLocalizations({ fr: 'Gère le rôle attribué automatiquement aux nouveaux membres.' })
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
         .addSubcommand(sub =>
             sub.setName('set')
                 .setDescription('Set the role to assign to every new member on join.')
+                .setDescriptionLocalizations({ fr: 'Définit le rôle à attribuer à chaque nouveau membre à son arrivée.' })
                 .addRoleOption(o =>
                     o.setName('role')
                         .setDescription('Role to auto-assign.')
+                        .setDescriptionLocalizations({ fr: 'Rôle à attribuer automatiquement.' })
                         .setRequired(true)))
         .addSubcommand(sub =>
             sub.setName('remove')
-                .setDescription('Disable autorole (stop assigning a role on join).'))
+                .setDescription('Disable autorole (stop assigning a role on join).')
+                .setDescriptionLocalizations({ fr: 'Désactive l\'autorôle (n\'attribue plus de rôle à l\'arrivée).' }))
         .addSubcommand(sub =>
             sub.setName('sync')
-                .setDescription('Give the autorole to members who joined before it was configured.'))
+                .setDescription('Give the autorole to members who joined before it was configured.')
+                .setDescriptionLocalizations({ fr: 'Attribue l\'autorôle aux membres arrivés avant sa configuration.' }))
         .addSubcommand(sub =>
             sub.setName('view')
-                .setDescription('Show the current autorole setting.')),
+                .setDescription('Show the current autorole setting.')
+                .setDescriptionLocalizations({ fr: 'Affiche le réglage actuel de l\'autorôle.' })),
 
     permissions: PermissionFlagsBits.ManageGuild,
 
@@ -39,36 +45,36 @@ module.exports = {
             const role = interaction.options.getRole('role');
 
             if (role.managed) {
-                return interaction.editReply({ content: 'Bot-managed roles cannot be used as the autorole.' });
+                return interaction.editReply({ content: 'Un rôle géré par un bot ne peut pas servir d\'autorôle.' });
             }
             if (role.id === guild.id) {
-                return interaction.editReply({ content: 'The @everyone role cannot be used as the autorole.' });
+                return interaction.editReply({ content: 'Le rôle @everyone ne peut pas servir d\'autorôle.' });
             }
             if (guild.members.me.roles.highest.position <= role.position) {
-                return interaction.editReply({ content: `I can't assign ${role} — it's higher than or equal to my highest role.` });
+                return interaction.editReply({ content: `Je ne peux pas attribuer ${role} — il est égal ou supérieur à mon rôle le plus élevé.` });
             }
             if (!memberOutranks(interaction.member, role)) {
-                return interaction.editReply({ content: `You can't set ${role} as the autorole — it is at or above your highest role.` });
+                return interaction.editReply({ content: `Tu ne peux pas définir ${role} comme autorôle — il est égal ou supérieur à ton rôle le plus élevé.` });
             }
 
             await updateGuildConfig(guild.id, { autoroleId: role.id });
-            return interaction.editReply({ content: `Autorole set to ${role}. New members will receive it on join.` });
+            return interaction.editReply({ content: `Autorôle défini sur ${role}. Les nouveaux membres le recevront à leur arrivée.` });
         }
 
         if (sub === 'remove') {
             await updateGuildConfig(guild.id, { autoroleId: null });
-            return interaction.editReply({ content: 'Autorole has been disabled.' });
+            return interaction.editReply({ content: 'L\'autorôle a été désactivé.' });
         }
 
         if (sub === 'sync') {
             const config = await getGuildConfig(guild.id);
             if (!config?.autoroleId) {
-                return interaction.editReply({ content: 'No autorole is set. Use `/autorole set` to configure one.' });
+                return interaction.editReply({ content: 'Aucun autorôle défini. Utilise `/autorole set` pour en configurer un.' });
             }
 
             const role = guild.roles.cache.get(config.autoroleId);
             if (!role) {
-                return interaction.editReply({ content: 'The configured autorole no longer exists. Set a new one with `/autorole set`.' });
+                return interaction.editReply({ content: 'L\'autorôle configuré n\'existe plus. Définis-en un nouveau avec `/autorole set`.' });
             }
 
             const members = await guild.members.fetch();
@@ -104,7 +110,7 @@ module.exports = {
             return interaction.editReply({
                 content: role
                     ? `Current autorole: ${role}`
-                    : 'No autorole is set. Use `/autorole set` to configure one.',
+                    : 'Aucun autorôle défini. Utilise `/autorole set` pour en configurer un.',
             });
         }
     },

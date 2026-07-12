@@ -28,7 +28,7 @@ describe('toggleleveling command', () => {
         // save() writes the document directly, so the cached snapshot must be dropped explicitly.
         expect(invalidateGuildConfig).toHaveBeenCalledWith('g1');
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Enabled') })
+            expect.objectContaining({ content: expect.stringContaining('activé') })
         );
     });
 
@@ -41,7 +41,7 @@ describe('toggleleveling command', () => {
 
         expect(guildData.levelingEnabled).toBe(false);
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Disabled') })
+            expect.objectContaining({ content: expect.stringContaining('désactivé') })
         );
     });
 });

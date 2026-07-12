@@ -9,47 +9,64 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('shopmanage')
         .setDescription('Manage the server shop.')
+        .setDescriptionLocalizations({ fr: 'Gère la boutique du serveur.' })
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
         .addSubcommand(sub =>
             sub.setName('add')
                 .setDescription('Add an item to the shop')
+                .setDescriptionLocalizations({ fr: 'Ajoute un article à la boutique' })
                 .addStringOption(opt =>
-                    opt.setName('name').setDescription('Item name').setRequired(true))
+                    opt.setName('name').setDescription('Item name')
+.setDescriptionLocalizations({ fr: 'Nom de l\'article' }).setRequired(true))
                 .addIntegerOption(opt =>
-                    opt.setName('price').setDescription('Price in coins').setRequired(true).setMinValue(1))
+                    opt.setName('price').setDescription('Price in coins')
+.setDescriptionLocalizations({ fr: 'Prix en pièces' }).setRequired(true).setMinValue(1))
                 .addStringOption(opt =>
-                    opt.setName('type').setDescription('Item type').setRequired(true)
+                    opt.setName('type').setDescription('Item type')
+.setDescriptionLocalizations({ fr: 'Type d\'article' }).setRequired(true)
                         .addChoices(
                             { name: 'Role (grants a Discord role)', value: 'role' },
                             { name: 'Badge (emoji shown on /profile)', value: 'badge' },
                         ))
                 .addStringOption(opt =>
-                    opt.setName('description').setDescription('Short description shown in the shop').setRequired(false))
+                    opt.setName('description').setDescription('Short description shown in the shop')
+.setDescriptionLocalizations({ fr: 'Description courte affichée en boutique' }).setRequired(false))
                 .addRoleOption(opt =>
-                    opt.setName('role').setDescription('Role to grant (required for type: role)').setRequired(false))
+                    opt.setName('role').setDescription('Role to grant (required for type: role)')
+.setDescriptionLocalizations({ fr: 'Rôle à accorder (obligatoire pour le type : role)' }).setRequired(false))
                 .addStringOption(opt =>
-                    opt.setName('emoji').setDescription('Emoji to display (required for type: badge)').setRequired(false)))
+                    opt.setName('emoji').setDescription('Emoji to display (required for type: badge)')
+.setDescriptionLocalizations({ fr: 'Émoji à afficher (obligatoire pour le type : badge)' }).setRequired(false)))
         .addSubcommand(sub =>
             sub.setName('remove')
                 .setDescription('Remove an item from the shop')
+                .setDescriptionLocalizations({ fr: 'Retire un article de la boutique' })
                 .addStringOption(opt =>
-                    opt.setName('item').setDescription('Item to remove').setRequired(true).setAutocomplete(true)))
+                    opt.setName('item').setDescription('Item to remove')
+.setDescriptionLocalizations({ fr: 'Article à retirer' }).setRequired(true).setAutocomplete(true)))
         .addSubcommand(sub =>
             sub.setName('edit')
                 .setDescription('Edit an existing shop item')
+                .setDescriptionLocalizations({ fr: 'Modifie un article existant de la boutique' })
                 .addStringOption(opt =>
-                    opt.setName('item').setDescription('Item to edit').setRequired(true).setAutocomplete(true))
+                    opt.setName('item').setDescription('Item to edit')
+.setDescriptionLocalizations({ fr: 'Article à modifier' }).setRequired(true).setAutocomplete(true))
                 .addStringOption(opt =>
-                    opt.setName('name').setDescription('New name').setRequired(false))
+                    opt.setName('name').setDescription('New name')
+.setDescriptionLocalizations({ fr: 'Nouveau nom' }).setRequired(false))
                 .addIntegerOption(opt =>
-                    opt.setName('price').setDescription('New price').setRequired(false).setMinValue(1))
+                    opt.setName('price').setDescription('New price')
+.setDescriptionLocalizations({ fr: 'Nouveau prix' }).setRequired(false).setMinValue(1))
                 .addStringOption(opt =>
-                    opt.setName('description').setDescription('New description').setRequired(false))
+                    opt.setName('description').setDescription('New description')
+.setDescriptionLocalizations({ fr: 'Nouvelle description' }).setRequired(false))
                 .addBooleanOption(opt =>
-                    opt.setName('enabled').setDescription('Show/hide item in the shop').setRequired(false)))
+                    opt.setName('enabled').setDescription('Show/hide item in the shop')
+.setDescriptionLocalizations({ fr: 'Affiche ou masque un article de la boutique' }).setRequired(false)))
         .addSubcommand(sub =>
             sub.setName('list')
-                .setDescription('List all shop items including hidden ones')),
+                .setDescription('List all shop items including hidden ones')
+                .setDescriptionLocalizations({ fr: 'Liste tous les articles de la boutique, y compris les masqués' })),
 
     async autocomplete(interaction) {
         const focused = interaction.options.getFocused().toLowerCase();
@@ -75,16 +92,16 @@ module.exports = {
             const emoji = interaction.options.getString('emoji');
 
             if (type === 'role' && !role) {
-                return interaction.editReply({ content: 'You must provide a **role** for type `role`.' });
+                return interaction.editReply({ content: 'Tu dois fournir un **rôle** pour le type `role`.' });
             }
             if (type === 'badge' && !emoji) {
-                return interaction.editReply({ content: 'You must provide an **emoji** for type `badge`.' });
+                return interaction.editReply({ content: 'Tu dois fournir un **émoji** pour le type `badge`.' });
             }
 
             // Prevent duplicate names per guild
             const existing = await ShopSchema.findOne({ guildId: interaction.guild.id, name: { $regex: `^${escapeRegex(name)}$`, $options: 'i' } });
             if (existing) {
-                return interaction.editReply({ content: `An item named **${name}** already exists in the shop.` });
+                return interaction.editReply({ content: `Un article nommé **${name}** existe déjà en boutique.` });
             }
 
             await ShopSchema.create({
@@ -98,21 +115,21 @@ module.exports = {
                 emoji: emoji ?? null,
             });
 
-            return interaction.editReply({ content: `✅ Added **${name}** (${type}) for ${formatBalance(price)} coins.` });
+            return interaction.editReply({ content: `✅ **${name}** (${type}) ajouté pour ${formatBalance(price)} pièces.` });
         }
 
         if (sub === 'remove') {
             const itemId = interaction.options.getString('item');
             const item = await ShopSchema.findOneAndDelete({ itemId, guildId: interaction.guild.id });
-            if (!item) return interaction.editReply({ content: 'Item not found.' });
+            if (!item) return interaction.editReply({ content: 'Article introuvable.' });
 
-            return interaction.editReply({ content: `✅ Removed **${item.name}** from the shop. Existing owners keep their item.` });
+            return interaction.editReply({ content: `✅ **${item.name}** retiré de la boutique. Les possesseurs actuels le conservent.` });
         }
 
         if (sub === 'edit') {
             const itemId = interaction.options.getString('item');
             const item = await ShopSchema.findOne({ itemId, guildId: interaction.guild.id });
-            if (!item) return interaction.editReply({ content: 'Item not found.' });
+            if (!item) return interaction.editReply({ content: 'Article introuvable.' });
 
             const name = interaction.options.getString('name');
             const price = interaction.options.getInteger('price');
@@ -125,12 +142,12 @@ module.exports = {
             if (enabled !== null) item.enabled = enabled;
 
             await item.save();
-            return interaction.editReply({ content: `✅ Updated **${item.name}**.` });
+            return interaction.editReply({ content: `✅ **${item.name}** mis à jour.` });
         }
 
         if (sub === 'list') {
             const items = await ShopSchema.find({ guildId: interaction.guild.id });
-            if (!items.length) return interaction.editReply({ content: 'No items in the shop yet.' });
+            if (!items.length) return interaction.editReply({ content: 'Aucun article en boutique pour l\'instant.' });
 
             const lines = items.map(i => {
                 const status = i.enabled ? '🟢' : '🔴';
@@ -139,10 +156,10 @@ module.exports = {
             });
 
             const embed = new EmbedBuilder()
-                .setTitle('Shop Items')
+                .setTitle('Articles de la boutique')
                 .setDescription(lines.join('\n'))
                 .setColor(Math.floor(Math.random() * 0xFFFFFF))
-                .setFooter({ text: '🟢 visible  🔴 hidden' });
+                .setFooter({ text: '🟢 visible  🔴 masqué' });
 
             return interaction.editReply({ embeds: [embed] });
         }

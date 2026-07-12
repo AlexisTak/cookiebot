@@ -124,9 +124,9 @@ async function startLockdown(guild, guildData, { auto = false, triggeredBy = nul
 
     const embed = new EmbedBuilder()
         .setColor(0xED4245)
-        .setTitle('🔒 Raid Lockdown Active')
+        .setTitle('🔒 Confinement anti-raid actif')
         .setDescription(
-            `New members will be assigned ${role} and blocked from the server until the lockdown is lifted.\n\n` +
+            `Les nouveaux membres recevront ${role} et seront bloqués jusqu'à la levée du confinement.\n\n` +
             `**Trigger:** ${triggerText}\n\n` +
             `Use \`/antiraid unlock\` to end the lockdown — it will automatically release all quarantined members and post a summary. ` +
             `Ban or kick obvious raiders before unlocking if needed.`
@@ -183,7 +183,7 @@ async function endLockdown(guild, guildData, { by = null } = {}) {
 
         const embed = new EmbedBuilder()
             .setColor(randomColor())
-            .setTitle('🔓 Raid Lockdown Lifted')
+            .setTitle('🔓 Confinement anti-raid levé')
             .setDescription(description)
             .setTimestamp();
 

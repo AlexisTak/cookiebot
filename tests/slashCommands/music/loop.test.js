@@ -24,7 +24,7 @@ describe('loop command', () => {
         await loop.execute(interaction, client);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: 'Nothing is playing right now.' })
+            expect.objectContaining({ content: 'Aucune musique n\'est en cours de lecture.' })
         );
     });
 
@@ -48,7 +48,7 @@ describe('loop command', () => {
 
         await expect(loop.execute(interaction, client)).resolves.not.toThrow();
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Failed to set loop mode') })
+            expect.objectContaining({ content: expect.stringContaining('Impossible de définir le mode de répétition') })
         );
     });
 

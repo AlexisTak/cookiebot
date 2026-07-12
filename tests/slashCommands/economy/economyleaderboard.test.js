@@ -31,7 +31,7 @@ describe('economyleaderboard command', () => {
         await economyleaderboard.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('No one has any credits yet') })
+            expect.objectContaining({ content: expect.stringContaining('Personne n\'a encore de crédits') })
         );
     });
 

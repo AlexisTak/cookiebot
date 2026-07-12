@@ -59,7 +59,7 @@ describe('coinflip command', () => {
             await coinflip.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('need to pick heads or tails') })
+                expect.objectContaining({ content: expect.stringContaining('dois choisir pile ou face') })
             );
         });
 
@@ -72,7 +72,7 @@ describe('coinflip command', () => {
             await coinflip.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining("don't have enough credits") })
+                expect.objectContaining({ content: expect.stringContaining("n'as pas assez de crédits") })
             );
         });
 
@@ -104,7 +104,7 @@ describe('coinflip command', () => {
             await coinflip.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: 'You cannot challenge a bot.' })
+                expect.objectContaining({ content: 'Tu ne peux pas défier un bot.' })
             );
         });
 
@@ -114,7 +114,7 @@ describe('coinflip command', () => {
             await coinflip.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: 'You cannot challenge yourself.' })
+                expect.objectContaining({ content: 'Tu ne peux pas te défier toi-même.' })
             );
         });
 
@@ -124,7 +124,7 @@ describe('coinflip command', () => {
             await coinflip.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('must set a bet') })
+                expect.objectContaining({ content: expect.stringContaining('dois fixer une mise') })
             );
         });
 
@@ -135,7 +135,7 @@ describe('coinflip command', () => {
             await coinflip.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining("don't have enough credits") })
+                expect.objectContaining({ content: expect.stringContaining("n'as pas assez de crédits") })
             );
         });
 
@@ -178,7 +178,7 @@ describe('coinflip command', () => {
 
             expect(updateBalance).toHaveBeenCalledWith('user1', 'g1', 100);
             expect(i.update).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('Game cancelled and bets refunded') })
+                expect.objectContaining({ content: expect.stringContaining('Partie annulée et mises remboursées') })
             );
         });
 

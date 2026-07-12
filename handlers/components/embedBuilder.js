@@ -24,18 +24,18 @@ async function handleMainModal(interaction) {
     const row = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
             .setCustomId(fieldsCustomId)
-            .setLabel('Add Fields (optional)')
+            .setLabel('Ajouter des champs (facultatif)')
             .setStyle(ButtonStyle.Secondary)
             .setEmoji('📋'),
         new ButtonBuilder()
             .setCustomId('embed_post_now')
-            .setLabel('Post Without Fields')
+            .setLabel('Publier sans champs')
             .setStyle(ButtonStyle.Primary)
             .setEmoji('✅'),
     );
 
     return interaction.reply({
-        content: '**Step 2 — Fields (optional)**\nClick **Add Fields** to add up to 5 inline or full-width fields, or **Post Without Fields** to send the embed now.',
+        content: '**Étape 2 — Champs (facultatif)**\nClique sur **Ajouter des champs** pour en ajouter jusqu\'à 5, en ligne ou pleine largeur, ou sur **Publier sans champs** pour envoyer l\'embed maintenant.',
         components: [row],
         flags: MessageFlags.Ephemeral,
     });
@@ -69,7 +69,7 @@ async function handleFieldsModal(interaction) {
 
     const draftKey = interaction.user.id;
     const draft = interaction.client.embedDrafts?.get(draftKey);
-    if (!draft) return interaction.editReply({ content: 'Your embed draft expired. Please run `/embed create` again.', components: [] });
+    if (!draft) return interaction.editReply({ content: 'Ton brouillon d\'embed a expiré. Relance `/embed create`.', components: [] });
 
     interaction.client.embedDrafts.delete(draftKey);
 
@@ -82,23 +82,23 @@ async function handleFieldsModal(interaction) {
     if (isEdit) {
         const channel = await interaction.guild.channels.fetch(parts[2]).catch(() => null);
         const message = await channel?.messages.fetch(parts[3]).catch(() => null);
-        if (!message) return interaction.editReply({ content: 'Could not find the original message.', components: [] });
+        if (!message) return interaction.editReply({ content: 'Message d\'origine introuvable.', components: [] });
         try {
             await message.edit({ embeds: [embed] });
         } catch (err) {
             logger.error('message.edit failed:', err);
-            return interaction.editReply({ content: 'Failed to edit the message. Check my permissions in that channel.', components: [] });
+            return interaction.editReply({ content: 'Impossible de modifier le message. Vérifie mes permissions dans ce salon.', components: [] });
         }
-        return interaction.editReply({ content: 'Embed updated.', components: [] });
+        return interaction.editReply({ content: 'Embed mis à jour.', components: [] });
     } else {
         const channel = await interaction.guild.channels.fetch(parts[2]).catch(() => null);
-        if (!channel) return interaction.editReply({ content: 'Could not find the target channel.', components: [] });
+        if (!channel) return interaction.editReply({ content: 'Salon cible introuvable.', components: [] });
         try {
             const sent = await channel.send({ embeds: [embed] });
-            return interaction.editReply({ content: `Embed posted in ${channel}. Message ID: \`${sent.id}\``, components: [] });
+            return interaction.editReply({ content: `Embed publié dans ${channel}. Identifiant du message : \`${sent.id}\``, components: [] });
         } catch (err) {
             logger.error('channel.send failed:', err);
-            return interaction.editReply({ content: 'Failed to post the embed. Check my permissions in that channel.', components: [] });
+            return interaction.editReply({ content: 'Impossible de publier l\'embed. Vérifie mes permissions dans ce salon.', components: [] });
         }
     }
 }
@@ -109,7 +109,7 @@ async function handlePostNow(interaction) {
     const { buildEmbed } = require('../../slashCommands/utility/embed');
 
     const draft = interaction.client.embedDrafts?.get(interaction.user.id);
-    if (!draft) return interaction.editReply({ content: 'Your embed draft expired. Please run `/embed create` again.', components: [] });
+    if (!draft) return interaction.editReply({ content: 'Ton brouillon d\'embed a expiré. Relance `/embed create`.', components: [] });
 
     interaction.client.embedDrafts.delete(interaction.user.id);
 
@@ -121,23 +121,23 @@ async function handlePostNow(interaction) {
     if (isEdit) {
         const channel = await interaction.guild.channels.fetch(parts[1]).catch(() => null);
         const message = await channel?.messages.fetch(parts[2]).catch(() => null);
-        if (!message) return interaction.editReply({ content: 'Could not find the original message.', components: [] });
+        if (!message) return interaction.editReply({ content: 'Message d\'origine introuvable.', components: [] });
         try {
             await message.edit({ embeds: [embed] });
         } catch (err) {
             logger.error('message.edit failed:', err);
-            return interaction.editReply({ content: 'Failed to edit the message. Check my permissions in that channel.', components: [] });
+            return interaction.editReply({ content: 'Impossible de modifier le message. Vérifie mes permissions dans ce salon.', components: [] });
         }
-        return interaction.editReply({ content: 'Embed updated.', components: [] });
+        return interaction.editReply({ content: 'Embed mis à jour.', components: [] });
     } else {
         const channel = await interaction.guild.channels.fetch(parts[1]).catch(() => null);
-        if (!channel) return interaction.editReply({ content: 'Could not find the target channel.', components: [] });
+        if (!channel) return interaction.editReply({ content: 'Salon cible introuvable.', components: [] });
         try {
             const sent = await channel.send({ embeds: [embed] });
-            return interaction.editReply({ content: `Embed posted in ${channel}. Message ID: \`${sent.id}\``, components: [] });
+            return interaction.editReply({ content: `Embed publié dans ${channel}. Identifiant du message : \`${sent.id}\``, components: [] });
         } catch (err) {
             logger.error('channel.send failed:', err);
-            return interaction.editReply({ content: 'Failed to post the embed. Check my permissions in that channel.', components: [] });
+            return interaction.editReply({ content: 'Impossible de publier l\'embed. Vérifie mes permissions dans ce salon.', components: [] });
         }
     }
 }

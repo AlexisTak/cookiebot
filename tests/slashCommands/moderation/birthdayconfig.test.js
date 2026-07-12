@@ -54,7 +54,7 @@ describe('birthdayconfig command', () => {
             birthdayRoleId: null,
         });
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: 'Birthday announcements have been disabled.' })
+            expect.objectContaining({ content: 'Les annonces d\'anniversaire ont été désactivées.' })
         );
     });
 });

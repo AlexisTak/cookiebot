@@ -89,13 +89,14 @@ function buildRow(pageIndex, totalPages) {
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('lyrics')
-        .setDescription('Show lyrics for the currently playing song.'),
+        .setDescription('Show lyrics for the currently playing song.')
+        .setDescriptionLocalizations({ fr: 'Affiche les paroles de la musique en cours de lecture.' }),
 
     async execute(interaction, client) {
         const player = client.lavalink.getPlayer(interaction.guild.id);
 
         if (!player || !player.queue.current) {
-            return interaction.reply({ content: '❌ Nothing is playing right now.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({ content: '❌ Aucune musique n\'est en cours de lecture.', flags: MessageFlags.Ephemeral });
         }
 
         await interaction.deferReply();
@@ -105,7 +106,7 @@ module.exports = {
             const plainLyrics = await fetchLyrics(track.info.title, track.info.author);
 
             if (!plainLyrics) {
-                return interaction.editReply({ content: `❌ Couldn't find lyrics for **${track.info.title}**.` });
+                return interaction.editReply({ content: `❌ Paroles introuvables pour **${track.info.title}**.` });
             }
 
             const pages = splitLyrics(plainLyrics);
@@ -141,7 +142,7 @@ module.exports = {
             });
         } catch (error) {
             logger.error('Error fetching lyrics:', error);
-            await interaction.editReply({ content: '❌ Failed to fetch lyrics. Please try again.' }).catch(() => {});
+            await interaction.editReply({ content: '❌ Impossible de récupérer les paroles. Réessaie.' }).catch(() => {});
         }
     },
 };

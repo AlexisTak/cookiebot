@@ -7,6 +7,7 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('database')
         .setDescription('Shows the current size and statistics of the MongoDB database.')
+        .setDescriptionLocalizations({ fr: 'Affiche la taille actuelle et les statistiques de la base de données MongoDB.' })
         .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
 
     permissions: PermissionFlagsBits.Administrator,
@@ -16,7 +17,7 @@ module.exports = {
 
         try {
             if (mongoose.connection.readyState !== 1) {
-                return interaction.editReply({ content: 'The bot is not currently connected to the database.', flags: MessageFlags.Ephemeral });
+                return interaction.editReply({ content: 'Le bot n\'est pas connecté à la base de données.', flags: MessageFlags.Ephemeral });
             }
 
             const stats = await mongoose.connection.db.stats();
@@ -25,7 +26,7 @@ module.exports = {
             const storageSizeMB = (stats.storageSize / (1024 * 1024)).toFixed(2);
 
             const embed = new EmbedBuilder()
-                .setTitle('📊 Database Storage Stats')
+                .setTitle('📊 Statistiques de la base de données')
                 .setColor(Math.floor(Math.random() * 0xFFFFFF))
                 .addFields(
                     { name: '🗄️ Database Name', value: `\`${stats.db}\``, inline: true },
@@ -41,7 +42,7 @@ module.exports = {
 
         } catch (error) {
             logger.error('Error:', error);
-            await interaction.editReply({ content: 'An error occurred while fetching database statistics.', flags: MessageFlags.Ephemeral });
+            await interaction.editReply({ content: 'Une erreur est survenue lors de la récupération des statistiques de la base de données.', flags: MessageFlags.Ephemeral });
         }
     },
 };

@@ -20,7 +20,7 @@ describe('pause command', () => {
         await pause.execute(interaction, client);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: 'Nothing is playing right now.' })
+            expect.objectContaining({ content: 'Aucune musique n\'est en cours de lecture.' })
         );
     });
 
@@ -31,18 +31,18 @@ describe('pause command', () => {
         await pause.execute(interaction, client);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: 'Nothing is playing right now.' })
+            expect.objectContaining({ content: 'Aucune musique n\'est en cours de lecture.' })
         );
     });
 
-    test('rejects when already paused', async () => {
+    test('rejects when déjà en pause', async () => {
         const interaction = makeInteraction();
         const client = makeClient({ playing: true, paused: true });
 
         await pause.execute(interaction, client);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('already paused') })
+            expect.objectContaining({ content: expect.stringContaining('déjà en pause') })
         );
     });
 
@@ -66,7 +66,7 @@ describe('pause command', () => {
 
         await expect(pause.execute(interaction, client)).resolves.not.toThrow();
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Failed to pause') })
+            expect.objectContaining({ content: expect.stringContaining('Impossible de mettre en pause') })
         );
     });
 

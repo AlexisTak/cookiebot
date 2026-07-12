@@ -34,9 +34,11 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('trivia')
         .setDescription('Answer a trivia question and earn coins.')
+        .setDescriptionLocalizations({ fr: 'Réponds à une question de culture générale et gagne des pièces.' })
         .addStringOption(opt =>
             opt.setName('difficulty')
                 .setDescription('Question difficulty (default: random)')
+                .setDescriptionLocalizations({ fr: 'Difficulté de la question (aléatoire par défaut)' })
                 .setRequired(false)
                 .addChoices(
                     { name: 'Easy (50 coins)', value: 'easy' },
@@ -58,7 +60,7 @@ module.exports = {
             if (res.data.response_code !== 0 || !res.data.results?.length) throw new Error();
             data = res.data.results[0];
         } catch {
-            return interaction.editReply({ content: 'Could not fetch a trivia question. Try again in a moment.' });
+            return interaction.editReply({ content: 'Impossible de récupérer une question. Réessaie dans un instant.' });
         }
 
         const question = decode(data.question);
@@ -80,7 +82,7 @@ module.exports = {
         );
 
         const embed = new EmbedBuilder()
-            .setTitle('Trivia')
+            .setTitle('Culture générale')
             .setDescription(`**${question}**`)
             .addFields(
                 { name: 'Category', value: category, inline: true },
@@ -88,7 +90,7 @@ module.exports = {
                 { name: 'Reward', value: `${formatBalance(reward)} coins`, inline: true },
             )
             .setColor(Math.floor(Math.random() * 0xFFFFFF))
-            .setFooter({ text: `You have ${TIMEOUT_MS / 1000} seconds to answer` });
+            .setFooter({ text: `Tu as ${TIMEOUT_MS / 1000} secondes pour répondre` });
 
         const response = await interaction.editReply({ embeds: [embed], components: [row] });
 
@@ -97,7 +99,7 @@ module.exports = {
             time: TIMEOUT_MS,
             filter: async (i) => {
                 if (i.user.id !== interaction.user.id) {
-                    await i.reply({ content: 'This is not your trivia question!', ephemeral: true });
+                    await i.reply({ content: 'Cette question ne t\'est pas destinée !', ephemeral: true });
                     return false;
                 }
                 return true;
@@ -159,7 +161,7 @@ module.exports = {
                     embeds: [
                         new EmbedBuilder()
                             .setTitle('Time\'s up!')
-                            .setDescription(`**${question}**\n\n⏰ You ran out of time. The correct answer was **${correct}**.`)
+                            .setDescription(`**${question}**\n\n⏰ Temps écoulé. La bonne réponse était **${correct}**.`)
                             .addFields(
                                 { name: 'Category', value: category, inline: true },
                                 { name: 'Difficulty', value: diff.charAt(0).toUpperCase() + diff.slice(1), inline: true },

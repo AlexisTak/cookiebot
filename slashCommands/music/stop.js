@@ -6,7 +6,8 @@ const logger = log.scope('stop');
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('stop')
-        .setDescription('Stop playback and clear the queue.'),
+        .setDescription('Stop playback and clear the queue.')
+        .setDescriptionLocalizations({ fr: 'Arrête la lecture et vide la file d\'attente.' }),
 
     async execute(interaction, client) {
         const blocker = voiceBlocker(interaction);
@@ -17,7 +18,7 @@ module.exports = {
         const player = client.lavalink.getPlayer(interaction.guild.id);
 
         if (!player) {
-            return interaction.reply({ content: 'Nothing is playing right now.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({ content: 'Aucune musique n\'est en cours de lecture.', flags: MessageFlags.Ephemeral });
         }
 
         try {
@@ -32,7 +33,7 @@ module.exports = {
             await interaction.reply({ embeds: [embed] });
         } catch (error) {
             logger.error('Lavalink error:', error);
-            await interaction.reply({ content: 'Failed to stop playback. Please try again.', flags: MessageFlags.Ephemeral }).catch(() => {});
+            await interaction.reply({ content: 'Impossible d\'arrêter la lecture. Réessaie.', flags: MessageFlags.Ephemeral }).catch(() => {});
         }
     },
 };

@@ -5,8 +5,10 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('8ball')
         .setDescription('Ask a question and let 8ball decide the answer')
+        .setDescriptionLocalizations({ fr: 'Pose une question et laisse la boule magique décider' })
         .addStringOption(option =>
-            option.setName('question').setDescription('Enter a question').setRequired(true)),
+            option.setName('question').setDescription('Enter a question')
+.setDescriptionLocalizations({ fr: 'Saisis une question' }).setRequired(true)),
 
     async execute(interaction) {
         const randomMessage = eightball[Math.floor(Math.random() * eightball.length)];
@@ -14,7 +16,7 @@ module.exports = {
 
         const embed = new EmbedBuilder()
             .setColor(Math.floor(Math.random() * 0xFFFFFF))
-            .setFooter({ text: `Requested by ${interaction.user.tag}` })
+            .setFooter({ text: `Demandé par ${interaction.user.tag}` })
             .setTimestamp()
             .setTitle('🎱 ' + question)
             .setDescription(randomMessage);

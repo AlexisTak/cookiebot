@@ -50,7 +50,7 @@ export default function DashboardTopbar({ userId, username, avatar, guild }: Pro
             All servers
           </Link>
         ) : (
-          <span className={STYLES.title}>Your Servers</span>
+          <span className={STYLES.title}>Tes serveurs</span>
         )}
         {guild && (
           <>

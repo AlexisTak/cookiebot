@@ -34,7 +34,7 @@ describe('starboard command', () => {
 
         expect(updateGuildConfig).toHaveBeenCalledWith('g1', { starboardChannelId: 'c1', starboardEnabled: true });
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Starboard enabled') })
+            expect.objectContaining({ content: expect.stringContaining('Salon des favoris activé') })
         );
     });
 
@@ -53,7 +53,7 @@ describe('starboard command', () => {
 
         expect(updateGuildConfig).toHaveBeenCalledWith('g1', { starboardThreshold: 5 });
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('**5** reactions') })
+            expect.objectContaining({ content: expect.stringContaining('**5** réactions') })
         );
     });
 
@@ -69,7 +69,7 @@ describe('starboard command', () => {
         // save() writes the document directly, so the cached snapshot must be dropped explicitly.
         expect(invalidateGuildConfig).toHaveBeenCalledWith('g1');
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Disabled') })
+            expect.objectContaining({ content: expect.stringContaining('désactivé') })
         );
     });
 
@@ -82,7 +82,7 @@ describe('starboard command', () => {
 
         expect(guildData.starboardEnabled).toBe(true);
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Enabled') })
+            expect.objectContaining({ content: expect.stringContaining('activé') })
         );
     });
 

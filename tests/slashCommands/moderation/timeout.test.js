@@ -42,11 +42,11 @@ describe('timeout command', () => {
         await timeout.execute(interaction);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: 'That user is not in this server.' })
+            expect.objectContaining({ content: 'Ce membre n\'est pas sur ce serveur.' })
         );
     });
 
-    test('rejects when the target has an equal or higher role than the moderator', async () => {
+    test('rejects when the target has an rôle est égal ou supérieur au tien than the moderator', async () => {
         const target = makeTarget({ roles: { highest: { position: 10 } } });
         const interaction = makeInteraction({ target, sub: 'add' });
         interaction.member.roles.highest.position = 10;
@@ -54,7 +54,7 @@ describe('timeout command', () => {
         await timeout.execute(interaction);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('equal or higher role') })
+            expect.objectContaining({ content: expect.stringContaining('rôle est égal ou supérieur au tien') })
         );
     });
 
@@ -65,7 +65,7 @@ describe('timeout command', () => {
         await timeout.execute(interaction);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining("cannot manage that user's timeout") })
+            expect.objectContaining({ content: expect.stringContaining("ne peux pas gérer ce membre") })
         );
     });
 
@@ -92,7 +92,7 @@ describe('timeout command', () => {
         await timeout.execute(interaction);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('does not have an active timeout') })
+            expect.objectContaining({ content: expect.stringContaining('n\'a pas d\'exclusion en cours') })
         );
         expect(target.timeout).not.toHaveBeenCalled();
     });
@@ -117,7 +117,7 @@ describe('timeout command', () => {
         await timeout.execute(interaction);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: 'That user does not have an active timeout.' })
+            expect.objectContaining({ content: 'Ce membre n\'a pas d\'exclusion en cours.' })
         );
         expect(target.timeout).not.toHaveBeenCalled();
     });
@@ -134,7 +134,7 @@ describe('timeout command', () => {
             expect.objectContaining({ type: 'timeout_remove', userId: 'target1', reason: 'appealed' })
         );
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Removed timeout from') })
+            expect.objectContaining({ content: expect.stringContaining('Exclusion retirée à') })
         );
     });
 });

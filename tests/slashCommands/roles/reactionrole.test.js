@@ -45,7 +45,7 @@ describe('reactionrole command', () => {
             await reactionrole.execute(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: 'That role cannot be assigned.' })
+                expect.objectContaining({ content: 'Ce rôle ne peut pas être attribué.' })
             );
             expect(ReactionRoleSchema.create).not.toHaveBeenCalled();
         });
@@ -57,18 +57,18 @@ describe('reactionrole command', () => {
             await reactionrole.execute(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining("can't assign it") })
+                expect.objectContaining({ content: expect.stringContaining("je ne peux pas l'attribuer") })
             );
         });
 
-        test('rejects when the emoji is already bound on that message', async () => {
+        test('rejects when the emoji is déjà associé à un rôle on that message', async () => {
             const interaction = makeInteraction({ sub: 'add', role: { id: 'role1', managed: false, position: 1, name: 'VIP' } });
             ReactionRoleSchema.findOne.mockResolvedValue({ emoji: '⭐' });
 
             await reactionrole.execute(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('already bound') })
+                expect.objectContaining({ content: expect.stringContaining('déjà associé à un rôle') })
             );
             expect(ReactionRoleSchema.create).not.toHaveBeenCalled();
         });
@@ -121,7 +121,7 @@ describe('reactionrole command', () => {
             await reactionrole.execute(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: 'No binding found for that emoji on that message.' })
+                expect.objectContaining({ content: 'Aucune association trouvée pour cet émoji sur ce message.' })
             );
         });
 
@@ -132,7 +132,7 @@ describe('reactionrole command', () => {
             await reactionrole.execute(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: 'Binding removed.' })
+                expect.objectContaining({ content: 'Association retirée.' })
             );
         });
     });
@@ -157,7 +157,7 @@ describe('reactionrole command', () => {
             await reactionrole.execute(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: 'No reaction roles configured for this server.' })
+                expect.objectContaining({ content: 'Aucun rôle par réaction configuré sur ce serveur.' })
             );
         });
 
@@ -179,7 +179,7 @@ describe('reactionrole command', () => {
         await reactionrole.execute(interaction);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('above your highest role') })
+            expect.objectContaining({ content: expect.stringContaining('supérieur à ton rôle le plus élevé') })
         );
         expect(ReactionRoleSchema.create).not.toHaveBeenCalled();
     });

@@ -7,9 +7,11 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('loop')
         .setDescription('Set the loop mode.')
+        .setDescriptionLocalizations({ fr: 'Définit le mode de répétition.' })
         .addStringOption(option =>
             option.setName('mode')
                 .setDescription('Loop mode')
+                .setDescriptionLocalizations({ fr: 'Mode de répétition' })
                 .setRequired(true)
                 .addChoices(
                     { name: 'Off', value: 'off' },
@@ -27,7 +29,7 @@ module.exports = {
         const player = client.lavalink.getPlayer(interaction.guild.id);
 
         if (!player) {
-            return interaction.reply({ content: 'Nothing is playing right now.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({ content: 'Aucune musique n\'est en cours de lecture.', flags: MessageFlags.Ephemeral });
         }
 
         const mode = interaction.options.getString('mode');
@@ -44,7 +46,7 @@ module.exports = {
             await interaction.reply({ embeds: [embed] });
         } catch (error) {
             logger.error('Lavalink error:', error);
-            await interaction.reply({ content: 'Failed to set loop mode. Please try again.', flags: MessageFlags.Ephemeral }).catch(() => {});
+            await interaction.reply({ content: 'Impossible de définir le mode de répétition. Réessaie.', flags: MessageFlags.Ephemeral }).catch(() => {});
         }
     },
 };

@@ -28,7 +28,7 @@ describe('pollend command', () => {
         await pollend.execute(interaction);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: 'No active poll found with that message ID.' })
+            expect.objectContaining({ content: 'Aucun sondage en cours avec cet identifiant de message.' })
         );
         expect(closePoll).not.toHaveBeenCalled();
     });
@@ -40,7 +40,7 @@ describe('pollend command', () => {
         await pollend.execute(interaction);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('poll creator or a server admin') })
+            expect.objectContaining({ content: expect.stringContaining('créateur du sondage ou un administrateur') })
         );
         expect(closePoll).not.toHaveBeenCalled();
     });

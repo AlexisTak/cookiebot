@@ -54,7 +54,7 @@ describe('interactionCreate', () => {
             await interactionCreate.execute(interaction, client);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: 'You do not have permission to use this command.' })
+                expect.objectContaining({ content: 'Tu n\'as pas la permission d\'utiliser cette commande.' })
             );
             expect(command.execute).not.toHaveBeenCalled();
         });
@@ -87,7 +87,7 @@ describe('interactionCreate', () => {
             await expect(interactionCreate.execute(interaction, client)).resolves.not.toThrow();
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: 'Error executing command' })
+                expect.objectContaining({ content: 'Erreur lors de l\'exécution de la commande' })
             );
         });
 
@@ -175,7 +175,7 @@ describe('interactionCreate', () => {
             await interactionCreate.execute(interaction, client);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('processing your input') })
+                expect.objectContaining({ content: expect.stringContaining('traitement de ta saisie') })
             );
         });
     });
@@ -211,7 +211,7 @@ describe('interactionCreate', () => {
             await interactionCreate.execute(interaction, client);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('Something went wrong') })
+                expect.objectContaining({ content: expect.stringContaining('Une erreur est survenue') })
             );
         });
     });

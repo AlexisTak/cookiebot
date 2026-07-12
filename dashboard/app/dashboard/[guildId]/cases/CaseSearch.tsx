@@ -45,7 +45,7 @@ export default function CaseSearch({ defaultValue, order }: { defaultValue: stri
         name="userId"
         type="text"
         defaultValue={defaultValue}
-        placeholder="Filter by user ID..."
+        placeholder="Filtrer par identifiant de membre..."
         className={STYLES.input}
       />
       <button type="submit" disabled={pending} className={STYLES.button}>

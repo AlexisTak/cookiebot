@@ -10,18 +10,18 @@ module.exports = {
     async execute(interaction) {
         const messageId = interaction.customId.replace('hangman_modal_', '');
         const game = await HangmanGame.findOne({ messageId });
-        if (!game) return interaction.reply({ content: 'Game not found.', flags: MessageFlags.Ephemeral });
-        if (game.finished) return interaction.reply({ content: 'This game is already over.', flags: MessageFlags.Ephemeral });
-        if (game.userId !== interaction.user.id) return interaction.reply({ content: 'This is not your game!', flags: MessageFlags.Ephemeral });
+        if (!game) return interaction.reply({ content: 'Partie introuvable.', flags: MessageFlags.Ephemeral });
+        if (game.finished) return interaction.reply({ content: 'Cette partie est déjà terminée.', flags: MessageFlags.Ephemeral });
+        if (game.userId !== interaction.user.id) return interaction.reply({ content: 'Cette partie ne t\'est pas destinée !', flags: MessageFlags.Ephemeral });
 
         const letter = interaction.fields.getTextInputValue('letter').toLowerCase();
 
         if (!/^[a-z]$/.test(letter)) {
-            return interaction.reply({ content: 'Please enter a single English letter.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({ content: 'Saisis une seule lettre.', flags: MessageFlags.Ephemeral });
         }
 
         if (game.guessed.includes(letter)) {
-            return interaction.reply({ content: `You already guessed **${letter.toUpperCase()}**!`, flags: MessageFlags.Ephemeral });
+            return interaction.reply({ content: `Tu as déjà proposé **${letter.toUpperCase()}** !`, flags: MessageFlags.Ephemeral });
         }
 
         game.guessed.push(letter);

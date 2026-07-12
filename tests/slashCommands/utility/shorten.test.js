@@ -23,7 +23,7 @@ describe('shorten command', () => {
         await shorten.execute(interaction);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining("doesn't look like a valid URL") })
+            expect.objectContaining({ content: expect.stringContaining('ne ressemble pas à une URL valide') })
         );
         expect(axios.get).not.toHaveBeenCalled();
     });
@@ -34,7 +34,7 @@ describe('shorten command', () => {
         await shorten.execute(interaction);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Only `http` and `https`') })
+            expect.objectContaining({ content: expect.stringContaining('Seules les URL `http` et `https`') })
         );
     });
 
@@ -54,7 +54,7 @@ describe('shorten command', () => {
         await shorten.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Failed to shorten') })
+            expect.objectContaining({ content: expect.stringContaining('Impossible de raccourcir l\'URL') })
         );
     });
 
@@ -63,6 +63,6 @@ describe('shorten command', () => {
         axios.get.mockRejectedValue(new Error('network down'));
 
         await expect(shorten.execute(interaction)).resolves.not.toThrow();
-        expect(interaction.editReply).toHaveBeenCalledWith(expect.stringContaining('Something went wrong'));
+        expect(interaction.editReply).toHaveBeenCalledWith(expect.stringContaining('Une erreur est survenue'));
     });
 });

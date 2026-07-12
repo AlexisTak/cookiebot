@@ -61,10 +61,10 @@ function SuggestionTable({
       <thead className={STYLES.thead}>
         <tr>
           <th className={STYLES.th}>Suggestion</th>
-          <th className={STYLES.th}>Author</th>
+          <th className={STYLES.th}>Auteur</th>
           <th className={STYLES.th}>Votes</th>
-          <th className={STYLES.th}>Status</th>
-          <th className={STYLES.thRight}>Submitted</th>
+          <th className={STYLES.th}>Statut</th>
+          <th className={STYLES.thRight}>Envoyée</th>
           <th className={STYLES.th} />
         </tr>
       </thead>
@@ -135,15 +135,15 @@ export default async function SuggestionsPage({
       <div className="max-w-xl">
         <div className="mb-6">
           <SectionForm action={updateSuggestionSettings.bind(null, guildId)}>
-            <SettingsCard title="Suggestion box" description="Where suggestions are posted and who can review them.">
+            <SettingsCard title="Boîte à suggestions" description="Où sont publiées les suggestions et qui peut les examiner.">
               <ChannelField
-                label="Suggestion channel"
+                label="Salon des suggestions"
                 name="suggestChannelId"
                 defaultValue={guild.suggestChannelId}
                 channels={textChannels}
               />
               <RoleField
-                label="Approver role"
+                label="Rôle approbateur"
                 name="suggestApproverRoleId"
                 defaultValue={guild.suggestApproverRoleId}
                 roles={roles}
@@ -151,17 +151,17 @@ export default async function SuggestionsPage({
             </SettingsCard>
           </SectionForm>
         </div>
-        <SettingsCard title="Pending" description="Approve, deny, or mark implemented.">
+        <SettingsCard title="En attente" description="Approuve, refuse ou marque comme appliquée.">
           {pending.length === 0 ? (
-            <p className={STYLES.empty}>No pending suggestions.</p>
+            <p className={STYLES.empty}>Aucune suggestion en attente.</p>
           ) : (
             <SuggestionTable guildId={guildId} rows={pending} reviewable />
           )}
         </SettingsCard>
         <div className="mt-6">
-          <SettingsCard title="Resolved" description="Suggestions that have already been reviewed.">
+          <SettingsCard title="Traitée" description="Suggestions déjà examinées.">
             {resolved.length === 0 ? (
-              <p className={STYLES.empty}>No resolved suggestions yet.</p>
+              <p className={STYLES.empty}>Aucune suggestion traitée pour l&apos;instant.</p>
             ) : (
               <SuggestionTable guildId={guildId} rows={resolved} reviewable={false} />
             )}

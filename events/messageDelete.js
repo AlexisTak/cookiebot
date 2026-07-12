@@ -38,9 +38,9 @@ module.exports = {
                     : `A message was deleted in <#${message.channelId}>`
             )
             .addFields(
-                { name: 'User ID', value: `\`${author?.id ?? 'Unknown'}\``, inline: true },
-                { name: 'Channel ID', value: `\`${message.channelId}\``, inline: true },
-                { name: 'Content', value: message.content || '*No text content*' }
+                { name: 'Identifiant du membre', value: `\`${author?.id ?? 'Unknown'}\``, inline: true },
+                { name: 'Identifiant du salon', value: `\`${message.channelId}\``, inline: true },
+                { name: 'Contenu', value: message.content || '*No text content*' }
             )
             .setTimestamp();
 

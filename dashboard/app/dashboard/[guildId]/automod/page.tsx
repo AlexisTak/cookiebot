@@ -66,61 +66,61 @@ export default async function AutomodSettingsPage({
 
   return (
     <>
-      <h1 className={STYLES.heading}>Auto-Mod</h1>
+      <h1 className={STYLES.heading}>Auto-modération</h1>
       <SectionForm action={updateAutomodSettings.bind(null, guildId)}>
         <SettingsCard
-          title="Auto-Moderation"
-          description="Automatically act on messages that break your rules."
+          title="Auto-modération"
+          description="Agit automatiquement sur les messages qui enfreignent tes règles."
         >
           <ToggleField
-            label="Enable auto-moderation"
+            label="Activer l'auto-modération"
             name="automodEnabled"
             defaultChecked={guild.automodEnabled}
           />
         </SettingsCard>
 
-        <SettingsCard title="Filters" description="Choose which checks run on every message.">
+        <SettingsCard title="Filtres" description="Choisis les contrôles appliqués à chaque message.">
           <ToggleField
-            label="Banned words"
-            description="Block messages containing words from your list below."
+            label="Mots interdits"
+            description="Bloque les messages contenant un mot de la liste ci-dessous."
             name="automodBannedWords"
             defaultChecked={guild.automodBannedWords}
           />
           <ToggleField
             label="Spam / flood"
-            description="Catch members sending messages too quickly."
+            description="Repère les membres qui envoient des messages trop vite."
             name="automodSpam"
             defaultChecked={guild.automodSpam}
           />
           <ToggleField
-            label="Excessive mentions"
-            description="Catch messages that mention too many users or roles at once."
+            label="Mentions excessives"
+            description="Repère les messages mentionnant trop de membres ou de rôles à la fois."
             name="automodMentions"
             defaultChecked={guild.automodMentions}
           />
           <TextField
-            label="Mention limit"
-            description="Maximum mentions allowed in a single message."
+            label="Limite de mentions"
+            description="Nombre maximal de mentions autorisées dans un seul message."
             name="automodMentionLimit"
             defaultValue={String(guild.automodMentionLimit)}
           />
           <ToggleField
-            label="Invite links"
-            description="Block Discord invite links from non-staff members."
+            label="Liens d'invitation"
+            description="Bloque les liens d'invitation Discord envoyés par les non-membres du staff."
             name="automodInvites"
             defaultChecked={guild.automodInvites}
           />
         </SettingsCard>
 
-        <SettingsCard title="Banned words" description="Comma or newline separated.">
+        <SettingsCard title="Mots interdits" description="Séparés par une virgule ou un retour à la ligne.">
           <TextAreaField
-            label="Word list"
+            label="Liste de mots"
             name="automodBannedWordList"
             defaultValue={guild.automodBannedWordList.join("\n")}
           />
         </SettingsCard>
 
-        <SettingsCard title="Action" description="What happens when a filter is triggered.">
+        <SettingsCard title="Action" description="Ce qui se passe quand un filtre se déclenche.">
           <SelectField
             label="Action"
             name="automodAction"
@@ -128,8 +128,8 @@ export default async function AutomodSettingsPage({
             options={ACTION_OPTIONS}
           />
           <SelectField
-            label="Timeout duration"
-            description="Used when the action above is set to Delete + timeout."
+            label="Durée d'exclusion"
+            description="Utilisé quand l'action ci-dessus est réglée sur Supprimer + exclure."
             name="automodTimeoutSeconds"
             defaultValue={String(guild.automodTimeoutSeconds)}
             options={TIMEOUT_OPTIONS}

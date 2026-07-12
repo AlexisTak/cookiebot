@@ -10,7 +10,7 @@ async function handleVote(interaction, field) {
     const suggestion = await SuggestionSchema.findById(suggestionId);
 
     if (!suggestion || suggestion.status !== 'pending')
-        return interaction.reply({ content: 'This suggestion is no longer accepting votes.', flags: MessageFlags.Ephemeral });
+        return interaction.reply({ content: 'Cette suggestion n\'accepte plus de votes.', flags: MessageFlags.Ephemeral });
 
     const userId = interaction.user.id;
     const opposite = field === 'upvotes' ? 'downvotes' : 'upvotes';
@@ -22,7 +22,7 @@ async function handleVote(interaction, field) {
 
     const updated = await SuggestionSchema.findByIdAndUpdate(suggestionId, update, { new: true });
     if (!updated)
-        return interaction.reply({ content: 'This suggestion is no longer accepting votes.', flags: MessageFlags.Ephemeral });
+        return interaction.reply({ content: 'Cette suggestion n\'accepte plus de votes.', flags: MessageFlags.Ephemeral });
 
     await interaction.reply({
         content: already ? 'Vote removed.' : 'Vote recorded.',
@@ -49,13 +49,13 @@ async function handleReview(interaction) {
     const config = await getGuildConfig(interaction.guild.id);
 
     if (!canReview(config, interaction.member))
-        return interaction.reply({ content: 'You do not have permission to review suggestions.', flags: MessageFlags.Ephemeral });
+        return interaction.reply({ content: 'Tu n\'as pas la permission d\'examiner les suggestions.', flags: MessageFlags.Ephemeral });
 
     const suggestion = await SuggestionSchema.findById(suggestionId);
     if (!suggestion || suggestion.status !== 'pending')
-        return interaction.reply({ content: 'This suggestion has already been reviewed.', flags: MessageFlags.Ephemeral });
+        return interaction.reply({ content: 'Cette suggestion a déjà été examinée.', flags: MessageFlags.Ephemeral });
 
-    return interaction.reply({ content: 'Review this suggestion:', components: [staffRow(suggestionId)], flags: MessageFlags.Ephemeral });
+    return interaction.reply({ content: 'Examiner cette suggestion :', components: [staffRow(suggestionId)], flags: MessageFlags.Ephemeral });
 }
 
 async function handleStaffAction(interaction, status) {
@@ -63,14 +63,14 @@ async function handleStaffAction(interaction, status) {
     const config = await getGuildConfig(interaction.guild.id);
 
     if (!canReview(config, interaction.member))
-        return interaction.reply({ content: 'You do not have permission to review suggestions.', flags: MessageFlags.Ephemeral });
+        return interaction.reply({ content: 'Tu n\'as pas la permission d\'examiner les suggestions.', flags: MessageFlags.Ephemeral });
 
     const suggestion = await SuggestionSchema.findById(suggestionId);
     if (!suggestion || suggestion.status !== 'pending')
-        return interaction.reply({ content: 'This suggestion has already been reviewed.', flags: MessageFlags.Ephemeral });
+        return interaction.reply({ content: 'Cette suggestion a déjà été examinée.', flags: MessageFlags.Ephemeral });
 
     await applyStatus(interaction.client, suggestion, status, interaction.user.id);
-    return interaction.reply({ content: `Suggestion marked as **${capitalize(status)}**.`, flags: MessageFlags.Ephemeral });
+    return interaction.reply({ content: `Suggestion marquée comme **${capitalize(status)}**.`, flags: MessageFlags.Ephemeral });
 }
 
 module.exports = [

@@ -85,7 +85,7 @@ describe('poll vote button', () => {
 
         expect(PollSchema.findOneAndUpdate).not.toHaveBeenCalled();
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('already ended') })
+            expect.objectContaining({ content: expect.stringContaining('est déjà terminé') })
         );
     });
 });

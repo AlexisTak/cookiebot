@@ -72,15 +72,15 @@ export default async function AntiRaidPage({
 
   return (
     <>
-      <h1 className={STYLES.heading}>Anti-Raid</h1>
+      <h1 className={STYLES.heading}>Anti-raid</h1>
       <div className={STYLES.stack}>
         {/* Lockdown status — read-only, managed via /antiraid lock/unlock in Discord */}
         <SettingsCard
-          title="Lockdown Status"
-          description="Managed with /antiraid lock and /antiraid unlock in Discord."
+          title="État du confinement"
+          description="Géré avec /antiraid lock et /antiraid unlock sur Discord."
         >
           <div className={STYLES.lockdownRow}>
-            <span className={STYLES.lockdownLabel}>Current state</span>
+            <span className={STYLES.lockdownLabel}>État actuel</span>
             <span className={STYLES.lockdownBadge(guild.antiRaidLocked)}>
               {guild.antiRaidLocked ? "🔒 LOCKED" : "🔓 Normal"}
             </span>
@@ -92,31 +92,31 @@ export default async function AntiRaidPage({
 
         <SectionForm action={updateAntiRaidSettings.bind(null, guildId)}>
           <SettingsCard
-            title="Auto-Detection"
-            description="Automatically lock down when a join-rate spike is detected."
+            title="Détection automatique"
+            description="Confine automatiquement le serveur en cas de pic d'arrivées."
           >
             <ToggleField
-              label="Enable automatic raid detection"
-              description="Triggers a lockdown when the join threshold is exceeded within the configured window."
+              label="Activer la détection automatique des raids"
+              description="Déclenche un confinement quand le seuil d'arrivées est dépassé dans la fenêtre configurée."
               name="antiRaidEnabled"
               defaultChecked={guild.antiRaidEnabled}
             />
           </SettingsCard>
 
           <SettingsCard
-            title="Quarantine Setup"
-            description="Configure the holding role and where lockdown alerts are sent."
+            title="Configuration de la quarantaine"
+            description="Configure le rôle de mise à l'écart et le salon des alertes de confinement."
           >
             <RoleField
-              label="Quarantine role"
-              description="Set up with /antiraid setrole so overwrites apply immediately."
+              label="Rôle de quarantaine"
+              description="Configure-le avec /antiraid setrole pour que les permissions s'appliquent aussitôt."
               name="antiRaidQuarantineRoleId"
               defaultValue={guild.antiRaidQuarantineRoleId}
               roles={assignableRoles}
             />
             <ChannelField
-              label="Alert channel"
-              description="Falls back to the server log channel if not set."
+              label="Salon d'alerte"
+              description="À défaut, le salon de journalisation du serveur est utilisé."
               name="antiRaidAlertChannelId"
               defaultValue={guild.antiRaidAlertChannelId}
               channels={textChannels}
@@ -124,18 +124,18 @@ export default async function AntiRaidPage({
           </SettingsCard>
 
           <SettingsCard
-            title="Thresholds"
-            description="How many joins within how many seconds triggers an automatic lockdown."
+            title="Paliers"
+            description="Combien d'arrivées, en combien de secondes, déclenchent un confinement automatique."
           >
             <TextField
-              label="Join threshold"
-              description="Number of new members joining within the window that triggers a lockdown."
+              label="Seuil d'arrivées"
+              description="Nombre d'arrivées dans la fenêtre de temps déclenchant un confinement."
               name="antiRaidJoinThreshold"
               defaultValue={String(guild.antiRaidJoinThreshold)}
             />
             <TextField
-              label="Window (seconds)"
-              description="The time window in seconds for counting joins. Default: 10."
+              label="Fenêtre (secondes)"
+              description="La fenêtre de temps, en secondes, pour compter les arrivées. Par défaut : 10."
               name="antiRaidJoinWindow"
               defaultValue={String(guild.antiRaidJoinWindow)}
             />

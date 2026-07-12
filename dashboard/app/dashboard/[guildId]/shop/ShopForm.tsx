@@ -131,17 +131,17 @@ export default function ShopForm({
   return (
     <form onSubmit={handleSubmit} className={STYLES.form}>
       <SettingsCard
-        title="Shop Items"
-        description="Role items grant a Discord role on purchase; badge items add an emoji to /profile."
+        title="Articles de la boutique"
+        description="Les articles de type rôle accordent un rôle Discord à l'achat ; les badges ajoutent un émoji au /profile."
       >
         {rows.length === 0 ? (
-          <p className={STYLES.empty}>No items in the shop yet. Add one below.</p>
+          <p className={STYLES.empty}>Aucun article en boutique. Ajoutes-en un ci-dessous.</p>
         ) : (
           rows.map((row) => (
             <div key={row.key} className={STYLES.row}>
               <div className={STYLES.rowHeader}>
                 <span className={STYLES.rowTitle}>
-                  {row.name || <span className="italic text-[var(--text-muted)]">Untitled item</span>}
+                  {row.name || <span className="italic text-[var(--text-muted)]">Article sans nom</span>}
                 </span>
                 <button
                   type="button"
@@ -154,11 +154,11 @@ export default function ShopForm({
 
               <div className={STYLES.rowFields}>
                 <div className={STYLES.rowFieldFull}>
-                  <label className={STYLES.label}>Name</label>
+                  <label className={STYLES.label}>Nom</label>
                   <input
                     type="text"
                     value={row.name}
-                    placeholder="e.g. VIP Role"
+                    placeholder="ex. Rôle VIP"
                     onChange={(e) => updateRow(row.key, { name: e.target.value })}
                     className={STYLES.input}
                   />
@@ -177,13 +177,13 @@ export default function ShopForm({
                     }
                     className={STYLES.select}
                   >
-                    <option value="role">Role (grants a Discord role)</option>
-                    <option value="badge">Badge (emoji on /profile)</option>
+                    <option value="role">Rôle (accorde un rôle Discord)</option>
+                    <option value="badge">Badge (émoji sur /profile)</option>
                   </select>
                 </div>
 
                 <div className={STYLES.rowField}>
-                  <label className={STYLES.label}>Price (coins)</label>
+                  <label className={STYLES.label}>Prix (pièces)</label>
                   <input
                     type="number"
                     min={1}
@@ -197,9 +197,9 @@ export default function ShopForm({
 
                 {row.type === "role" ? (
                   <div className={STYLES.rowFieldFull}>
-                    <label className={STYLES.label}>Role</label>
+                    <label className={STYLES.label}>Rôle</label>
                     {roles.length === 0 ? (
-                      <p className={STYLES.empty}>No assignable roles found in this server.</p>
+                      <p className={STYLES.empty}>Aucun rôle attribuable sur ce serveur.</p>
                     ) : (
                       <select
                         value={row.roleId ?? ""}
@@ -214,11 +214,11 @@ export default function ShopForm({
                   </div>
                 ) : (
                   <div className={STYLES.rowFieldFull}>
-                    <label className={STYLES.label}>Emoji</label>
+                    <label className={STYLES.label}>Émoji</label>
                     <input
                       type="text"
                       value={row.emoji ?? ""}
-                      placeholder="e.g. ⭐ or <:name:id>"
+                      placeholder="ex. ⭐ ou <:nom:id>"
                       onChange={(e) => updateRow(row.key, { emoji: e.target.value })}
                       className={STYLES.input}
                     />
@@ -230,7 +230,7 @@ export default function ShopForm({
                   <input
                     type="text"
                     value={row.description}
-                    placeholder="Short description shown in the shop (optional)"
+                    placeholder="Description courte affichée en boutique (facultatif)"
                     onChange={(e) => updateRow(row.key, { description: e.target.value })}
                     className={STYLES.input}
                   />
@@ -244,7 +244,7 @@ export default function ShopForm({
                       onChange={(e) => updateRow(row.key, { enabled: e.target.checked })}
                       className={STYLES.checkbox}
                     />
-                    <span className={STYLES.checkboxLabel}>Visible in shop</span>
+                    <span className={STYLES.checkboxLabel}>Visible en boutique</span>
                   </label>
                 </div>
               </div>
@@ -265,10 +265,10 @@ export default function ShopForm({
         >
           {isPending ? "Saving..." : "Save changes"}
         </button>
-        {status === "saved" && <span className={STYLES.savedText}>Saved</span>}
+        {status === "saved" && <span className={STYLES.savedText}>Enregistré</span>}
         {status === "error" && (
           <span className={STYLES.errorText}>
-            {errorMsg || "Failed to save — try again"}
+            {errorMsg || "Échec de l'enregistrement — réessaie"}
           </span>
         )}
       </div>

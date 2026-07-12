@@ -41,7 +41,7 @@ describe('automod command', () => {
 
             expect(updateGuildConfig).toHaveBeenCalledWith('g1', { automodEnabled: true });
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('Enabled') })
+                expect.objectContaining({ content: expect.stringContaining('activée') })
             );
         });
     });
@@ -55,7 +55,7 @@ describe('automod command', () => {
 
             expect(updateGuildConfig).toHaveBeenCalledWith('g1', { automodSpam: true });
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('Spam/Flood filter is now **enabled**') })
+                expect.objectContaining({ content: expect.stringContaining('Le filtre Spam/Flood est désormais **activé**') })
             );
         });
     });
@@ -67,7 +67,7 @@ describe('automod command', () => {
             await automod.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('duration is required') })
+                expect.objectContaining({ content: expect.stringContaining('durée est obligatoire') })
             );
         });
 
@@ -77,7 +77,7 @@ describe('automod command', () => {
             await automod.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('Invalid duration format') })
+                expect.objectContaining({ content: expect.stringContaining('Format de durée invalide') })
             );
         });
 
@@ -87,7 +87,7 @@ describe('automod command', () => {
             await automod.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('cannot exceed 28 days') })
+                expect.objectContaining({ content: expect.stringContaining('ne peut pas dépasser 28 jours') })
             );
         });
 
@@ -126,7 +126,7 @@ describe('automod command', () => {
             await automod.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('already banned') })
+                expect.objectContaining({ content: expect.stringContaining('est déjà interdit') })
             );
         });
 
@@ -137,7 +137,7 @@ describe('automod command', () => {
             await automod.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('capped at 200 words') })
+                expect.objectContaining({ content: expect.stringContaining('limitée à 200 mots') })
             );
         });
 
@@ -157,7 +157,7 @@ describe('automod command', () => {
             await automod.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('is not in the banned word list') })
+                expect.objectContaining({ content: expect.stringContaining('ne figure pas dans la liste des mots interdits') })
             );
         });
 
@@ -177,7 +177,7 @@ describe('automod command', () => {
             await automod.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: 'No banned words configured.' })
+                expect.objectContaining({ content: 'Aucun mot interdit configuré.' })
             );
         });
 

@@ -30,7 +30,7 @@ describe('unban command', () => {
         await unban.execute(interaction);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: 'That user is not banned.' })
+            expect.objectContaining({ content: 'Ce membre n\'est pas banni.' })
         );
         expect(interaction.guild.members.unban).not.toHaveBeenCalled();
     });

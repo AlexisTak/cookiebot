@@ -60,7 +60,7 @@ export default async function DashboardPage() {
         </p>
         {manageable.length === 0 ? (
           <div className={STYLES.empty}>
-            <p className={STYLES.emptyTitle}>No manageable servers found</p>
+            <p className={STYLES.emptyTitle}>Aucun serveur gérable trouvé</p>
             <p className={STYLES.emptyText}>
               Make sure the bot has been invited to a server where you have the
               Manage Server permission, then refresh this page.

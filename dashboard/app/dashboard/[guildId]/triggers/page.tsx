@@ -22,7 +22,7 @@ export default async function TriggersPage({
 
   return (
     <>
-      <h1 className={STYLES.heading}>Triggers</h1>
+      <h1 className={STYLES.heading}>Déclencheurs</h1>
       <TriggersForm guildId={guildId} initial={initial} />
     </>
   );
