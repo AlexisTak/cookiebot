@@ -62,6 +62,11 @@ module.exports = {
             if (!memberOutranks(interaction.member, role))
                 return interaction.reply({ content: `Tu ne peux pas associer **${role.name}** — il est égal ou supérieur à ton rôle le plus élevé.`, flags: MessageFlags.Ephemeral });
 
+            // The role-hierarchy guards above are synchronous and answer instantly.
+            // Everything below is I/O: a lookup, a write, a message fetch and a reaction.
+            // Every answer is ephemeral, so an ephemeral deferral changes nothing visible.
+            await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+
             const existing = await ReactionRoleSchema.findOne({
                 guildId: interaction.guild.id,
                 messageId,
@@ -69,7 +74,7 @@ module.exports = {
             });
 
             if (existing)
-                return interaction.reply({ content: 'Cet émoji est déjà associé à un rôle sur ce message.', flags: MessageFlags.Ephemeral });
+                return interaction.editReply({ content: 'Cet émoji est déjà associé à un rôle sur ce message.' });
 
             await ReactionRoleSchema.create({
                 guildId: interaction.guild.id,
@@ -81,9 +86,8 @@ module.exports = {
             const message = await interaction.channel.messages.fetch(messageId).catch(() => null);
             if (message) await message.react(emojiInput).catch(() => null);
 
-            return interaction.reply({
-                content: `Done. Reacting with ${emojiInput} on message \`${messageId}\` will assign **${role.name}**.`,
-                flags: MessageFlags.Ephemeral,
+            return interaction.editReply({
+                content: `C'est fait. Réagir avec ${emojiInput} sur le message \`${messageId}\` attribuera **${role.name}**.`,
             });
         }
 
@@ -94,6 +98,8 @@ module.exports = {
             const customMatch = emojiInput.match(/^<a?:\w+:(\d+)>$/);
             const emojiKey = customMatch ? customMatch[1] : emojiInput.trim();
 
+            await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+
             const deleted = await ReactionRoleSchema.findOneAndDelete({
                 guildId: interaction.guild.id,
                 messageId,
@@ -101,9 +107,9 @@ module.exports = {
             });
 
             if (!deleted)
-                return interaction.reply({ content: 'Aucune association trouvée pour cet émoji sur ce message.', flags: MessageFlags.Ephemeral });
+                return interaction.editReply({ content: 'Aucune association trouvée pour cet émoji sur ce message.' });
 
-            return interaction.reply({ content: 'Association retirée.', flags: MessageFlags.Ephemeral });
+            return interaction.editReply({ content: 'Association retirée.' });
         }
 
         if (sub === 'setup') {

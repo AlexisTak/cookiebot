@@ -16,8 +16,11 @@ function makeInteraction({ location = 'Athens' } = {}) {
         user: { id: 'user1', tag: 'User#0001', displayAvatarURL: jest.fn().mockReturnValue('https://example.com/user.png') },
         replied: false,
         isStringSelectMenu: () => false,
-        reply: jest.fn().mockResolvedValue(response),
-        editReply: jest.fn().mockResolvedValue({}),
+        deferReply: jest.fn().mockResolvedValue({}),
+        // The command is deferred, so the picker message comes back from editReply —
+        // that is what the collector is attached to.
+        editReply: jest.fn().mockResolvedValue(response),
+        reply: jest.fn().mockResolvedValue({}),
         followUp: jest.fn().mockResolvedValue({}),
         _collector: collector,
     };
@@ -33,13 +36,36 @@ describe('weather command', () => {
         process.env.WEATHER_API_KEY = 'fake-key';
     });
 
+    test('defers before calling the weather API', async () => {
+        const interaction = makeInteraction();
+        axios.get.mockResolvedValue({ data: [] });
+
+        await weather.execute(interaction);
+
+        // Each axios call is allowed 5s, past Discord's 3s deadline for a first reply.
+        expect(interaction.deferReply).toHaveBeenCalled();
+        expect(interaction.reply).not.toHaveBeenCalled();
+    });
+
+    test('says so when no API key is configured, instead of calling the API', async () => {
+        delete process.env.WEATHER_API_KEY;
+        const interaction = makeInteraction();
+
+        await weather.execute(interaction);
+
+        expect(axios.get).not.toHaveBeenCalled();
+        expect(interaction.editReply).toHaveBeenCalledWith(
+            expect.objectContaining({ content: expect.stringContaining('clé API manquante') })
+        );
+    });
+
     test('reports city not found when the geocoding API returns no results', async () => {
         const interaction = makeInteraction();
         axios.get.mockResolvedValue({ data: [] });
 
         await weather.execute(interaction);
 
-        expect(interaction.reply).toHaveBeenCalledWith(
+        expect(interaction.editReply).toHaveBeenCalledWith(
             expect.objectContaining({ content: '❌ Ville introuvable.' })
         );
     });
@@ -52,7 +78,7 @@ describe('weather command', () => {
 
         await weather.execute(interaction);
 
-        expect(interaction.reply).toHaveBeenCalledWith(
+        expect(interaction.editReply).toHaveBeenCalledWith(
             expect.objectContaining({ embeds: expect.any(Array) })
         );
     });
@@ -68,7 +94,7 @@ describe('weather command', () => {
 
         await weather.execute(interaction);
 
-        expect(interaction.reply).toHaveBeenCalledWith(
+        expect(interaction.editReply).toHaveBeenCalledWith(
             expect.objectContaining({ content: expect.stringContaining('trouvé **2** lieux'), components: expect.any(Array) })
         );
     });
@@ -79,7 +105,7 @@ describe('weather command', () => {
 
         await weather.execute(interaction);
 
-        expect(interaction.reply).toHaveBeenCalledWith(
+        expect(interaction.editReply).toHaveBeenCalledWith(
             expect.objectContaining({ content: '❌ Erreur lors de la récupération des données météo.' })
         );
     });
