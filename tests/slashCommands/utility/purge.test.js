@@ -47,7 +47,7 @@ describe('purge command', () => {
         expect(interaction.channel.bulkDelete).toHaveBeenCalledWith(20, true);
         expect(interaction.channel.messages.fetch).not.toHaveBeenCalled();
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('deleted **5** messages') })
+            expect.objectContaining({ content: expect.stringContaining('**5** messages supprimés') })
         );
     });
 
@@ -58,7 +58,7 @@ describe('purge command', () => {
         await purge.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining("matched those filters") })
+            expect.objectContaining({ content: expect.stringContaining("ne correspond à ces filtres") })
         );
         expect(interaction.channel.bulkDelete).not.toHaveBeenCalled();
     });
@@ -74,7 +74,7 @@ describe('purge command', () => {
 
         expect(interaction.channel.bulkDelete).toHaveBeenCalled();
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('matching your filters') })
+            expect.objectContaining({ content: expect.stringContaining('correspondant à tes filtres') })
         );
     });
 
@@ -87,7 +87,7 @@ describe('purge command', () => {
         await purge.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining("matched those filters") })
+            expect.objectContaining({ content: expect.stringContaining("ne correspond à ces filtres") })
         );
     });
 
@@ -118,7 +118,7 @@ describe('purge command', () => {
 
         await expect(purge.execute(interaction)).resolves.not.toThrow();
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('cannot delete messages older than 14 days') })
+            expect.objectContaining({ content: expect.stringContaining('ne peux pas supprimer de messages de plus de 14 jours') })
         );
     });
 });

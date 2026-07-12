@@ -52,12 +52,12 @@ describe('ban command', () => {
         await ban.execute(interaction);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: 'That user is not in this server.' })
+            expect.objectContaining({ content: 'Ce membre n\'est pas sur ce serveur.' })
         );
         expect(interaction.client).toEqual({});
     });
 
-    test('rejects when the target has an equal or higher role than the moderator', async () => {
+    test('rejects when the target has an rôle est égal ou supérieur au tien than the moderator', async () => {
         const target = makeTarget({ roles: { highest: { position: 10 } } });
         const interaction = makeInteraction({ target });
         interaction.member.roles.highest.position = 10;
@@ -65,7 +65,7 @@ describe('ban command', () => {
         await ban.execute(interaction);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('equal or higher role') })
+            expect.objectContaining({ content: expect.stringContaining('rôle est égal ou supérieur au tien') })
         );
         expect(target.ban).not.toHaveBeenCalled();
     });
@@ -77,7 +77,7 @@ describe('ban command', () => {
         await ban.execute(interaction);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('cannot ban that user') })
+            expect.objectContaining({ content: expect.stringContaining('ne peux pas bannir ce membre') })
         );
         expect(target.ban).not.toHaveBeenCalled();
     });
@@ -90,7 +90,7 @@ describe('ban command', () => {
         await ban.execute(interaction);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Invalid duration format') })
+            expect.objectContaining({ content: expect.stringContaining('Format de durée invalide') })
         );
         expect(target.ban).not.toHaveBeenCalled();
     });
@@ -141,7 +141,7 @@ describe('ban command', () => {
         await expect(ban.execute(interaction)).resolves.not.toThrow();
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: 'An error occurred while trying to ban that user.' })
+            expect.objectContaining({ content: 'Une erreur est survenue en tentant de bannir ce membre.' })
         );
     });
 
@@ -153,7 +153,7 @@ describe('ban command', () => {
         await ban.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: 'An error occurred while trying to ban that user.' })
+            expect.objectContaining({ content: 'Une erreur est survenue en tentant de bannir ce membre.' })
         );
         expect(interaction.reply).not.toHaveBeenCalled();
     });

@@ -24,7 +24,7 @@ describe('volume command', () => {
         await volume.execute(interaction, client);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: 'Nothing is playing right now.' })
+            expect.objectContaining({ content: 'Aucune musique n\'est en cours de lecture.' })
         );
     });
 
@@ -35,7 +35,7 @@ describe('volume command', () => {
         await volume.execute(interaction, client);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('75%') })
+            expect.objectContaining({ content: expect.stringContaining('75 %') })
         );
     });
 
@@ -59,7 +59,7 @@ describe('volume command', () => {
 
         await expect(volume.execute(interaction, client)).resolves.not.toThrow();
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Failed to set volume') })
+            expect.objectContaining({ content: expect.stringContaining('Impossible de régler le volume') })
         );
     });
 

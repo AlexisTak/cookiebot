@@ -41,11 +41,11 @@ describe('kick command', () => {
         await kick.execute(interaction);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: 'That user is not in this server.' })
+            expect.objectContaining({ content: 'Ce membre n\'est pas sur ce serveur.' })
         );
     });
 
-    test('rejects when the target has an equal or higher role than the moderator', async () => {
+    test('rejects when the target has an rôle est égal ou supérieur au tien than the moderator', async () => {
         const target = makeTarget({ roles: { highest: { position: 10 } } });
         const interaction = makeInteraction({ target });
         interaction.member.roles.highest.position = 10;
@@ -53,7 +53,7 @@ describe('kick command', () => {
         await kick.execute(interaction);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('equal or higher role') })
+            expect.objectContaining({ content: expect.stringContaining('rôle est égal ou supérieur au tien') })
         );
         expect(target.kick).not.toHaveBeenCalled();
     });
@@ -65,7 +65,7 @@ describe('kick command', () => {
         await kick.execute(interaction);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('cannot kick that user') })
+            expect.objectContaining({ content: expect.stringContaining('ne peux pas expulser ce membre') })
         );
         expect(target.kick).not.toHaveBeenCalled();
     });
@@ -93,7 +93,7 @@ describe('kick command', () => {
         await expect(kick.execute(interaction)).resolves.not.toThrow();
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: 'An error occurred while trying to kick that user.' })
+            expect.objectContaining({ content: 'Une erreur est survenue en tentant d\'expulser ce membre.' })
         );
     });
 });

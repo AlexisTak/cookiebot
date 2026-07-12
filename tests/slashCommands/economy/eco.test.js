@@ -35,7 +35,7 @@ describe('eco command', () => {
 
         expect(updateBalance).toHaveBeenCalledWith('target1', 'g1', 200);
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Gave') })
+            expect.objectContaining({ content: expect.stringContaining('crédits donnés') })
         );
     });
 
@@ -47,7 +47,7 @@ describe('eco command', () => {
 
         expect(updateBalance).toHaveBeenCalledWith('target1', 'g1', -100);
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Took') })
+            expect.objectContaining({ content: expect.stringContaining('crédits retirés') })
         );
     });
 
@@ -59,7 +59,7 @@ describe('eco command', () => {
         await eco.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('not enough to take') })
+            expect.objectContaining({ content: expect.stringContaining('pas assez pour en retirer') })
         );
     });
 
@@ -74,7 +74,7 @@ describe('eco command', () => {
             { upsert: true }
         );
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Set') })
+            expect.objectContaining({ content: expect.stringContaining('fixé à') })
         );
     });
 
@@ -89,7 +89,7 @@ describe('eco command', () => {
             { upsert: true }
         );
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Reset') })
+            expect.objectContaining({ content: expect.stringContaining('remises à zéro') })
         );
     });
 });

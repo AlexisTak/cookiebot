@@ -40,7 +40,7 @@ describe('github command', () => {
         await github.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('was not found') })
+            expect.objectContaining({ content: expect.stringContaining('est introuvable') })
         );
     });
 
@@ -51,7 +51,7 @@ describe('github command', () => {
         await github.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('rate limit exceeded') })
+            expect.objectContaining({ content: expect.stringContaining('Limite de requêtes de l\'API GitHub atteinte') })
         );
     });
 
@@ -62,7 +62,7 @@ describe('github command', () => {
         await github.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('An error occurred') })
+            expect.objectContaining({ content: expect.stringContaining('Une erreur est survenue') })
         );
     });
 

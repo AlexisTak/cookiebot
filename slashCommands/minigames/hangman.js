@@ -5,7 +5,8 @@ const { pickWord, buildEmbed, buildRow } = require('../../utils/hangman');
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('hangman')
-        .setDescription('Start a game of Hangman and earn coins for guessing the word.'),
+        .setDescription('Start a game of Hangman and earn coins for guessing the word.')
+        .setDescriptionLocalizations({ fr: 'Lance une partie du pendu et gagne des pièces en devinant le mot.' }),
 
     async execute(interaction) {
         await interaction.deferReply();
@@ -13,7 +14,7 @@ module.exports = {
         // Block starting a new game while one is already active — prevents multi-game reward farming
         const existing = await HangmanGame.findOne({ userId: interaction.user.id, guildId: interaction.guild.id, finished: false });
         if (existing) {
-            return interaction.editReply({ content: 'You already have an active Hangman game! Finish it before starting a new one.' });
+            return interaction.editReply({ content: 'Tu as déjà une partie du pendu en cours ! Termine-la avant d\'en lancer une nouvelle.' });
         }
 
         const word = pickWord();

@@ -24,7 +24,7 @@ describe('skipto command', () => {
         await skipto.execute(interaction, client);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: 'Nothing is playing right now.' })
+            expect.objectContaining({ content: 'Aucune musique n\'est en cours de lecture.' })
         );
     });
 
@@ -36,7 +36,7 @@ describe('skipto command', () => {
         await skipto.execute(interaction, client);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining("doesn't exist") })
+            expect.objectContaining({ content: expect.stringContaining("n'existe pas") })
         );
         expect(player.skip).not.toHaveBeenCalled();
     });
@@ -62,7 +62,7 @@ describe('skipto command', () => {
 
         await expect(skipto.execute(interaction, client)).resolves.not.toThrow();
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Failed to skip') })
+            expect.objectContaining({ content: expect.stringContaining('Impossible d\'atteindre cette position') })
         );
     });
 

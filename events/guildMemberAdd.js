@@ -49,12 +49,12 @@ module.exports = {
                 name: member.user.username,
                 iconURL: member.user.displayAvatarURL({ size: 64 }),
             })
-            .setDescription(`**${member.user.username}** joined the server`)
+            .setDescription(`**${member.user.username}** a rejoint le serveur`)
             .addFields(
-                { name: 'User ID', value: `\`${member.user.id}\``, inline: true },
-                { name: 'Account Age', value: `${accountAge} day${accountAge !== 1 ? 's' : ''}`, inline: true },
-                { name: 'Member Count', value: `${member.guild.memberCount}`, inline: true },
-                { name: 'Account Created', value: `<t:${Math.floor(member.user.createdTimestamp / 1000)}:F>`, inline: false }
+                { name: 'Identifiant du membre', value: `\`${member.user.id}\``, inline: true },
+                { name: 'Ancienneté du compte', value: `${accountAge} day${accountAge !== 1 ? 's' : ''}`, inline: true },
+                { name: 'Nombre de membres', value: `${member.guild.memberCount}`, inline: true },
+                { name: 'Compte créé le', value: `<t:${Math.floor(member.user.createdTimestamp / 1000)}:F>`, inline: false }
             )
             .setThumbnail(member.user.displayAvatarURL({ size: 128 }))
             .setTimestamp();

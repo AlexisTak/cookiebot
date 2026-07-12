@@ -28,7 +28,7 @@ export default async function ReactionRolesPage({
 
   return (
     <>
-      <h1 className={STYLES.heading}>Reaction Roles</h1>
+      <h1 className={STYLES.heading}>Rôles par réaction</h1>
       <ReactionRolesForm guildId={guildId} initial={initial} roles={roles} />
     </>
   );

@@ -5,22 +5,27 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('farewell')
         .setDescription('Manage member leave announcements.')
+        .setDescriptionLocalizations({ fr: 'Gère les annonces de départ des membres.' })
         .addSubcommand(sub =>
             sub.setName('set')
                 .setDescription('Set the channel and message for member leave announcements.')
+                .setDescriptionLocalizations({ fr: 'Définit le salon et le message des annonces de départ.' })
                 .addChannelOption(option =>
                     option.setName('channel')
                         .setDescription('The text channel to send farewell messages to')
+                        .setDescriptionLocalizations({ fr: 'Le salon textuel où envoyer les messages d\'au revoir' })
                         .addChannelTypes(ChannelType.GuildText)
                         .setRequired(true))
                 .addStringOption(option =>
                     option.setName('message')
                         .setDescription('Custom message. Use {user} for the username and {server} for the server name.')
+                        .setDescriptionLocalizations({ fr: 'Message personnalisé. Utilise {user} pour le pseudo et {server} pour le nom du serveur.' })
                         .setRequired(false))
         )
         .addSubcommand(sub =>
             sub.setName('unset')
                 .setDescription('Disable farewell messages for this server.')
+                .setDescriptionLocalizations({ fr: 'Désactive les messages d\'au revoir de ce serveur.' })
         )
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
 
@@ -41,14 +46,14 @@ module.exports = {
 
             const preview = message ?? '**{user}** has left **{server}**.';
             return interaction.editReply({
-                content: `Farewell channel set to ${channel}.\nMessage: \`${preview}\``,
+                content: `Salon d'au revoir défini sur ${channel}.\nMessage : \`${preview}\``,
             });
         }
 
         if (sub === 'unset') {
             await updateGuildConfig(interaction.guild.id, { farewellChannelId: null, farewellMessage: null });
 
-            return interaction.editReply({ content: 'Farewell messages have been disabled.' });
+            return interaction.editReply({ content: 'Les messages d\'au revoir ont été désactivés.' });
         }
     },
 };

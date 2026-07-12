@@ -57,11 +57,11 @@ describe('avatar command', () => {
             await avatar.execute(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: 'That user is not in this server.' })
+                expect.objectContaining({ content: 'Ce membre n\'est pas sur ce serveur.' })
             );
         });
 
-        test('rejects when the member has no server-specific avatar', async () => {
+        test('rejects when the member has n\'a pas d\'avatar propre à ce serveur', async () => {
             const target = makeUser({ id: 'target1' });
             const member = { avatarURL: jest.fn().mockReturnValue(null) };
             const interaction = makeInteraction({ sub: 'server', user: target, member });
@@ -69,7 +69,7 @@ describe('avatar command', () => {
             await avatar.execute(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('no server-specific avatar') })
+                expect.objectContaining({ content: expect.stringContaining('n\'a pas d\'avatar propre à ce serveur') })
             );
         });
 

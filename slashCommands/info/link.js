@@ -3,7 +3,8 @@ const { SlashCommandBuilder, EmbedBuilder, OAuth2Scopes, PermissionFlagsBits, Me
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('link')
-        .setDescription('Generate an invite link for the bot.'),
+        .setDescription('Generate an invite link for the bot.')
+        .setDescriptionLocalizations({ fr: 'Génère un lien d\'invitation pour le bot.' }),
 
     async execute(interaction) {
         const link = interaction.client.generateInvite({
@@ -14,8 +15,8 @@ module.exports = {
         });
 
         const embed = new EmbedBuilder()
-            .setTitle('Invite me to your server!')
-            .setDescription(`[Click here to invite me](${link})\n\nOr copy the link below:`)
+            .setTitle('Invite-moi sur ton serveur !')
+            .setDescription(`[Clique ici pour m'inviter](${link})\n\nOu copie le lien ci-dessous :`)
             .addFields({ name: '🔗 Invite Link', value: `\`\`\`${link}\`\`\`` })
             .setColor(Math.floor(Math.random() * 0xFFFFFF))
             .setThumbnail(interaction.client.user.displayAvatarURL())

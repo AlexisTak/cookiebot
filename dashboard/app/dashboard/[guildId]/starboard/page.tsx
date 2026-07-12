@@ -47,40 +47,40 @@ export default async function StarboardPage({
 
   return (
     <>
-      <h1 className={STYLES.heading}>Starboard</h1>
+      <h1 className={STYLES.heading}>Salon des favoris</h1>
       <div className={STYLES.stack}>
         <SectionForm action={updateStarboardSettings.bind(null, guildId)}>
           <SettingsCard
-            title="Settings"
-            description="Starred messages that reach the threshold are reposted to the starboard channel."
+            title="Paramètres"
+            description="Les messages étoilés atteignant le seuil sont republiés dans le salon des favoris."
           >
             <ToggleField
-              label="Enable starboard"
+              label="Activer le salon des favoris"
               name="starboardEnabled"
               defaultChecked={guild.starboardEnabled}
             />
             <ChannelField
-              label="Starboard channel"
-              description="The channel where starred messages will be reposted."
+              label="Salon des favoris"
+              description="Le salon où les messages étoilés seront republiés."
               name="starboardChannelId"
               defaultValue={guild.starboardChannelId}
               channels={textChannels}
             />
             <TextField
-              label="Star emoji"
-              description="The emoji members react with to star a message. Default: ⭐"
+              label="Émoji d'étoile"
+              description="L'émoji utilisé pour étoiler un message. Par défaut : ⭐"
               name="starboardEmoji"
               defaultValue={guild.starboardEmoji ?? "⭐"}
             />
             <TextField
-              label="Threshold"
-              description="Minimum number of star reactions needed to post to the starboard."
+              label="Palier"
+              description="Nombre minimal de réactions étoile pour publier dans le salon des favoris."
               name="starboardThreshold"
               defaultValue={String(guild.starboardThreshold ?? 3)}
             />
             <ToggleField
-              label="Ignore NSFW channels"
-              description="Messages from NSFW-marked channels will not appear on the starboard."
+              label="Ignorer les salons NSFW"
+              description="Les messages des salons NSFW n'apparaîtront pas dans le salon des favoris."
               name="starboardIgnoreNsfw"
               defaultChecked={guild.starboardIgnoreNsfw ?? true}
             />

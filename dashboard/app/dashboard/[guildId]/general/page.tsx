@@ -34,9 +34,9 @@ export default async function GeneralSettingsPage({
 
   return (
     <>
-      <h1 className={STYLES.heading}>General</h1>
+      <h1 className={STYLES.heading}>Général</h1>
       <SectionForm action={updateGeneralSettings.bind(null, guildId)}>
-        <SettingsCard title="Log channel" description="Where moderation and member events are posted.">
+        <SettingsCard title="Salon de journalisation" description="Où sont publiés les événements de modération et de membres.">
           <ChannelField
             name="logChannelId"
             defaultValue={guild.logChannelId}

@@ -34,7 +34,7 @@ describe('leaderboard command', () => {
         await leaderboard.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: 'Leveling is not enabled on this server.' })
+            expect.objectContaining({ content: 'Le système de niveaux n\'est pas activé sur ce serveur.' })
         );
         expect(LevelSchema.find).not.toHaveBeenCalled();
     });
@@ -47,7 +47,7 @@ describe('leaderboard command', () => {
         await leaderboard.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('has earned any XP yet') })
+            expect.objectContaining({ content: expect.stringContaining('n\'a encore gagné d\'XP') })
         );
     });
 

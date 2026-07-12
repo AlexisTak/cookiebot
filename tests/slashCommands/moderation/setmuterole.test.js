@@ -21,7 +21,7 @@ describe('setmuterole command', () => {
 
         expect(updateGuildConfig).toHaveBeenCalledWith('g1', { muteRoleId: 'role1' });
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Mute role set to') })
+            expect.objectContaining({ content: expect.stringContaining('Rôle de mute défini sur') })
         );
     });
 });

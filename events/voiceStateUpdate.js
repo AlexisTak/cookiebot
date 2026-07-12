@@ -57,8 +57,8 @@ module.exports = {
             })
             .setDescription(description)
             .addFields(
-                { name: 'User ID', value: `\`${member.user.id}\``, inline: true },
-                { name: 'Channel ID', value: `\`${channelId}\``, inline: true }
+                { name: 'Identifiant du membre', value: `\`${member.user.id}\``, inline: true },
+                { name: 'Identifiant du salon', value: `\`${channelId}\``, inline: true }
             )
             .setTimestamp();
 

@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Bot Dashboard",
+  title: "Tableau de bord",
   description: "Self-hosted dashboard for your Discord bot",
 };
 

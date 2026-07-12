@@ -9,9 +9,11 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('queue')
         .setDescription('Show the current queue.')
+        .setDescriptionLocalizations({ fr: 'Affiche la file d\'attente actuelle.' })
         .addIntegerOption(option =>
             option.setName('page')
                 .setDescription('Page number')
+                .setDescriptionLocalizations({ fr: 'Numéro de page' })
                 .setMinValue(1)
         ),
 
@@ -19,7 +21,7 @@ module.exports = {
         const player = client.lavalink.getPlayer(interaction.guild.id);
 
         if (!player || !player.queue.current) {
-            return interaction.reply({ content: 'Nothing is playing right now.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({ content: 'Aucune musique n\'est en cours de lecture.', flags: MessageFlags.Ephemeral });
         }
 
         try {
@@ -28,7 +30,7 @@ module.exports = {
             const totalPages = Math.max(1, Math.ceil(queue.length / PAGE_SIZE));
 
             if (page >= totalPages) {
-                return interaction.reply({ content: `Page ${page + 1} doesn't exist. Max page is ${totalPages}.`, flags: MessageFlags.Ephemeral });
+                return interaction.reply({ content: `La page ${page + 1} n'existe pas. La dernière page est ${totalPages}.`, flags: MessageFlags.Ephemeral });
             }
 
             const current = player.queue.current;
@@ -47,14 +49,14 @@ module.exports = {
             const embed = new EmbedBuilder()
                 .setColor(Math.floor(Math.random() * 0xFFFFFF))
                 .setAuthor({ name: 'Queue', iconURL: client.user.displayAvatarURL({ size: 32 }) })
-                .setDescription(`**Now Playing:**\n${nowPlaying}\n\n**Up Next:**\n${upNext}`)
+                .setDescription(`**Lecture en cours :**\n${nowPlaying}\n\n**À suivre :**\n${upNext}`)
                 .setThumbnail(current.info.artworkUrl ?? null)
-                .setFooter({ text: `Page ${page + 1}/${totalPages} · ${queue.length} track(s) in queue` });
+                .setFooter({ text: `Page ${page + 1}/${totalPages} · ${queue.length} piste(s) dans la file` });
 
             await interaction.reply({ embeds: [embed] });
         } catch (error) {
             logger.error('Lavalink error:', error);
-            await interaction.reply({ content: 'Failed to fetch queue. Please try again.', flags: MessageFlags.Ephemeral }).catch(() => {});
+            await interaction.reply({ content: 'Impossible de récupérer la file d\'attente. Réessaie.', flags: MessageFlags.Ephemeral }).catch(() => {});
         }
     },
 };

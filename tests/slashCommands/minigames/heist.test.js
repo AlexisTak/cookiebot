@@ -41,7 +41,7 @@ describe('heist command', () => {
         await heist.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('already an active heist') })
+            expect.objectContaining({ content: expect.stringContaining('braquage est déjà en cours') })
         );
         expect(updateBalance).not.toHaveBeenCalled();
     });
@@ -54,7 +54,7 @@ describe('heist command', () => {
         await heist.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining("don't have enough coins") })
+            expect.objectContaining({ content: expect.stringContaining("n'as pas assez de pièces") })
         );
     });
 

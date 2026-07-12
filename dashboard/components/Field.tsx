@@ -63,7 +63,7 @@ export function ChannelField({
         className={STYLES.select}
         onChange={onChange ? (e) => onChange(e.target.value) : undefined}
       >
-        <option value="">None</option>
+        <option value="">Aucun</option>
         {channels.map((c) => (
           <option key={c.id} value={c.id}>
             #{c.name}
@@ -99,7 +99,7 @@ export function RoleField({
         className={STYLES.select}
         onChange={onChange ? (e) => onChange(e.target.value) : undefined}
       >
-        <option value="">None</option>
+        <option value="">Aucun</option>
         {roles.map((r) => (
           <option key={r.id} value={r.id}>
             {r.name}

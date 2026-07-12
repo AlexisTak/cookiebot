@@ -23,7 +23,7 @@ export default function DeleteWarnButton({
 
   return (
     <button onClick={handleClick} disabled={pending} className={STYLES.button}>
-      {pending ? "…" : "Delete"}
+      {pending ? "…" : "Supprimer"}
     </button>
   );
 }

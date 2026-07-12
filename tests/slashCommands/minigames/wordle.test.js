@@ -36,7 +36,7 @@ describe('wordle command', () => {
         await wordle.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining("Could not fetch today's Wordle") })
+            expect.objectContaining({ content: expect.stringContaining('Impossible de récupérer le mot du jour') })
         );
     });
 
@@ -106,7 +106,7 @@ describe('wordle command', () => {
             await wordle.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('exactly 5 English letters') })
+                expect.objectContaining({ content: expect.stringContaining('exactement 5 lettres') })
             );
             expect(game.save).not.toHaveBeenCalled();
         });

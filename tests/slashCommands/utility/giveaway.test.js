@@ -54,7 +54,7 @@ describe('giveaway command', () => {
             await giveaway.execute(interaction, client);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('Invalid duration') })
+                expect.objectContaining({ content: expect.stringContaining('Durée invalide') })
             );
         });
 
@@ -65,7 +65,7 @@ describe('giveaway command', () => {
             await giveaway.execute(interaction, client);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('at least 10 seconds') })
+                expect.objectContaining({ content: expect.stringContaining('d\'au moins 10 secondes') })
             );
         });
 
@@ -85,7 +85,7 @@ describe('giveaway command', () => {
             );
             expect(setTimeoutSpy).toHaveBeenCalledWith(expect.any(Function), 600000);
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('Giveaway started') })
+                expect.objectContaining({ content: expect.stringContaining('Giveaway lancé') })
             );
         });
     });
@@ -99,11 +99,11 @@ describe('giveaway command', () => {
             await giveaway.execute(interaction, client);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('No active giveaway found') })
+                expect.objectContaining({ content: expect.stringContaining('Aucun giveaway en cours') })
             );
         });
 
-        test('rejects when the giveaway already ended', async () => {
+        test('rejects when the giveaway est déjà terminé', async () => {
             const interaction = makeInteraction({ sub: 'end' });
             const client = makeClient();
             GiveawaySchema.findOne.mockResolvedValue({ ended: true });
@@ -111,7 +111,7 @@ describe('giveaway command', () => {
             await giveaway.execute(interaction, client);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('already ended') })
+                expect.objectContaining({ content: expect.stringContaining('est déjà terminé') })
             );
         });
 
@@ -127,7 +127,7 @@ describe('giveaway command', () => {
             await giveaway.execute(interaction, client);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('winner(s) selected') })
+                expect.objectContaining({ content: expect.stringContaining('gagnant(s) sélectionné(s)') })
             );
         });
     });
@@ -141,11 +141,11 @@ describe('giveaway command', () => {
             await giveaway.execute(interaction, client);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('No giveaway found') })
+                expect.objectContaining({ content: expect.stringContaining('Aucun giveaway trouvé') })
             );
         });
 
-        test('rejects when the giveaway has not ended yet', async () => {
+        test('rejects when the giveaway n\'est pas encore terminé', async () => {
             const interaction = makeInteraction({ sub: 'reroll' });
             const client = makeClient();
             GiveawaySchema.findOne.mockResolvedValue({ ended: false });
@@ -153,7 +153,7 @@ describe('giveaway command', () => {
             await giveaway.execute(interaction, client);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('has not ended yet') })
+                expect.objectContaining({ content: expect.stringContaining('n\'est pas encore terminé') })
             );
         });
 
@@ -169,7 +169,7 @@ describe('giveaway command', () => {
             await giveaway.execute(interaction, client);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: 'Reroll complete.' })
+                expect.objectContaining({ content: 'Nouveau tirage effectué.' })
             );
         });
     });
@@ -183,7 +183,7 @@ describe('giveaway command', () => {
             await giveaway.execute(interaction, client);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('No active giveaways') })
+                expect.objectContaining({ content: expect.stringContaining('Aucun giveaway en cours') })
             );
         });
 

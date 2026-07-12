@@ -25,7 +25,7 @@ describe('snipe command', () => {
             await snipe.execute(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('No recently deleted messages') })
+                expect.objectContaining({ content: expect.stringContaining('Aucun message récemment supprimé') })
             );
         });
 
@@ -55,7 +55,7 @@ describe('snipe command', () => {
             await snipe.execute(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('No recently edited messages') })
+                expect.objectContaining({ content: expect.stringContaining('Aucun message récemment modifié') })
             );
         });
 

@@ -6,27 +6,37 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('reactionrole')
         .setDescription('Manage reaction roles.')
+        .setDescriptionLocalizations({ fr: 'Gère les rôles par réaction.' })
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles)
         .addSubcommand(sub =>
             sub.setName('add')
                 .setDescription('Bind an emoji on a message to a role.')
-                .addStringOption(option => option.setName('message_id').setDescription('ID of the message').setRequired(true))
-                .addStringOption(option => option.setName('emoji').setDescription('Emoji to react with').setRequired(true))
-                .addRoleOption(option => option.setName('role').setDescription('Role to assign').setRequired(true))
+                .setDescriptionLocalizations({ fr: 'Associe un émoji d\'un message à un rôle.' })
+                .addStringOption(option => option.setName('message_id').setDescription('ID of the message')
+.setDescriptionLocalizations({ fr: 'Identifiant du message' }).setRequired(true))
+                .addStringOption(option => option.setName('emoji').setDescription('Emoji to react with')
+.setDescriptionLocalizations({ fr: 'Émoji de réaction' }).setRequired(true))
+                .addRoleOption(option => option.setName('role').setDescription('Role to assign')
+.setDescriptionLocalizations({ fr: 'Rôle à attribuer' }).setRequired(true))
         )
         .addSubcommand(sub =>
             sub.setName('remove')
                 .setDescription('Remove an emoji→role binding from a message.')
-                .addStringOption(option => option.setName('message_id').setDescription('ID of the message').setRequired(true))
-                .addStringOption(option => option.setName('emoji').setDescription('Emoji to remove').setRequired(true))
+                .setDescriptionLocalizations({ fr: 'Retire une association émoji→rôle d\'un message.' })
+                .addStringOption(option => option.setName('message_id').setDescription('ID of the message')
+.setDescriptionLocalizations({ fr: 'Identifiant du message' }).setRequired(true))
+                .addStringOption(option => option.setName('emoji').setDescription('Emoji to remove')
+.setDescriptionLocalizations({ fr: 'Émoji à retirer' }).setRequired(true))
         )
         .addSubcommand(sub =>
             sub.setName('list')
                 .setDescription('List all reaction role bindings in this server.')
+                .setDescriptionLocalizations({ fr: 'Liste toutes les associations rôle-réaction de ce serveur.' })
         )
         .addSubcommand(sub =>
             sub.setName('setup')
                 .setDescription('Post a custom reaction role embed in this channel.')
+                .setDescriptionLocalizations({ fr: 'Publie un embed de rôles par réaction personnalisé dans ce salon.' })
         ),
 
     permissions: PermissionFlagsBits.ManageRoles,
@@ -44,13 +54,13 @@ module.exports = {
             const emojiKey = customMatch ? customMatch[1] : emojiInput.trim();
 
             if (role.managed || role.id === interaction.guild.id)
-                return interaction.reply({ content: 'That role cannot be assigned.', flags: MessageFlags.Ephemeral });
+                return interaction.reply({ content: 'Ce rôle ne peut pas être attribué.', flags: MessageFlags.Ephemeral });
 
             if (interaction.guild.members.me.roles.highest.comparePositionTo(role) <= 0)
-                return interaction.reply({ content: `My highest role is below **${role.name}** — I can't assign it.`, flags: MessageFlags.Ephemeral });
+                return interaction.reply({ content: `Mon rôle le plus élevé est en dessous de **${role.name}** — je ne peux pas l'attribuer.`, flags: MessageFlags.Ephemeral });
 
             if (!memberOutranks(interaction.member, role))
-                return interaction.reply({ content: `You can't bind **${role.name}** — it is at or above your highest role.`, flags: MessageFlags.Ephemeral });
+                return interaction.reply({ content: `Tu ne peux pas associer **${role.name}** — il est égal ou supérieur à ton rôle le plus élevé.`, flags: MessageFlags.Ephemeral });
 
             const existing = await ReactionRoleSchema.findOne({
                 guildId: interaction.guild.id,
@@ -59,7 +69,7 @@ module.exports = {
             });
 
             if (existing)
-                return interaction.reply({ content: 'That emoji is already bound to a role on that message.', flags: MessageFlags.Ephemeral });
+                return interaction.reply({ content: 'Cet émoji est déjà associé à un rôle sur ce message.', flags: MessageFlags.Ephemeral });
 
             await ReactionRoleSchema.create({
                 guildId: interaction.guild.id,
@@ -91,19 +101,19 @@ module.exports = {
             });
 
             if (!deleted)
-                return interaction.reply({ content: 'No binding found for that emoji on that message.', flags: MessageFlags.Ephemeral });
+                return interaction.reply({ content: 'Aucune association trouvée pour cet émoji sur ce message.', flags: MessageFlags.Ephemeral });
 
-            return interaction.reply({ content: 'Binding removed.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({ content: 'Association retirée.', flags: MessageFlags.Ephemeral });
         }
 
         if (sub === 'setup') {
             const modal = new ModalBuilder()
                 .setCustomId(`rr_setup:${interaction.channelId}`)
-                .setTitle('Reaction Role Embed');
+                .setTitle('Embed de rôles par réaction');
 
             const titleInput = new TextInputBuilder()
                 .setCustomId('rr_title')
-                .setLabel('Title')
+                .setLabel('Titre')
                 .setStyle(TextInputStyle.Short)
                 .setRequired(true)
                 .setMaxLength(256);
@@ -117,21 +127,21 @@ module.exports = {
 
             const colorInput = new TextInputBuilder()
                 .setCustomId('rr_color')
-                .setLabel('Color (hex e.g. #5865F2, blank = random)')
+                .setLabel('Couleur (hex, ex. #5865F2 ; vide = aléatoire)')
                 .setStyle(TextInputStyle.Short)
                 .setRequired(false)
                 .setMaxLength(7);
 
             const footerInput = new TextInputBuilder()
                 .setCustomId('rr_footer')
-                .setLabel('Footer text (optional)')
+                .setLabel('Texte de pied de page (facultatif)')
                 .setStyle(TextInputStyle.Short)
                 .setRequired(false)
                 .setMaxLength(2048);
 
             const thumbnailInput = new TextInputBuilder()
                 .setCustomId('rr_thumbnail')
-                .setLabel('Thumbnail URL (optional)')
+                .setLabel('URL de la miniature (facultatif)')
                 .setStyle(TextInputStyle.Short)
                 .setRequired(false)
                 .setMaxLength(1024);
@@ -151,7 +161,7 @@ module.exports = {
             const mappings = await ReactionRoleSchema.find({ guildId: interaction.guild.id });
 
             if (!mappings.length)
-                return interaction.reply({ content: 'No reaction roles configured for this server.', flags: MessageFlags.Ephemeral });
+                return interaction.reply({ content: 'Aucun rôle par réaction configuré sur ce serveur.', flags: MessageFlags.Ephemeral });
 
             const lines = mappings.map(m => {
                 const emojiDisplay = /^\d+$/.test(m.emoji)
@@ -161,7 +171,7 @@ module.exports = {
             });
 
             const embed = new EmbedBuilder()
-                .setTitle('Reaction Roles')
+                .setTitle('Rôles par réaction')
                 .setDescription(lines.join('\n'))
                 .setColor(Math.floor(Math.random() * 0xFFFFFF));
 

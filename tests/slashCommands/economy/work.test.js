@@ -30,7 +30,7 @@ describe('work command', () => {
         await work.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining("tired from your last job") })
+            expect.objectContaining({ content: expect.stringContaining("fatigué de ton dernier travail") })
         );
         expect(EconomySchema.findOneAndUpdate).toHaveBeenCalledTimes(1);
     });
@@ -61,7 +61,7 @@ describe('work command', () => {
         await work.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining("tired from your last job") })
+            expect.objectContaining({ content: expect.stringContaining("fatigué de ton dernier travail") })
         );
     });
 });

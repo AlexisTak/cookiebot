@@ -11,7 +11,7 @@ module.exports = {
         const poll = await PollSchema.findOne({ messageId: interaction.message.id, ended: false });
 
         if (!poll)
-            return interaction.reply({ content: 'This poll has already ended.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({ content: 'Ce sondage est déjà terminé.', flags: MessageFlags.Ephemeral });
 
         const userId = interaction.user.id;
 
@@ -43,7 +43,7 @@ module.exports = {
         );
 
         if (!updated)
-            return interaction.reply({ content: 'This poll has already ended.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({ content: 'Ce sondage est déjà terminé.', flags: MessageFlags.Ephemeral });
 
         await interaction.reply({
             content: toggled ? 'Your vote has been removed.' : `You voted for ${poll.options[Number(optionIndex)]}.`,

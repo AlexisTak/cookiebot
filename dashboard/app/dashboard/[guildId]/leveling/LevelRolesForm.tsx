@@ -104,16 +104,16 @@ export default function LevelRolesForm({
   return (
     <form onSubmit={handleSubmit} className={STYLES.form}>
       <SettingsCard
-        title="Level Roles"
-        description="Roles stack: members keep every level role they've earned."
+        title="Rôles de niveau"
+        description="Les rôles se cumulent : les membres conservent tous les rôles de niveau obtenus."
       >
         {rows.length === 0 ? (
-          <p className={STYLES.empty}>No level roles configured. Add one below.</p>
+          <p className={STYLES.empty}>Aucun rôle de niveau configuré. Ajoutes-en un ci-dessous.</p>
         ) : (
           rows.map((row) => (
             <div key={row.key} className={STYLES.row}>
               <div className={STYLES.rowField}>
-                <label className={STYLES.label}>Level</label>
+                <label className={STYLES.label}>Niveau</label>
                 <input
                   type="number"
                   min={1}
@@ -126,7 +126,7 @@ export default function LevelRolesForm({
               </div>
 
               <div className={STYLES.rowField}>
-                <label className={STYLES.label}>Role</label>
+                <label className={STYLES.label}>Rôle</label>
                 <select
                   value={row.roleId}
                   onChange={(e) => updateRow(row.key, { roleId: e.target.value })}
@@ -162,9 +162,9 @@ export default function LevelRolesForm({
         >
           {isPending ? "Saving..." : "Save changes"}
         </button>
-        {status === "saved" && <span className={STYLES.savedText}>Saved</span>}
+        {status === "saved" && <span className={STYLES.savedText}>Enregistré</span>}
         {status === "error" && (
-          <span className={STYLES.errorText}>Failed to save — try again</span>
+          <span className={STYLES.errorText}>Échec de l&apos;enregistrement — réessaie</span>
         )}
       </div>
     </form>

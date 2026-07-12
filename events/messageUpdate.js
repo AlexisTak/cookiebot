@@ -51,12 +51,12 @@ module.exports = {
                 name: author.username,
                 iconURL: author.displayAvatarURL({ size: 64 }),
             })
-            .setDescription(`**${author.username}** edited a message in <#${newMessage.channelId}> — [Jump to message](${newMessage.url})`)
+            .setDescription(`**${author.username}** a modifié un message dans <#${newMessage.channelId}> — [Aller au message](${newMessage.url})`)
             .addFields(
-                { name: 'User ID', value: `\`${author.id}\``, inline: true },
-                { name: 'Channel ID', value: `\`${newMessage.channelId}\``, inline: true },
-                { name: 'Before', value: oldMessage.content || '*Unknown*' },
-                { name: 'After', value: newMessage.content || '*Empty*' }
+                { name: 'Identifiant du membre', value: `\`${author.id}\``, inline: true },
+                { name: 'Identifiant du salon', value: `\`${newMessage.channelId}\``, inline: true },
+                { name: 'Avant', value: oldMessage.content || '*Unknown*' },
+                { name: 'Après', value: newMessage.content || '*Empty*' }
             )
             .setTimestamp();
 

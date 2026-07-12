@@ -53,10 +53,10 @@ function GiveawayTable({
       <table className={STYLES.table}>
         <thead className={STYLES.thead}>
           <tr>
-            <th className={STYLES.th}>Prize</th>
-            <th className={STYLES.th}>Entries</th>
-            <th className={STYLES.th}>Winners</th>
-            <th className={STYLES.th}>Host</th>
+            <th className={STYLES.th}>Lot</th>
+            <th className={STYLES.th}>Participations</th>
+            <th className={STYLES.th}>Gagnants</th>
+            <th className={STYLES.th}>Organisateur</th>
             <th className={STYLES.thRight}>
               {showActions === "end" ? "Ends" : "Ended"}
             </th>
@@ -135,20 +135,20 @@ export default async function GiveawaysPage({
     <>
       <h1 className={STYLES.heading}>Giveaways</h1>
       <div className="max-w-xl">
-        <SettingsCard title="Active" description="Click End to close one early.">
+        <SettingsCard title="Actif" description="Clique sur Terminer pour en clore un plus tôt.">
           {active.length === 0 ? (
-            <p className={STYLES.empty}>No active giveaways.</p>
+            <p className={STYLES.empty}>Aucun giveaway en cours.</p>
           ) : (
             <GiveawayTable guildId={guildId} rows={active} showActions="end" />
           )}
         </SettingsCard>
         <div className="mt-6">
           <SettingsCard
-            title="Past Giveaways"
-            description="Reroll picks new winners from the original entrants."
+            title="Giveaways passés"
+            description="Un nouveau tirage désigne d'autres gagnants parmi les participants d'origine."
           >
             {ended.length === 0 ? (
-              <p className={STYLES.empty}>No past giveaways.</p>
+              <p className={STYLES.empty}>Aucun giveaway passé.</p>
             ) : (
               <GiveawayTable guildId={guildId} rows={ended} showActions="reroll" />
             )}

@@ -12,11 +12,11 @@ module.exports = {
 
         const config = await getGuildConfig(interaction.guild.id);
         if (!config?.ticketCategoryId || !config?.ticketSupportRoleId)
-            return interaction.editReply({ content: 'The ticket system is not configured. Contact an administrator.' });
+            return interaction.editReply({ content: 'Le système de tickets n\'est pas configuré. Contacte un administrateur.' });
 
         const category = await interaction.guild.channels.fetch(config.ticketCategoryId).catch(() => null);
         if (!category)
-            return interaction.editReply({ content: 'The configured ticket category no longer exists. Ask an admin to run `/ticket setup` again.' });
+            return interaction.editReply({ content: 'La catégorie de tickets configurée n\'existe plus. Demande à un administrateur de relancer `/ticket setup`.' });
 
         const existing = await TicketSchema.findOne({ guildId: interaction.guild.id, userId: interaction.user.id, status: 'open' });
         if (existing) {
@@ -24,7 +24,7 @@ module.exports = {
             if (!channel) {
                 await TicketSchema.deleteOne({ _id: existing._id });
             } else {
-                return interaction.editReply({ content: `You already have an open ticket: ${channel}.` });
+                return interaction.editReply({ content: `Tu as déjà un ticket ouvert : ${channel}.` });
             }
         }
 
@@ -55,21 +55,21 @@ module.exports = {
         });
 
         const embed = new EmbedBuilder()
-            .setTitle(`Ticket #${String(ticketNumber).padStart(4, '0')}`)
-            .setDescription(`Hello ${interaction.user}, thank you for opening a ticket. Please describe your issue and a staff member will assist you shortly.`)
+            .setTitle(`Ticket n°${String(ticketNumber).padStart(4, '0')}`)
+            .setDescription(`Bonjour ${interaction.user}, merci d'avoir ouvert un ticket. Décris ton problème : un membre du staff va t'aider sous peu.`)
             .setColor(Math.floor(Math.random() * 0xFFFFFF))
             .setTimestamp();
 
         const row = new ActionRowBuilder().addComponents(
             new ButtonBuilder()
                 .setCustomId('ticket_close_btn')
-                .setLabel('Close Ticket')
+                .setLabel('Fermer le ticket')
                 .setStyle(ButtonStyle.Danger)
                 .setEmoji('🔒')
         );
 
         await channel.send({ content: `${interaction.user} | <@&${config.ticketSupportRoleId}>`, embeds: [embed], components: [row] });
 
-        return interaction.editReply({ content: `Your ticket has been created: ${channel}.` });
+        return interaction.editReply({ content: `Ton ticket a été créé : ${channel}.` });
     },
 };

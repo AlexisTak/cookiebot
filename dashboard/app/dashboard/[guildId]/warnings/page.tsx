@@ -61,11 +61,11 @@ export default async function WarningsPage({
 
   return (
     <>
-      <h1 className={STYLES.heading}>Warnings</h1>
+      <h1 className={STYLES.heading}>Avertissements</h1>
       <div className="max-w-xl">
         <SettingsCard
-          title="Warnings"
-          description="Every warning issued, searchable by user ID."
+          title="Avertissements"
+          description="Chaque avertissement donné, recherchable par identifiant de membre."
         >
           <WarnSearch defaultValue={userId ?? ""} order={order ?? "desc"} />
           {warns.length === 0 ? (
@@ -76,9 +76,9 @@ export default async function WarningsPage({
             <table className={STYLES.table}>
               <thead className={STYLES.thead}>
                 <tr>
-                  <th className={STYLES.th}>User</th>
-                  <th className={STYLES.th}>Moderator</th>
-                  <th className={STYLES.th}>Reason</th>
+                  <th className={STYLES.th}>Membre</th>
+                  <th className={STYLES.th}>Modérateur</th>
+                  <th className={STYLES.th}>Raison</th>
                   <th className={STYLES.thSortable}>
                     <Link href={toggleOrderHref()}>
                       Date {sortAsc ? "↑" : "↓"}

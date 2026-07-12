@@ -62,7 +62,7 @@ describe('ticket close button', () => {
 
         expect(TicketSchema.findOneAndUpdate).not.toHaveBeenCalled();
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('do not have permission') })
+            expect.objectContaining({ content: expect.stringContaining('n\'as pas la permission') })
         );
     });
 
@@ -73,7 +73,7 @@ describe('ticket close button', () => {
         await ticketClose.execute(interaction);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('already closed') })
+            expect.objectContaining({ content: expect.stringContaining('est déjà fermé') })
         );
     });
 });

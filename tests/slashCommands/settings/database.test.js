@@ -28,7 +28,7 @@ describe('database command', () => {
         await database.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('not currently connected') })
+            expect.objectContaining({ content: expect.stringContaining('n\'est pas connecté à la base de données') })
         );
     });
 
@@ -51,7 +51,7 @@ describe('database command', () => {
 
         await expect(database.execute(interaction)).resolves.not.toThrow();
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('An error occurred while fetching database statistics') })
+            expect.objectContaining({ content: expect.stringContaining('Une erreur est survenue lors de la récupération des statistiques de la base de données') })
         );
     });
 });

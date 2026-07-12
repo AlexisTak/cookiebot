@@ -56,7 +56,7 @@ describe('play command', () => {
         await play.execute(interaction, client);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('voice channel first') })
+            expect.objectContaining({ content: expect.stringContaining('d\'abord être dans un salon vocal') })
         );
     });
 
@@ -90,7 +90,7 @@ describe('play command', () => {
         await play.execute(interaction, client);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Could not resolve that Spotify link') })
+            expect.objectContaining({ content: expect.stringContaining('Impossible de résoudre ce lien Spotify') })
         );
     });
 
@@ -145,7 +145,7 @@ describe('play command', () => {
         await play.execute(interaction, client);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: 'No results found for that query.' })
+            expect.objectContaining({ content: 'Aucun résultat pour cette recherche.' })
         );
     });
 
@@ -197,7 +197,7 @@ describe('play command', () => {
         await expect(play.execute(interaction, client)).resolves.not.toThrow();
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Music service is unavailable') })
+            expect.objectContaining({ content: expect.stringContaining('Le service musical est indisponible') })
         );
     });
 });

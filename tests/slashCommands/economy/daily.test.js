@@ -29,7 +29,7 @@ describe('daily command', () => {
         await daily.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('already claimed your daily credits') })
+            expect.objectContaining({ content: expect.stringContaining('déjà récupéré tes crédits quotidiens') })
         );
         expect(EconomySchema.findOneAndUpdate).toHaveBeenCalledTimes(1);
     });
@@ -88,7 +88,7 @@ describe('daily command', () => {
         await daily.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('already claimed your daily credits') })
+            expect.objectContaining({ content: expect.stringContaining('déjà récupéré tes crédits quotidiens') })
         );
     });
 });

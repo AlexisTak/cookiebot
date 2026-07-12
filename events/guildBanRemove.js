@@ -27,10 +27,10 @@ module.exports = {
                 name: ban.user.username,
                 iconURL: ban.user.displayAvatarURL({ size: 64 }),
             })
-            .setDescription(`**${ban.user.username}** was unbanned from the server`)
+            .setDescription(`**${ban.user.username}** a été débanni du serveur`)
             .addFields(
-                { name: 'User ID', value: `\`${ban.user.id}\``, inline: true },
-                { name: 'Moderator', value: moderatorId ? `**${moderator}**\n\`${moderatorId}\`` : moderator, inline: true }
+                { name: 'Identifiant du membre', value: `\`${ban.user.id}\``, inline: true },
+                { name: 'Modérateur', value: moderatorId ? `**${moderator}**\n\`${moderatorId}\`` : moderator, inline: true }
             )
             .setThumbnail(ban.user.displayAvatarURL({ size: 128 }))
             .setTimestamp();

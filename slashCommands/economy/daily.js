@@ -5,7 +5,8 @@ const { claimCooldown, formatBalance, DAILY_COOLDOWN_MS, DAILY_STREAK_WINDOW_MS,
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('daily')
-        .setDescription('Claim your daily credits. Consecutive days increase your payout!'),
+        .setDescription('Claim your daily credits. Consecutive days increase your payout!')
+        .setDescriptionLocalizations({ fr: 'Récupère tes crédits quotidiens. Les jours consécutifs augmentent le gain !' }),
 
     async execute(interaction) {
         await interaction.deferReply();
@@ -27,7 +28,7 @@ module.exports = {
                 ? ` Your current streak is **${wallet.dailyStreak} day${wallet.dailyStreak === 1 ? '' : 's'}** 🔥`
                 : '';
             return interaction.editReply({
-                content: `You already claimed your daily credits. Come back <t:${availableAt}:R>.${streakMsg}`,
+                content: `Tu as déjà récupéré tes crédits quotidiens. Reviens <t:${availableAt}:R>.${streakMsg}`,
             });
         }
 
@@ -48,14 +49,14 @@ module.exports = {
             // Another concurrent claim beat us — re-fetch for the cooldown timestamp
             const fresh = await EconomySchema.findOne({ userId: interaction.user.id, guildId: interaction.guild.id });
             const availableAt = Math.floor((fresh.lastDailyAt.getTime() + DAILY_COOLDOWN_MS) / 1000);
-            return interaction.editReply({ content: `You already claimed your daily credits. Come back <t:${availableAt}:R>.` });
+            return interaction.editReply({ content: `Tu as déjà récupéré tes crédits quotidiens. Reviens <t:${availableAt}:R>.` });
         }
 
         const streakBroken = lastDaily > 0 && !streakAlive && wallet.dailyStreak > 1;
 
         const embed = new EmbedBuilder()
             .setColor(0x57F287)
-            .setTitle('Daily Credits Claimed!')
+            .setTitle('Crédits quotidiens récupérés !')
             .addFields(
                 { name: 'Received',    value: `💰 **+${formatBalance(earned)}** credits`,           inline: true },
                 { name: 'New Balance', value: `💳 **${formatBalance(updated.balance)}** credits`, inline: true },
@@ -67,7 +68,7 @@ module.exports = {
         } else if (newStreak >= 7) {
             embed.setDescription('🏆 Max streak! You\'re earning **3.5×** the base payout.');
         } else {
-            embed.setFooter({ text: `Come back within 48 hours to keep your streak! Next payout: ${formatBalance(dailyStreakAmount(newStreak + 1))} credits.` });
+            embed.setFooter({ text: `Reviens sous 48 h pour conserver ta série ! Prochain gain : ${formatBalance(dailyStreakAmount(newStreak + 1))} crédits.` });
         }
 
         return interaction.editReply({ embeds: [embed] });

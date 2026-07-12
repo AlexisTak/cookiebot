@@ -33,7 +33,7 @@ describe('embed command', () => {
             await embed.execute(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('not a text channel') })
+                expect.objectContaining({ content: expect.stringContaining('n\'est pas un salon textuel') })
             );
         });
 
@@ -44,7 +44,7 @@ describe('embed command', () => {
             await embed.execute(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining("don't have permission") })
+                expect.objectContaining({ content: expect.stringContaining("n'ai pas la permission") })
             );
         });
 
@@ -75,7 +75,7 @@ describe('embed command', () => {
             await embed.execute(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('Could not find that message') })
+                expect.objectContaining({ content: expect.stringContaining('Message introuvable') })
             );
         });
 
@@ -86,7 +86,7 @@ describe('embed command', () => {
             await embed.execute(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('I can only edit messages') })
+                expect.objectContaining({ content: expect.stringContaining('Je ne peux modifier que les messages') })
             );
         });
 
@@ -97,7 +97,7 @@ describe('embed command', () => {
             await embed.execute(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('no embed to edit') })
+                expect.objectContaining({ content: expect.stringContaining('n\'a pas d\'embed à modifier') })
             );
         });
 

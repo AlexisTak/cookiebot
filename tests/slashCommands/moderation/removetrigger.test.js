@@ -27,7 +27,7 @@ describe('removetrigger command', () => {
 
         expect(TriggerSchema.deleteOne).toHaveBeenCalledWith({ guildId: 'g1', trigger: 'hello' });
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Removed trigger') })
+            expect.objectContaining({ content: expect.stringContaining('Déclencheur retiré') })
         );
     });
 
@@ -38,7 +38,7 @@ describe('removetrigger command', () => {
         await removetrigger.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('No trigger found') })
+            expect.objectContaining({ content: expect.stringContaining('Aucun déclencheur trouvé') })
         );
     });
 

@@ -7,9 +7,11 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('shorten')
         .setDescription('Shortens a URL using is.gd.')
+        .setDescriptionLocalizations({ fr: 'Raccourcit une URL avec is.gd.' })
         .addStringOption(option =>
             option.setName('url')
                 .setDescription('The URL you want to shorten')
+                .setDescriptionLocalizations({ fr: 'L\'URL que tu veux raccourcir' })
                 .setRequired(true)),
 
     async execute(interaction) {
@@ -20,14 +22,14 @@ module.exports = {
             parsedUrl = new URL(url);
         } catch {
             return interaction.reply({
-                content: 'That doesn\'t look like a valid URL. Make sure to include `http://` or `https://`.',
+                content: 'Cela ne ressemble pas à une URL valide. Pense à inclure `http://` ou `https://`.',
                 flags: MessageFlags.Ephemeral,
             });
         }
 
         if (!['http:', 'https:'].includes(parsedUrl.protocol)) {
             return interaction.reply({
-                content: 'Only `http` and `https` URLs are supported.',
+                content: 'Seules les URL `http` et `https` sont prises en charge.',
                 flags: MessageFlags.Ephemeral,
             });
         }
@@ -42,13 +44,13 @@ module.exports = {
 
             const shortUrl = response.data.shorturl;
             if (!shortUrl) {
-                return interaction.editReply({ content: 'Failed to shorten the URL. The service may have rejected it.', flags: MessageFlags.Ephemeral });
+                return interaction.editReply({ content: 'Impossible de raccourcir l\'URL. Le service l\'a peut-être refusée.', flags: MessageFlags.Ephemeral });
             }
 
             await interaction.editReply(`Here's your shortened URL:\n**${shortUrl}**\n\n> Original: <${url}>`);
         } catch (error) {
             logger.error('Error:', error);
-            await interaction.editReply('Something went wrong while shortening the URL. Please try again later.');
+            await interaction.editReply('Une erreur est survenue lors du raccourcissement de l\'URL. Réessaie plus tard.');
         }
     },
 };

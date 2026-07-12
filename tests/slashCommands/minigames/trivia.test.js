@@ -54,7 +54,7 @@ describe('trivia command', () => {
         await trivia.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Could not fetch a trivia question') })
+            expect.objectContaining({ content: expect.stringContaining('Impossible de récupérer une question') })
         );
     });
 
@@ -65,7 +65,7 @@ describe('trivia command', () => {
         await trivia.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Could not fetch a trivia question') })
+            expect.objectContaining({ content: expect.stringContaining('Impossible de récupérer une question') })
         );
     });
 

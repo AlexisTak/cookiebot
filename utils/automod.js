@@ -130,10 +130,10 @@ async function applyAction(message, guildData, filter) {
                 name: message.author.username,
                 iconURL: message.author.displayAvatarURL({ size: 64 }),
             })
-            .setDescription(`Auto-mod action in ${message.channel}`)
+            .setDescription(`Action d'auto-modération dans ${message.channel}`)
             .addFields(
-                { name: 'User', value: `${message.author} (\`${message.author.id}\`)`, inline: true },
-                { name: 'Filter', value: filter, inline: true },
+                { name: 'Membre', value: `${message.author} (\`${message.author.id}\`)`, inline: true },
+                { name: 'Filtre', value: filter, inline: true },
                 { name: 'Action', value: guildData.automodAction, inline: true },
             )
             .setTimestamp();

@@ -9,17 +9,21 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('mute')
         .setDescription('Mute a member by assigning the mute role.')
+        .setDescriptionLocalizations({ fr: 'Mute un membre en lui attribuant le rôle de mute.' })
         .addUserOption(option =>
             option.setName('user')
                 .setDescription('The user to mute')
+                .setDescriptionLocalizations({ fr: 'Le membre à mute' })
                 .setRequired(true))
         .addStringOption(option =>
             option.setName('duration')
                 .setDescription('Duration of the mute (e.g. 10m, 2h, 1d). Omit for permanent.')
+                .setDescriptionLocalizations({ fr: 'Durée du mute (ex. 10m, 2h, 1d). Laisse vide pour un mute permanent.' })
                 .setRequired(false))
         .addStringOption(option =>
             option.setName('reason')
                 .setDescription('Reason for the mute')
+                .setDescriptionLocalizations({ fr: 'Raison du mute' })
                 .setRequired(false))
         .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers),
 
@@ -31,34 +35,34 @@ module.exports = {
         const reason = interaction.options.getString('reason') ?? 'No reason provided';
 
         if (!target) {
-            return interaction.reply({ content: 'That user is not in this server.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({ content: 'Ce membre n\'est pas sur ce serveur.', flags: MessageFlags.Ephemeral });
         }
 
         if (interaction.member.roles.highest.position <= target.roles.highest.position) {
-            return interaction.reply({ content: 'You cannot mute someone with an equal or higher role.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({ content: 'Tu ne peux pas mute quelqu\'un dont le rôle est égal ou supérieur au tien.', flags: MessageFlags.Ephemeral });
         }
 
         const guildData = await getGuildConfig(interaction.guild.id);
 
         if (!guildData?.muteRoleId) {
-            return interaction.reply({ content: 'No mute role set. Use `/setmuterole` first.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({ content: 'Aucun rôle de mute défini. Utilise d\'abord `/setmuterole`.', flags: MessageFlags.Ephemeral });
         }
 
         const muteRole = interaction.guild.roles.cache.get(guildData.muteRoleId);
 
         if (!muteRole) {
-            return interaction.reply({ content: 'The configured mute role no longer exists. Use `/setmuterole` to set a new one.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({ content: 'Le rôle de mute configuré n\'existe plus. Utilise `/setmuterole` pour en définir un nouveau.', flags: MessageFlags.Ephemeral });
         }
 
         if (target.roles.cache.has(muteRole.id)) {
-            return interaction.reply({ content: 'That user is already muted.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({ content: 'Ce membre est déjà mute.', flags: MessageFlags.Ephemeral });
         }
 
         let durationMs = null;
         if (durStr) {
             durationMs = parseDuration(durStr);
             if (!durationMs) {
-                return interaction.reply({ content: 'Invalid duration format. Use a number followed by `s`, `m`, `h`, or `d` (e.g. `30m`).', flags: MessageFlags.Ephemeral });
+                return interaction.reply({ content: 'Format de durée invalide. Utilise un nombre suivi de `s`, `m`, `h` ou `d` (ex. `30m`).', flags: MessageFlags.Ephemeral });
             }
         }
 
@@ -94,11 +98,11 @@ module.exports = {
             ]);
             schedulePunishment(interaction.client, punishment);
             return interaction.editReply({
-                content: `Muted **${target.user.tag}** for **${durationLabel}** for \`${reason}\` | Case #${modCase.caseId}`,
+                content: `**${target.user.tag}** mute pour **${durationLabel}** — raison : \`${reason}\` | Case #${modCase.caseId}`,
             });
         }
 
         const modCase = await createCase({ guildId: interaction.guild.id, type: 'mute', userId: target.id, moderatorId: interaction.user.id, reason });
-        return interaction.editReply({ content: `Muted **${target.user.tag}** for \`${reason}\` | Case #${modCase.caseId}` });
+        return interaction.editReply({ content: `**${target.user.tag}** mute — raison : \`${reason}\` | Case #${modCase.caseId}` });
     },
 };

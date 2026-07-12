@@ -12,7 +12,7 @@ module.exports = {
         const channelId = interaction.customId.split(':')[1];
         const channel = await interaction.guild.channels.fetch(channelId).catch(() => null);
         if (!channel)
-            return interaction.editReply({ content: 'Could not find the channel. Please try again.' });
+            return interaction.editReply({ content: 'Salon introuvable. Réessaie.' });
 
         const title       = interaction.fields.getTextInputValue('rr_title');
         const description = interaction.fields.getTextInputValue('rr_description');
@@ -24,7 +24,7 @@ module.exports = {
         if (error) return interaction.editReply({ content: error });
 
         if (thumbnail && !isValidUrl(thumbnail))
-            return interaction.editReply({ content: 'Invalid thumbnail URL.' });
+            return interaction.editReply({ content: 'URL de miniature invalide.' });
 
         const embed = new EmbedBuilder()
             .setTitle(title)
@@ -37,7 +37,7 @@ module.exports = {
         const sent = await channel.send({ embeds: [embed] });
 
         return interaction.editReply({
-            content: `Embed posted. Message ID: \`${sent.id}\`\nUse \`/reactionrole add\` with this ID to bind emojis to roles.`,
+            content: `Embed publié. Identifiant du message : \`${sent.id}\`\nUse \`/reactionrole add\` with this ID to bind emojis to roles.`,
         });
     },
 };

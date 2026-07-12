@@ -36,7 +36,7 @@ describe('poll command', () => {
         await poll.execute(interaction);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Invalid duration') })
+            expect.objectContaining({ content: expect.stringContaining('Durée invalide') })
         );
         expect(PollSchema.create).not.toHaveBeenCalled();
     });
@@ -47,7 +47,7 @@ describe('poll command', () => {
         await poll.execute(interaction);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('cannot exceed 24 hours') })
+            expect.objectContaining({ content: expect.stringContaining('ne peut pas dépasser 24 heures') })
         );
     });
 
@@ -108,13 +108,13 @@ describe('poll.closePoll', () => {
         };
     }
 
-    test('does nothing if the poll no longer exists', async () => {
+    test('does nothing if the poll n\'existe plus', async () => {
         PollSchema.findById.mockResolvedValue(null);
 
         await expect(poll.closePoll(makeClient(null), 'poll1')).resolves.not.toThrow();
     });
 
-    test('does nothing if the poll has already ended', async () => {
+    test('does nothing if the poll has est déjà terminé', async () => {
         PollSchema.findById.mockResolvedValue({ ended: true, save: jest.fn() });
 
         await poll.closePoll(makeClient(null), 'poll1');

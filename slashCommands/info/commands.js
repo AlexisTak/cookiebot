@@ -39,7 +39,8 @@ function splitIntoFields(lines, maxLength) {
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('commands')
-        .setDescription('Lists all available bot commands'),
+        .setDescription('Lists all available bot commands')
+        .setDescriptionLocalizations({ fr: 'Liste toutes les commandes disponibles du bot' }),
 
     async execute(interaction) {
         const commandsByCategory = new Map();
@@ -52,11 +53,11 @@ module.exports = {
         }
 
         const embed = new EmbedBuilder()
-            .setTitle('📜 Command List')
+            .setTitle('📜 Liste des commandes')
             .setDescription('Here are all the available commands, categorized:')
             .setColor(Math.floor(Math.random() * 0xFFFFFF))
             .setThumbnail(interaction.client.user.displayAvatarURL())
-            .setFooter({ text: `Requested by ${interaction.user.tag}`, iconURL: interaction.user.displayAvatarURL() })
+            .setFooter({ text: `Demandé par ${interaction.user.tag}`, iconURL: interaction.user.displayAvatarURL() })
             .setTimestamp();
 
         const categories = [...commandsByCategory.keys()].sort();

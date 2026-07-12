@@ -57,7 +57,8 @@ function getLavalinkVersion(client) {
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('botstats')
-        .setDescription('Displays an overview of the bot\'s features and stats.'),
+        .setDescription('Displays an overview of the bot\'s features and stats.')
+        .setDescriptionLocalizations({ fr: 'Affiche un aperçu des fonctionnalités et des statistiques du bot.' }),
 
     async execute(interaction) {
         const { client } = interaction;
@@ -120,7 +121,7 @@ module.exports = {
                 },
             )
             .setFooter({
-                text: `Requested by ${interaction.user.tag}`,
+                text: `Demandé par ${interaction.user.tag}`,
                 iconURL: interaction.user.displayAvatarURL(),
             })
             .setTimestamp();

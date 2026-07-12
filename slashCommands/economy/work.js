@@ -8,7 +8,8 @@ const WORK_COOLDOWN_MS = 3_600_000; // 1 hour
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('work')
-        .setDescription('Work a job and earn credits (1-hour cooldown).'),
+        .setDescription('Work a job and earn credits (1-hour cooldown).')
+        .setDescriptionLocalizations({ fr: 'Travaille et gagne des crédits (délai d\'attente d\'une heure).' }),
 
     async execute(interaction) {
         await interaction.deferReply();
@@ -26,7 +27,7 @@ module.exports = {
         if (remaining > 0) {
             const availableAt = Math.floor((now + remaining) / 1000);
             return interaction.editReply({
-                content: `You're tired from your last job. You can work again <t:${availableAt}:R>.`,
+                content: `Tu es fatigué de ton dernier travail. Tu pourras retravailler <t:${availableAt}:R>.`,
             });
         }
 
@@ -42,18 +43,18 @@ module.exports = {
         if (!updated) {
             const fresh = await EconomySchema.findOne({ userId: interaction.user.id, guildId: interaction.guild.id });
             const availableAt = Math.floor((fresh.lastWorkAt.getTime() + WORK_COOLDOWN_MS) / 1000);
-            return interaction.editReply({ content: `You're tired from your last job. You can work again <t:${availableAt}:R>.` });
+            return interaction.editReply({ content: `Tu es fatigué de ton dernier travail. Tu pourras retravailler <t:${availableAt}:R>.` });
         }
 
         const embed = new EmbedBuilder()
             .setColor(0x57F287)
-            .setTitle('💼 Work Complete')
+            .setTitle('💼 Travail terminé')
             .setDescription(job.text)
             .addFields(
                 { name: 'Earned',      value: `💰 **+${formatBalance(earned)}** credits`,          inline: true },
                 { name: 'New Balance', value: `💳 **${formatBalance(updated.balance)}** credits`,  inline: true },
             )
-            .setFooter({ text: 'You can work again in 1 hour.' });
+            .setFooter({ text: 'Tu pourras retravailler dans 1 heure.' });
 
         return interaction.editReply({ embeds: [embed] });
     },

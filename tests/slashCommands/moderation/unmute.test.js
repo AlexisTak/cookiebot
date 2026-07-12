@@ -46,7 +46,7 @@ describe('unmute command', () => {
 
         expect(interaction.deferReply).toHaveBeenCalled();
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: 'That user is not in this server.' })
+            expect.objectContaining({ content: 'Ce membre n\'est pas sur ce serveur.' })
         );
     });
 
@@ -58,11 +58,11 @@ describe('unmute command', () => {
         await unmute.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('No mute role set') })
+            expect.objectContaining({ content: expect.stringContaining('Aucun rôle de mute défini') })
         );
     });
 
-    test('rejects when the configured mute role no longer exists', async () => {
+    test('rejects when the configured mute role n\'existe plus', async () => {
         const target = makeTarget();
         const interaction = makeInteraction({ target, muteRole: null });
         getGuildConfig.mockResolvedValue({ muteRoleId: 'role1' });
@@ -70,7 +70,7 @@ describe('unmute command', () => {
         await unmute.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('no longer exists') })
+            expect.objectContaining({ content: expect.stringContaining('n\'existe plus') })
         );
     });
 
@@ -82,7 +82,7 @@ describe('unmute command', () => {
         await unmute.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: 'That user is not muted.' })
+            expect.objectContaining({ content: 'Ce membre n\'est pas mute.' })
         );
         expect(target.roles.remove).not.toHaveBeenCalled();
     });

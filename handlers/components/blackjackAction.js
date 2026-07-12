@@ -6,7 +6,7 @@ const { updateBalance, getWallet, formatBalance } = require('../../utils/economy
 async function resolveGame(interaction, isOpponent = false) {
     const game = await BlackjackGame.findOne({ messageId: interaction.message.id });
     if (!game) {
-        await interaction.reply({ content: 'Game not found.', flags: MessageFlags.Ephemeral });
+        await interaction.reply({ content: 'Partie introuvable.', flags: MessageFlags.Ephemeral });
         return null;
     }
 
@@ -15,19 +15,19 @@ async function resolveGame(interaction, isOpponent = false) {
         // Give a useful message to both non-participants and the wrong player
         const isParticipant = interaction.user.id === game.userId || interaction.user.id === game.opponentId;
         await interaction.reply({
-            content: isParticipant ? 'Wait for your turn — these buttons are for the other player right now.' : 'This is not your game!',
+            content: isParticipant ? 'Wait for your turn — these buttons are for the other player right now.' : 'Cette partie ne t\'est pas destinée !',
             flags: MessageFlags.Ephemeral,
         });
         return null;
     }
 
     if (game.finished) {
-        await interaction.reply({ content: 'This game is already over.', flags: MessageFlags.Ephemeral });
+        await interaction.reply({ content: 'Cette partie est déjà terminée.', flags: MessageFlags.Ephemeral });
         return null;
     }
 
     if (isOpponent && game.opponentDone) {
-        await interaction.reply({ content: 'You have already stood. Waiting for the other player.', flags: MessageFlags.Ephemeral });
+        await interaction.reply({ content: 'Tu as déjà décidé de rester. En attente de l\'autre joueur.', flags: MessageFlags.Ephemeral });
         return null;
     }
 
@@ -234,12 +234,12 @@ async function handleDouble(interaction, isOpponent) {
 
     const wallet = await getWallet(ownerId, game.guildId);
     if (wallet.balance < betAmt) {
-        return interaction.reply({ content: `You don't have enough coins to double down.`, flags: MessageFlags.Ephemeral });
+        return interaction.reply({ content: `Tu n'as pas assez de pièces pour doubler.`, flags: MessageFlags.Ephemeral });
     }
 
     const debit = await updateBalance(ownerId, game.guildId, -betAmt);
     if (!debit) {
-        return interaction.reply({ content: `You don't have enough coins to double down.`, flags: MessageFlags.Ephemeral });
+        return interaction.reply({ content: `Tu n'as pas assez de pièces pour doubler.`, flags: MessageFlags.Ephemeral });
     }
     if (isOpponent) game.opponentBet *= 2;
     else game.bet *= 2;

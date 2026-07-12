@@ -65,9 +65,9 @@ export default function SectionForm({ action, children }: Props) {
         >
           {isPending ? "Saving..." : "Save changes"}
         </button>
-        {status === "saved" && <span className={STYLES.savedText}>Saved</span>}
+        {status === "saved" && <span className={STYLES.savedText}>Enregistré</span>}
         {status === "error" && (
-          <span className={STYLES.errorText}>Failed to save — try again</span>
+          <span className={STYLES.errorText}>Échec de l&apos;enregistrement — réessaie</span>
         )}
       </div>
     </form>

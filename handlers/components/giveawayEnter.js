@@ -11,12 +11,12 @@ module.exports = {
         const giveaway = await GiveawaySchema.findOne({ messageId: interaction.message.id, ended: false });
 
         if (!giveaway)
-            return interaction.reply({ content: 'This giveaway has already ended.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({ content: 'Ce giveaway est déjà terminé.', flags: MessageFlags.Ephemeral });
 
         if (giveaway.requireRoleId) {
             const member = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
             if (!member || !member.roles.cache.has(giveaway.requireRoleId)) {
-                return interaction.reply({ content: `You need the <@&${giveaway.requireRoleId}> role to enter this giveaway.`, flags: MessageFlags.Ephemeral });
+                return interaction.reply({ content: `Tu as besoin du rôle <@&${giveaway.requireRoleId}> pour participer à ce giveaway.`, flags: MessageFlags.Ephemeral });
             }
         }
 
@@ -34,7 +34,7 @@ module.exports = {
         );
 
         if (!updated) {
-            return interaction.reply({ content: 'This giveaway has already ended.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({ content: 'Ce giveaway est déjà terminé.', flags: MessageFlags.Ephemeral });
         }
 
         await interaction.reply({

@@ -11,14 +11,14 @@ module.exports = {
             if (!command) return;
 
             if (command.permissions && !interaction.member.permissions.has(command.permissions)) {
-                return interaction.reply({ content: 'You do not have permission to use this command.', flags: MessageFlags.Ephemeral });
+                return interaction.reply({ content: 'Tu n\'as pas la permission d\'utiliser cette commande.', flags: MessageFlags.Ephemeral });
             }
 
             try {
                 await command.execute(interaction, client);
             } catch (error) {
                 logger.error(error);
-                const payload = { content: 'Error executing command', flags: MessageFlags.Ephemeral };
+                const payload = { content: 'Erreur lors de l\'exécution de la commande', flags: MessageFlags.Ephemeral };
                 if (interaction.deferred || interaction.replied) {
                     await interaction.editReply(payload).catch(() => {});
                 } else {
@@ -41,7 +41,7 @@ module.exports = {
                     await handler(interaction);
                 } catch (error) {
                     logger.error('Modal handler error:', error);
-                    const payload = { content: 'Something went wrong processing your input.', flags: MessageFlags.Ephemeral };
+                    const payload = { content: 'Une erreur est survenue lors du traitement de ta saisie.', flags: MessageFlags.Ephemeral };
                     if (interaction.deferred || interaction.replied) {
                         await interaction.editReply(payload).catch(() => {});
                     } else {
@@ -59,7 +59,7 @@ module.exports = {
                     await handler(interaction);
                 } catch (error) {
                     logger.error('Button handler error:', error);
-                    const payload = { content: 'Something went wrong. Please try again.', flags: MessageFlags.Ephemeral };
+                    const payload = { content: 'Une erreur est survenue. Réessaie.', flags: MessageFlags.Ephemeral };
                     if (interaction.deferred || interaction.replied) {
                         await interaction.editReply(payload).catch(() => {});
                     } else {

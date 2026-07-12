@@ -102,17 +102,17 @@ function buildEmbed(game, { outcome = null, dealerFull = false } = {}) {
 
 function buildRow(canDouble) {
     return new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId('bj_hit').setLabel('Hit').setStyle(ButtonStyle.Primary),
-        new ButtonBuilder().setCustomId('bj_stand').setLabel('Stand').setStyle(ButtonStyle.Secondary),
-        new ButtonBuilder().setCustomId('bj_double').setLabel('Double Down').setStyle(ButtonStyle.Success).setDisabled(!canDouble),
+        new ButtonBuilder().setCustomId('bj_hit').setLabel('Tirer').setStyle(ButtonStyle.Primary),
+        new ButtonBuilder().setCustomId('bj_stand').setLabel('Rester').setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId('bj_double').setLabel('Doubler').setStyle(ButtonStyle.Success).setDisabled(!canDouble),
     );
 }
 
 function disabledRow() {
     return new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId('bj_hit').setLabel('Hit').setStyle(ButtonStyle.Primary).setDisabled(true),
-        new ButtonBuilder().setCustomId('bj_stand').setLabel('Stand').setStyle(ButtonStyle.Secondary).setDisabled(true),
-        new ButtonBuilder().setCustomId('bj_double').setLabel('Double Down').setStyle(ButtonStyle.Success).setDisabled(true),
+        new ButtonBuilder().setCustomId('bj_hit').setLabel('Tirer').setStyle(ButtonStyle.Primary).setDisabled(true),
+        new ButtonBuilder().setCustomId('bj_stand').setLabel('Rester').setStyle(ButtonStyle.Secondary).setDisabled(true),
+        new ButtonBuilder().setCustomId('bj_double').setLabel('Doubler').setStyle(ButtonStyle.Success).setDisabled(true),
     );
 }
 
@@ -164,7 +164,7 @@ function buildPvpEmbed(game, { challenger, opponent, outcome = null } = {}) {
     if (outcome) {
         embed.setFooter({ text: outcome });
     } else {
-        embed.setFooter({ text: `Bet: ${formatBalance(bet)} vs ${formatBalance(opponentBet)} coins` });
+        embed.setFooter({ text: `Mise : ${formatBalance(bet)} contre ${formatBalance(opponentBet)} pièces` });
     }
 
     return embed;
@@ -173,9 +173,9 @@ function buildPvpEmbed(game, { challenger, opponent, outcome = null } = {}) {
 function buildPvpRow(isChallenger, canDouble) {
     const prefix = isChallenger ? 'bj' : 'bjop';
     return new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId(`${prefix}_hit`).setLabel('Hit').setStyle(ButtonStyle.Primary),
-        new ButtonBuilder().setCustomId(`${prefix}_stand`).setLabel('Stand').setStyle(ButtonStyle.Secondary),
-        new ButtonBuilder().setCustomId(`${prefix}_double`).setLabel('Double Down').setStyle(ButtonStyle.Success).setDisabled(!canDouble),
+        new ButtonBuilder().setCustomId(`${prefix}_hit`).setLabel('Tirer').setStyle(ButtonStyle.Primary),
+        new ButtonBuilder().setCustomId(`${prefix}_stand`).setLabel('Rester').setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId(`${prefix}_double`).setLabel('Doubler').setStyle(ButtonStyle.Success).setDisabled(!canDouble),
     );
 }
 

@@ -7,9 +7,11 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('volume')
         .setDescription('Set or check the playback volume.')
+        .setDescriptionLocalizations({ fr: 'Règle ou consulte le volume de lecture.' })
         .addIntegerOption(option =>
             option.setName('level')
                 .setDescription('Volume level (1–100)')
+                .setDescriptionLocalizations({ fr: 'Niveau de volume (1–100)' })
                 .setMinValue(1)
                 .setMaxValue(100)
         ),
@@ -23,13 +25,13 @@ module.exports = {
         const player = client.lavalink.getPlayer(interaction.guild.id);
 
         if (!player) {
-            return interaction.reply({ content: 'Nothing is playing right now.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({ content: 'Aucune musique n\'est en cours de lecture.', flags: MessageFlags.Ephemeral });
         }
 
         const level = interaction.options.getInteger('level');
 
         if (level === null) {
-            return interaction.reply({ content: `🔊 Current volume: **${player.volume}%**` });
+            return interaction.reply({ content: `🔊 Volume actuel : **${player.volume} %**` });
         }
 
         try {
@@ -37,12 +39,12 @@ module.exports = {
 
             const embed = new EmbedBuilder()
                 .setColor(Math.floor(Math.random() * 0xFFFFFF))
-                .setDescription(`🔊 Volume set to **${level}%**`);
+                .setDescription(`🔊 Volume réglé sur **${level} %**`);
 
             await interaction.reply({ embeds: [embed] });
         } catch (error) {
             logger.error('Lavalink error:', error);
-            await interaction.reply({ content: 'Failed to set volume. Please try again.', flags: MessageFlags.Ephemeral }).catch(() => {});
+            await interaction.reply({ content: 'Impossible de régler le volume. Réessaie.', flags: MessageFlags.Ephemeral }).catch(() => {});
         }
     },
 };

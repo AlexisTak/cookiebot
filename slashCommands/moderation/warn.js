@@ -8,13 +8,16 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('warn')
         .setDescription('Issue a warning to a member.')
+        .setDescriptionLocalizations({ fr: 'Donne un avertissement à un membre.' })
         .addUserOption(option =>
             option.setName('user')
                 .setDescription('The user to warn')
+                .setDescriptionLocalizations({ fr: 'Le membre à avertir' })
                 .setRequired(true))
         .addStringOption(option =>
             option.setName('reason')
                 .setDescription('Reason for the warning')
+                .setDescriptionLocalizations({ fr: 'Raison de l\'avertissement' })
                 .setRequired(false))
         .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers),
 
@@ -25,19 +28,19 @@ module.exports = {
         const reason = interaction.options.getString('reason') ?? 'No reason provided';
 
         if (!target) {
-            return interaction.reply({ content: 'That user is not in this server.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({ content: 'Ce membre n\'est pas sur ce serveur.', flags: MessageFlags.Ephemeral });
         }
 
         if (target.id === interaction.user.id) {
-            return interaction.reply({ content: 'You cannot warn yourself.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({ content: 'Tu ne peux pas t\'avertir toi-même.', flags: MessageFlags.Ephemeral });
         }
 
         if (target.id === interaction.guild.ownerId) {
-            return interaction.reply({ content: 'You cannot warn the server owner.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({ content: 'Tu ne peux pas avertir le propriétaire du serveur.', flags: MessageFlags.Ephemeral });
         }
 
         if (interaction.member.roles.highest.position <= target.roles.highest.position) {
-            return interaction.reply({ content: 'You cannot warn someone with an equal or higher role.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({ content: 'Tu ne peux pas avertir quelqu\'un dont le rôle est égal ou supérieur au tien.', flags: MessageFlags.Ephemeral });
         }
 
         await WarnSchema.create({
@@ -59,6 +62,6 @@ module.exports = {
 
         await checkWarnThresholds(interaction.guild, target, totalWarnings, guildData);
 
-        return interaction.reply({ content: `Warned **${target.user.tag}** (warning #${totalWarnings}) for \`${reason}\` | Case #${modCase.caseId}` });
+        return interaction.reply({ content: `**${target.user.tag}** averti (avertissement n°${totalWarnings}) — raison : \`${reason}\` | Case #${modCase.caseId}` });
     },
 };

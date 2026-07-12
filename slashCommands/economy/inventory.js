@@ -6,7 +6,8 @@ const PAGE_SIZE = 5;
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('inventory')
-        .setDescription('View your owned shop items.'),
+        .setDescription('View your owned shop items.')
+        .setDescriptionLocalizations({ fr: 'Affiche les articles que tu possèdes.' }),
 
     async execute(interaction) {
         await interaction.deferReply();
@@ -15,7 +16,7 @@ module.exports = {
         const items = inv?.items ?? [];
 
         if (!items.length) {
-            return interaction.editReply({ content: 'Your inventory is empty. Buy items from the `/shop`.' });
+            return interaction.editReply({ content: 'Ton inventaire est vide. Achète des articles dans la `/shop`.' });
         }
 
         const totalPages = Math.ceil(items.length / PAGE_SIZE);
@@ -29,22 +30,22 @@ module.exports = {
             });
 
             return new EmbedBuilder()
-                .setTitle(`${interaction.user.username}'s Inventory`)
+                .setTitle(`Inventaire de ${interaction.user.username}`)
                 .setDescription(lines.join('\n\n'))
                 .setColor(Math.floor(Math.random() * 0xFFFFFF))
-                .setFooter({ text: `Page ${page + 1} of ${totalPages} • ${items.length} item(s)` });
+                .setFooter({ text: `Page ${page + 1} sur ${totalPages} • ${items.length} article(s)` });
         }
 
         function buildRow(page) {
             return new ActionRowBuilder().addComponents(
                 new ButtonBuilder()
                     .setCustomId(`inv_prev_${interaction.user.id}_${page}`)
-                    .setLabel('Previous')
+                    .setLabel('Précédent')
                     .setStyle(ButtonStyle.Secondary)
                     .setDisabled(page === 0),
                 new ButtonBuilder()
                     .setCustomId(`inv_next_${interaction.user.id}_${page}`)
-                    .setLabel('Next')
+                    .setLabel('Suivant')
                     .setStyle(ButtonStyle.Secondary)
                     .setDisabled(page === totalPages - 1),
             );
@@ -62,7 +63,7 @@ module.exports = {
 
         collector.on('collect', async (i) => {
             if (i.user.id !== interaction.user.id) {
-                return i.reply({ content: 'This is not your inventory.', ephemeral: true });
+                return i.reply({ content: 'Ce n\'est pas ton inventaire.', ephemeral: true });
             }
 
             if (i.customId.startsWith('inv_prev_')) page = Math.max(0, page - 1);

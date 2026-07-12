@@ -47,7 +47,7 @@ describe('antiraid command', () => {
             await antiraid.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('Bot-managed roles') })
+                expect.objectContaining({ content: expect.stringContaining('Un rôle géré par un bot') })
             );
         });
 
@@ -57,7 +57,7 @@ describe('antiraid command', () => {
             await antiraid.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('@everyone role cannot be used') })
+                expect.objectContaining({ content: expect.stringContaining('rôle @everyone ne peut pas servir') })
             );
         });
 
@@ -67,7 +67,7 @@ describe('antiraid command', () => {
             await antiraid.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining("higher than or equal to my highest role") })
+                expect.objectContaining({ content: expect.stringContaining("égal ou supérieur à mon rôle le plus élevé") })
             );
         });
 
@@ -90,7 +90,7 @@ describe('antiraid command', () => {
             await antiraid.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('No quarantine role is configured') })
+                expect.objectContaining({ content: expect.stringContaining('Aucun rôle de quarantaine n\'est configuré') })
             );
             expect(startLockdown).not.toHaveBeenCalled();
         });
@@ -102,7 +102,7 @@ describe('antiraid command', () => {
             await antiraid.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: 'A lockdown is already active.' })
+                expect.objectContaining({ content: 'Un confinement est déjà actif.' })
             );
         });
 
@@ -125,7 +125,7 @@ describe('antiraid command', () => {
             await antiraid.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: 'There is no active lockdown.' })
+                expect.objectContaining({ content: 'Aucun confinement n\'est actif.' })
             );
         });
 
@@ -150,7 +150,7 @@ describe('antiraid command', () => {
             await antiraid.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: 'No quarantine role is configured.' })
+                expect.objectContaining({ content: 'Aucun rôle de quarantaine n\'est configuré.' })
             );
         });
 
@@ -162,11 +162,11 @@ describe('antiraid command', () => {
             await antiraid.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: 'That user is not in this server.' })
+                expect.objectContaining({ content: 'Ce membre n\'est pas sur ce serveur.' })
             );
         });
 
-        test('rejects when the configured role no longer exists', async () => {
+        test('rejects when the configured role n\'existe plus', async () => {
             const interaction = makeInteraction({ sub: 'release', member: { id: 'u1' } });
             getGuildConfig.mockResolvedValue({ antiRaidQuarantineRoleId: 'role1' });
             interaction.guild.members.fetch.mockResolvedValue({ roles: { cache: { has: jest.fn() }, remove: jest.fn() } });
@@ -175,11 +175,11 @@ describe('antiraid command', () => {
             await antiraid.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: 'The configured quarantine role no longer exists.' })
+                expect.objectContaining({ content: 'Le rôle de quarantaine configuré n\'existe plus.' })
             );
         });
 
-        test("rejects when the member doesn't have the quarantine role", async () => {
+        test("rejects when the member n'a pas le rôle de quarantaine", async () => {
             const interaction = makeInteraction({ sub: 'release', member: { id: 'u1' } });
             getGuildConfig.mockResolvedValue({ antiRaidQuarantineRoleId: 'role1' });
             const member = { toString: () => '@user', roles: { cache: { has: jest.fn().mockReturnValue(false) }, remove: jest.fn() } };
@@ -189,7 +189,7 @@ describe('antiraid command', () => {
             await antiraid.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining("doesn't have the quarantine role") })
+                expect.objectContaining({ content: expect.stringContaining("n'a pas le rôle de quarantaine") })
             );
         });
 
@@ -205,7 +205,7 @@ describe('antiraid command', () => {
 
             expect(remove).toHaveBeenCalledWith({ id: 'role1' }, expect.stringContaining('released'));
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('Removed quarantine role') })
+                expect.objectContaining({ content: expect.stringContaining('Rôle de quarantaine retiré') })
             );
         });
     });
@@ -217,7 +217,7 @@ describe('antiraid command', () => {
             await antiraid.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('Provide at least one of') })
+                expect.objectContaining({ content: expect.stringContaining('Fournis au moins l\'un de') })
             );
             expect(updateGuildConfig).not.toHaveBeenCalled();
         });

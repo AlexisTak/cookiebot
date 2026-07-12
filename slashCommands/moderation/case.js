@@ -16,29 +16,36 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('case')
         .setDescription('Look up a moderation case.')
+        .setDescriptionLocalizations({ fr: 'Consulte une sanction de modération.' })
         .addSubcommand(sub =>
             sub.setName('lookup')
                 .setDescription('View a specific case by ID.')
+                .setDescriptionLocalizations({ fr: 'Affiche une sanction précise par son identifiant.' })
                 .addIntegerOption(opt =>
                     opt.setName('id')
                         .setDescription('The case ID')
+                        .setDescriptionLocalizations({ fr: 'L\'identifiant de la sanction' })
                         .setRequired(true)
                         .setMinValue(1))
         )
         .addSubcommand(sub =>
             sub.setName('history')
                 .setDescription("View a user's case history.")
+                .setDescriptionLocalizations({ fr: 'Affiche l\'historique des sanctions d\'un membre.' })
                 .addUserOption(opt =>
                     opt.setName('user')
                         .setDescription('The user to look up')
+                        .setDescriptionLocalizations({ fr: 'Le membre à consulter' })
                         .setRequired(true))
         )
         .addSubcommand(sub =>
             sub.setName('delete')
                 .setDescription('Delete a case by ID.')
+                .setDescriptionLocalizations({ fr: 'Supprime une sanction par son identifiant.' })
                 .addIntegerOption(opt =>
                     opt.setName('id')
                         .setDescription('The case ID to delete')
+                        .setDescriptionLocalizations({ fr: 'L\'identifiant de la sanction à supprimer' })
                         .setRequired(true)
                         .setMinValue(1))
         )
@@ -54,11 +61,11 @@ module.exports = {
             const modCase = await CaseSchema.findOne({ guildId: interaction.guild.id, caseId });
 
             if (!modCase) {
-                return interaction.reply({ content: `No case #${caseId} found in this server.`, flags: MessageFlags.Ephemeral });
+                return interaction.reply({ content: `Aucune sanction n°${caseId} sur ce serveur.`, flags: MessageFlags.Ephemeral });
             }
 
             const embed = new EmbedBuilder()
-                .setTitle(`Case #${modCase.caseId} — ${TYPE_LABELS[modCase.type] ?? modCase.type}`)
+                .setTitle(`Sanction n°${modCase.caseId} — ${TYPE_LABELS[modCase.type] ?? modCase.type}`)
                 .addFields(
                     { name: 'User', value: `<@${modCase.userId}> (\`${modCase.userId}\`)`, inline: true },
                     { name: 'Moderator', value: `<@${modCase.moderatorId}>`, inline: true },
@@ -77,7 +84,7 @@ module.exports = {
             const cases = await CaseSchema.find({ guildId: interaction.guild.id, userId: target.id }).sort({ caseId: -1 }).limit(10).lean();
 
             if (!cases.length) {
-                return interaction.reply({ content: `No cases found for **${target.tag}**.`, flags: MessageFlags.Ephemeral });
+                return interaction.reply({ content: `Aucune sanction trouvée pour **${target.tag}**.`, flags: MessageFlags.Ephemeral });
             }
 
             const lines = cases.map(c => {
@@ -87,7 +94,7 @@ module.exports = {
             });
 
             const embed = new EmbedBuilder()
-                .setTitle(`Case history for ${target.tag}`)
+                .setTitle(`Historique des sanctions de ${target.tag}`)
                 .setDescription(lines.join('\n'))
                 .setColor(0x5865f2)
                 .setFooter({ text: `Showing up to 10 most recent cases` });
@@ -100,10 +107,10 @@ module.exports = {
             const deleted = await CaseSchema.findOneAndDelete({ guildId: interaction.guild.id, caseId });
 
             if (!deleted) {
-                return interaction.reply({ content: `No case #${caseId} found in this server.`, flags: MessageFlags.Ephemeral });
+                return interaction.reply({ content: `Aucune sanction n°${caseId} sur ce serveur.`, flags: MessageFlags.Ephemeral });
             }
 
-            return interaction.reply({ content: `Deleted case #${caseId} (${TYPE_LABELS[deleted.type] ?? deleted.type} on <@${deleted.userId}>).` });
+            return interaction.reply({ content: `Sanction n°${caseId} supprimée (${TYPE_LABELS[deleted.type] ?? deleted.type} sur <@${deleted.userId}>).` });
         }
     },
 };

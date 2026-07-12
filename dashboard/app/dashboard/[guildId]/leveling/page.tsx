@@ -59,17 +59,17 @@ export default async function LevelingPage({
 
   return (
     <>
-      <h1 className={STYLES.heading}>Leveling</h1>
+      <h1 className={STYLES.heading}>Niveaux</h1>
       <div className={STYLES.stack}>
         <SectionForm action={updateLevelingSettings.bind(null, guildId)}>
-          <SettingsCard title="Settings" description="Configure the XP leveling system for this server.">
+          <SettingsCard title="Paramètres" description="Configure le système de niveaux XP de ce serveur.">
             <ToggleField
-              label="Enable leveling"
+              label="Activer les niveaux"
               name="levelingEnabled"
               defaultChecked={guild.levelingEnabled}
             />
             <ChannelField
-              label="Level-up channel"
+              label="Salon des passages de niveau"
               description="Where level-up announcements are posted. Leave as None to post in the channel where the member chatted."
               name="levelUpChannelId"
               defaultValue={guild.levelUpChannelId}
@@ -78,7 +78,7 @@ export default async function LevelingPage({
           </SettingsCard>
         </SectionForm>
         <LevelRolesForm guildId={guildId} initial={guild.levelRoles} roles={roles} />
-        <SettingsCard title="Leaderboard" description="Top 20 by level and XP.">
+        <SettingsCard title="Classement" description="Top 20 par niveau et XP.">
           {top.length === 0 ? (
             <p className={STYLES.empty}>
               No one has earned XP yet. Members gain XP by chatting.
@@ -88,8 +88,8 @@ export default async function LevelingPage({
               <thead className={STYLES.thead}>
                 <tr>
                   <th className={STYLES.th}>#</th>
-                  <th className={STYLES.th}>User ID</th>
-                  <th className={STYLES.th}>Level</th>
+                  <th className={STYLES.th}>Identifiant du membre</th>
+                  <th className={STYLES.th}>Niveau</th>
                   <th className={STYLES.thRight}>XP</th>
                 </tr>
               </thead>

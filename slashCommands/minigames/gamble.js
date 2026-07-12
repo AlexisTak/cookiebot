@@ -5,9 +5,11 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('gamble')
         .setDescription('Bet your credits on a high-low roll!')
+        .setDescriptionLocalizations({ fr: 'Mise tes crédits sur un lancer plus haut / plus bas !' })
         .addIntegerOption(option =>
             option.setName('amount')
                 .setDescription('The amount of credits to bet')
+                .setDescriptionLocalizations({ fr: 'Le montant de crédits à miser' })
                 .setRequired(true)
                 .setMinValue(1)),
 
@@ -22,26 +24,26 @@ module.exports = {
         const staked = await updateBalance(interaction.user.id, interaction.guild.id, -bet);
         if (!staked) {
             return interaction.editReply({
-                content: `You don't have enough credits to bet **${formatBalance(bet)}**.`,
+                content: `Tu n'as pas assez de crédits pour miser **${formatBalance(bet)}**.`,
             });
         }
 
         const firstNumber = Math.floor(Math.random() * 100) + 1;
 
         const embed = new EmbedBuilder()
-            .setTitle('🎲 High-Low Gamble')
-            .setDescription(`The first number is **${firstNumber}**.\nWill the next number (1-100) be **Higher** or **Lower**?`)
+            .setTitle('🎲 Pari plus haut / plus bas')
+            .setDescription(`Le premier nombre est **${firstNumber}**.\nLe suivant (1-100) sera-t-il **plus haut** ou **plus bas** ?`)
             .addFields(
                 { name: 'Your Bet',     value: `💰 ${formatBalance(bet)} credits`,     inline: true },
                 { name: 'Your Balance', value: `💳 ${formatBalance(staked.balance)} credits`, inline: true },
             )
             .setColor(Math.floor(Math.random() * 0xFFFFFF))
-            .setFooter({ text: 'You have 30 seconds to decide!' });
+            .setFooter({ text: 'Tu as 30 secondes pour te décider !' });
 
         const prefix = `gamble_${interaction.id}`;
         const row = new ActionRowBuilder().addComponents(
-            new ButtonBuilder().setCustomId(`${prefix}_higher`).setLabel('Higher').setStyle(ButtonStyle.Success),
-            new ButtonBuilder().setCustomId(`${prefix}_lower`).setLabel('Lower').setStyle(ButtonStyle.Danger)
+            new ButtonBuilder().setCustomId(`${prefix}_higher`).setLabel('Plus haut').setStyle(ButtonStyle.Success),
+            new ButtonBuilder().setCustomId(`${prefix}_lower`).setLabel('Plus bas').setStyle(ButtonStyle.Danger)
         );
 
         const response = await interaction.editReply({ embeds: [embed], components: [row] });
@@ -66,7 +68,7 @@ module.exports = {
             if (secondNumber === firstNumber) {
                 await updateBalance(interaction.user.id, interaction.guild.id, bet);
                 return i.update({
-                    content: `😲 It was a tie (**${secondNumber}**)! Your bet was returned.`,
+                    content: `😲 Égalité (**${secondNumber}**) ! Ta mise a été rendue.`,
                     embeds: [],
                     components: [],
                 });
@@ -82,7 +84,7 @@ module.exports = {
 
             const resultEmbed = new EmbedBuilder()
                 .setTitle(userWon ? '🎉 You Won!' : '💀 You Lost!')
-                .setDescription(`The second number was **${secondNumber}**!`)
+                .setDescription(`Le second nombre était **${secondNumber}** !`)
                 .addFields(
                     { name: 'Your Choice',  value: i.customId.replace(`${prefix}_`, '').toUpperCase(),            inline: true },
                     { name: 'Result',       value: userWon ? `💰 +${formatBalance(bet)}` : `💸 -${formatBalance(bet)}`, inline: true },
@@ -101,7 +103,7 @@ module.exports = {
             }
 
             if (reason === 'time' && !resolved) {
-                interaction.editReply({ content: '⏰ Time is up! Gamble cancelled — your bet was returned.', embeds: [], components: [] });
+                interaction.editReply({ content: '⏰ Temps écoulé ! Pari annulé — ta mise a été rendue.', embeds: [], components: [] });
             }
         });
     },

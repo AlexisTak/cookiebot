@@ -4,7 +4,8 @@ const { voiceBlocker } = require('../../utils/music');
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('skip')
-        .setDescription('Skip the current track.'),
+        .setDescription('Skip the current track.')
+        .setDescriptionLocalizations({ fr: 'Passe la piste en cours.' }),
 
     async execute(interaction, client) {
         const blocker = voiceBlocker(interaction);
@@ -15,7 +16,7 @@ module.exports = {
         const player = client.lavalink.getPlayer(interaction.guild.id);
 
         if (!player || !player.playing) {
-            return interaction.reply({ content: 'Nothing is playing right now.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({ content: 'Aucune musique n\'est en cours de lecture.', flags: MessageFlags.Ephemeral });
         }
 
         const skipped = player.queue.current;
@@ -27,7 +28,7 @@ module.exports = {
 
         const embed = new EmbedBuilder()
             .setColor(Math.floor(Math.random() * 0xFFFFFF))
-            .setDescription(`⏭️ Skipped **${skipped?.info.title ?? 'current track'}**.`);
+            .setDescription(`⏭️ **${skipped?.info.title ?? 'piste actuelle'}** passée.`);
 
         await interaction.reply({ embeds: [embed] });
     },

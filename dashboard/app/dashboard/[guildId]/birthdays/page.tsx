@@ -40,27 +40,27 @@ export default async function BirthdaySettingsPage({
 
   return (
     <>
-      <h1 className={STYLES.heading}>Birthdays</h1>
+      <h1 className={STYLES.heading}>Anniversaires</h1>
       <SectionForm action={updateBirthdaySettings.bind(null, guildId)}>
         <SettingsCard
-          title="Birthday Announcements"
+          title="Annonces d'anniversaire"
           description="Members set their birthday with /birthday set. Announcements post daily for anyone whose birthday matches."
         >
           <ChannelField
-            label="Announcement channel"
+            label="Salon d'annonce"
             name="birthdayChannelId"
             defaultValue={guild.birthdayChannelId}
             channels={textChannels}
           />
           <TextField
-            label="Announcement message"
-            description="Supports {user}, {server}, and {age} (if a birth year was given)."
+            label="Message d'annonce"
+            description="Prend en charge {user}, {server} et {age} (si l'année de naissance est renseignée)."
             name="birthdayMessage"
             defaultValue={guild.birthdayMessage ?? DEFAULT_BIRTHDAY_MESSAGE}
           />
           <RoleField
-            label="Birthday role"
-            description="Optional. Granted for the day and automatically removed the next day."
+            label="Rôle d'anniversaire"
+            description="Facultatif. Accordé pour la journée et retiré automatiquement le lendemain."
             name="birthdayRoleId"
             defaultValue={guild.birthdayRoleId}
             roles={assignableRoles}

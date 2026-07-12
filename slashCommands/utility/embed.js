@@ -6,26 +6,32 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('embed')
         .setDescription('Build and post a custom embed.')
+        .setDescriptionLocalizations({ fr: 'Crée et publie un embed personnalisé.' })
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages)
         .addSubcommand(sub =>
             sub.setName('create')
                 .setDescription('Open the embed builder form and post to a channel.')
+                .setDescriptionLocalizations({ fr: 'Ouvre le formulaire de création d\'embed et publie dans un salon.' })
                 .addChannelOption(o =>
                     o.setName('channel')
                         .setDescription('Channel to post the embed in (defaults to current channel)')
+                        .setDescriptionLocalizations({ fr: 'Salon où publier l\'embed (par défaut, le salon actuel)' })
                         .setRequired(false))
         )
         .addSubcommand(sub =>
             sub.setName('edit')
                 .setDescription('Edit an existing embed posted by the bot.')
+                .setDescriptionLocalizations({ fr: 'Modifie un embed déjà publié par le bot.' })
                 .addStringOption(o =>
                     o.setName('message_id')
                         .setDescription('Message ID of the embed to edit')
+                        .setDescriptionLocalizations({ fr: 'Identifiant du message de l\'embed à modifier' })
                         .setRequired(true))
         )
         .addSubcommand(sub =>
             sub.setName('help')
                 .setDescription('Show all formatting options you can use in embed descriptions.')
+                .setDescriptionLocalizations({ fr: 'Affiche toutes les options de mise en forme utilisables dans les descriptions d\'embed.' })
         ),
 
     permissions: PermissionFlagsBits.ManageMessages,
@@ -37,11 +43,11 @@ module.exports = {
             const channel = interaction.options.getChannel('channel') ?? interaction.channel;
 
             if (!channel.isTextBased())
-                return interaction.reply({ content: 'That channel is not a text channel.', flags: MessageFlags.Ephemeral });
+                return interaction.reply({ content: 'Ce salon n\'est pas un salon textuel.', flags: MessageFlags.Ephemeral });
 
             const botMember = interaction.guild.members.me;
             if (!channel.permissionsFor(botMember).has(PermissionFlagsBits.SendMessages))
-                return interaction.reply({ content: `I don't have permission to send messages in ${channel}.`, flags: MessageFlags.Ephemeral });
+                return interaction.reply({ content: `Je n'ai pas la permission d'envoyer des messages dans ${channel}.`, flags: MessageFlags.Ephemeral });
 
             return interaction.showModal(buildMainModal(`embed_create:${channel.id}`));
         }
@@ -51,11 +57,11 @@ module.exports = {
             const message = await interaction.channel.messages.fetch(messageId).catch(() => null);
 
             if (!message)
-                return interaction.reply({ content: 'Could not find that message in this channel.', flags: MessageFlags.Ephemeral });
+                return interaction.reply({ content: 'Message introuvable dans ce salon.', flags: MessageFlags.Ephemeral });
             if (message.author.id !== interaction.client.user.id)
-                return interaction.reply({ content: 'I can only edit messages that I posted.', flags: MessageFlags.Ephemeral });
+                return interaction.reply({ content: 'Je ne peux modifier que les messages que j\'ai publiés.', flags: MessageFlags.Ephemeral });
             if (!message.embeds.length)
-                return interaction.reply({ content: 'That message has no embed to edit.', flags: MessageFlags.Ephemeral });
+                return interaction.reply({ content: 'Ce message n\'a pas d\'embed à modifier.', flags: MessageFlags.Ephemeral });
 
             const existing = message.embeds[0];
             return interaction.showModal(buildMainModal(`embed_edit:${interaction.channelId}:${messageId}`, existing));
@@ -63,7 +69,7 @@ module.exports = {
 
         if (sub === 'help') {
             const embed = new EmbedBuilder()
-                .setTitle('Embed Formatting Guide')
+                .setTitle('Guide de mise en forme des embeds')
                 .setColor(Math.floor(Math.random() * 0xFFFFFF))
                 .setDescription('Everything below works inside the **Description** field of `/embed create`.')
                 .addFields(
@@ -147,7 +153,7 @@ module.exports = {
                         inline: false,
                     },
                 )
-                .setFooter({ text: 'Use /embed create to open the builder' });
+                .setFooter({ text: 'Utilise /embed create pour ouvrir le générateur' });
 
             return interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
         }
@@ -163,7 +169,7 @@ function buildMainModal(customId, existing = null) {
         new ActionRowBuilder().addComponents(
             new TextInputBuilder()
                 .setCustomId('embed_title')
-                .setLabel('Title (optional)')
+                .setLabel('Titre (facultatif)')
                 .setStyle(TextInputStyle.Short)
                 .setRequired(false)
                 .setMaxLength(256)
@@ -172,7 +178,7 @@ function buildMainModal(customId, existing = null) {
         new ActionRowBuilder().addComponents(
             new TextInputBuilder()
                 .setCustomId('embed_description')
-                .setLabel('Description (optional)')
+                .setLabel('Description (facultatif)')
                 .setStyle(TextInputStyle.Paragraph)
                 .setRequired(false)
                 .setMaxLength(4000)
@@ -181,7 +187,7 @@ function buildMainModal(customId, existing = null) {
         new ActionRowBuilder().addComponents(
             new TextInputBuilder()
                 .setCustomId('embed_color')
-                .setLabel('Color (hex e.g. #5865F2, blank = random)')
+                .setLabel('Couleur (hex, ex. #5865F2 ; vide = aléatoire)')
                 .setStyle(TextInputStyle.Short)
                 .setRequired(false)
                 .setMaxLength(7)
@@ -190,7 +196,7 @@ function buildMainModal(customId, existing = null) {
         new ActionRowBuilder().addComponents(
             new TextInputBuilder()
                 .setCustomId('embed_footer')
-                .setLabel('Footer text (optional)')
+                .setLabel('Texte de pied de page (facultatif)')
                 .setStyle(TextInputStyle.Short)
                 .setRequired(false)
                 .setMaxLength(2048)
@@ -199,7 +205,7 @@ function buildMainModal(customId, existing = null) {
         new ActionRowBuilder().addComponents(
             new TextInputBuilder()
                 .setCustomId('embed_image')
-                .setLabel('Image URL (optional)')
+                .setLabel('URL de l\'image (facultatif)')
                 .setStyle(TextInputStyle.Short)
                 .setRequired(false)
                 .setMaxLength(1024)
@@ -213,7 +219,7 @@ function buildMainModal(customId, existing = null) {
 function buildFieldsModal(customId, existingFields = []) {
     const modal = new ModalBuilder()
         .setCustomId(customId)
-        .setTitle('Embed Fields (2/2 — optional)');
+        .setTitle('Champs de l\'embed (2/2 — facultatif)');
 
     const hint = 'Name | Value | yes/no (inline)\nLeave blank to skip fields.';
 

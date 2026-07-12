@@ -42,7 +42,7 @@ describe('shopmanage command', () => {
             await shopmanage.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('must provide a **role**') })
+                expect.objectContaining({ content: expect.stringContaining('dois fournir un **rôle**') })
             );
             expect(ShopSchema.create).not.toHaveBeenCalled();
         });
@@ -53,7 +53,7 @@ describe('shopmanage command', () => {
             await shopmanage.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('must provide an **emoji**') })
+                expect.objectContaining({ content: expect.stringContaining('dois fournir un **émoji**') })
             );
         });
 
@@ -64,7 +64,7 @@ describe('shopmanage command', () => {
             await shopmanage.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('already exists') })
+                expect.objectContaining({ content: expect.stringContaining('existe déjà') })
             );
             expect(ShopSchema.create).not.toHaveBeenCalled();
         });
@@ -79,20 +79,20 @@ describe('shopmanage command', () => {
                 expect.objectContaining({ guildId: 'g1', name: 'VIP', price: 500, type: 'role', roleId: 'role1' })
             );
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('Added') })
+                expect.objectContaining({ content: expect.stringContaining('ajouté pour') })
             );
         });
     });
 
     describe('remove', () => {
-        test('reports not found when the item does not exist', async () => {
+        test('reports not found when the item n\'existe pas', async () => {
             const interaction = makeInteraction({ sub: 'remove' });
             ShopSchema.findOneAndDelete.mockResolvedValue(null);
 
             await shopmanage.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: 'Item not found.' })
+                expect.objectContaining({ content: 'Article introuvable.' })
             );
         });
 
@@ -103,20 +103,20 @@ describe('shopmanage command', () => {
             await shopmanage.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('Removed') })
+                expect.objectContaining({ content: expect.stringContaining('retiré de la boutique') })
             );
         });
     });
 
     describe('edit', () => {
-        test('reports not found when the item does not exist', async () => {
+        test('reports not found when the item n\'existe pas', async () => {
             const interaction = makeInteraction({ sub: 'edit' });
             ShopSchema.findOne.mockResolvedValue(null);
 
             await shopmanage.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: 'Item not found.' })
+                expect.objectContaining({ content: 'Article introuvable.' })
             );
         });
 
@@ -141,7 +141,7 @@ describe('shopmanage command', () => {
             await shopmanage.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: 'No items in the shop yet.' })
+                expect.objectContaining({ content: 'Aucun article en boutique pour l\'instant.' })
             );
         });
 

@@ -8,18 +8,18 @@ module.exports = [
 
         async execute(interaction) {
             const game = await HangmanGame.findOne({ messageId: interaction.message.id });
-            if (!game) return interaction.reply({ content: 'Game not found.', flags: MessageFlags.Ephemeral });
-            if (game.userId !== interaction.user.id) return interaction.reply({ content: 'This is not your game!', flags: MessageFlags.Ephemeral });
-            if (game.finished) return interaction.reply({ content: 'This game is already over.', flags: MessageFlags.Ephemeral });
+            if (!game) return interaction.reply({ content: 'Partie introuvable.', flags: MessageFlags.Ephemeral });
+            if (game.userId !== interaction.user.id) return interaction.reply({ content: 'Cette partie ne t\'est pas destinée !', flags: MessageFlags.Ephemeral });
+            if (game.finished) return interaction.reply({ content: 'Cette partie est déjà terminée.', flags: MessageFlags.Ephemeral });
 
             const modal = new ModalBuilder()
                 .setCustomId(`hangman_modal_${interaction.message.id}`)
-                .setTitle('Guess a Letter')
+                .setTitle('Proposer une lettre')
                 .addComponents(
                     new ActionRowBuilder().addComponents(
                         new TextInputBuilder()
                             .setCustomId('letter')
-                            .setLabel('Enter a single letter')
+                            .setLabel('Saisis une seule lettre')
                             .setStyle(TextInputStyle.Short)
                             .setMinLength(1)
                             .setMaxLength(1)
@@ -36,9 +36,9 @@ module.exports = [
 
         async execute(interaction) {
             const game = await HangmanGame.findOne({ messageId: interaction.message.id });
-            if (!game) return interaction.reply({ content: 'Game not found.', flags: MessageFlags.Ephemeral });
-            if (game.userId !== interaction.user.id) return interaction.reply({ content: 'This is not your game!', flags: MessageFlags.Ephemeral });
-            if (game.finished) return interaction.reply({ content: 'This game is already over.', flags: MessageFlags.Ephemeral });
+            if (!game) return interaction.reply({ content: 'Partie introuvable.', flags: MessageFlags.Ephemeral });
+            if (game.userId !== interaction.user.id) return interaction.reply({ content: 'Cette partie ne t\'est pas destinée !', flags: MessageFlags.Ephemeral });
+            if (game.finished) return interaction.reply({ content: 'Cette partie est déjà terminée.', flags: MessageFlags.Ephemeral });
 
             const { buildEmbed, buildRow } = require('../../utils/hangman');
 

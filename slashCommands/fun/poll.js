@@ -65,14 +65,21 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('poll')
         .setDescription('Create a poll with up to 4 options.')
-        .addStringOption(o => o.setName('question').setDescription('The poll question').setRequired(true))
-        .addStringOption(o => o.setName('option1').setDescription('First option').setRequired(true))
-        .addStringOption(o => o.setName('option2').setDescription('Second option').setRequired(true))
-        .addStringOption(o => o.setName('option3').setDescription('Third option (optional)').setRequired(false))
-        .addStringOption(o => o.setName('option4').setDescription('Fourth option (optional)').setRequired(false))
+        .setDescriptionLocalizations({ fr: 'Crée un sondage avec jusqu\'à 4 options.' })
+        .addStringOption(o => o.setName('question').setDescription('The poll question')
+.setDescriptionLocalizations({ fr: 'La question du sondage' }).setRequired(true))
+        .addStringOption(o => o.setName('option1').setDescription('First option')
+.setDescriptionLocalizations({ fr: 'Première option' }).setRequired(true))
+        .addStringOption(o => o.setName('option2').setDescription('Second option')
+.setDescriptionLocalizations({ fr: 'Deuxième option' }).setRequired(true))
+        .addStringOption(o => o.setName('option3').setDescription('Third option (optional)')
+.setDescriptionLocalizations({ fr: 'Troisième option (facultatif)' }).setRequired(false))
+        .addStringOption(o => o.setName('option4').setDescription('Fourth option (optional)')
+.setDescriptionLocalizations({ fr: 'Quatrième option (facultatif)' }).setRequired(false))
         .addStringOption(o =>
             o.setName('duration')
              .setDescription('How long the poll runs, e.g. 10m or 2h (max 24h)')
+             .setDescriptionLocalizations({ fr: 'Durée du sondage, ex. 10m ou 2h (max 24h)' })
              .setRequired(false)
         ),
 
@@ -92,10 +99,10 @@ module.exports = {
         const durationMs = parseDuration(durationStr);
 
         if (durationStr && durationMs === null)
-            return interaction.reply({ content: 'Invalid duration. Use a format like `10m` or `2h` (max 24h).', ephemeral: true });
+            return interaction.reply({ content: 'Durée invalide. Utilise un format comme `10m` ou `2h` (max 24 h).', ephemeral: true });
 
         if (durationMs && durationMs > 24 * 60 * 60 * 1000)
-            return interaction.reply({ content: 'Duration cannot exceed 24 hours.', ephemeral: true });
+            return interaction.reply({ content: 'La durée ne peut pas dépasser 24 heures.', ephemeral: true });
 
         const endsAt = durationMs ? new Date(Date.now() + durationMs) : null;
         const emptyVotes = new Map(options.map((_, i) => [String(i), []]));

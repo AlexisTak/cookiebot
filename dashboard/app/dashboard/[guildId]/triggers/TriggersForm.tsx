@@ -98,16 +98,16 @@ export default function TriggersForm({
   return (
     <form onSubmit={handleSubmit} className={STYLES.form}>
       <SettingsCard
-        title="Keyword Triggers"
-        description="Case-insensitive, whole-word matches only."
+        title="Déclencheurs par mot-clé"
+        description="Insensible à la casse, correspondance sur le mot entier uniquement."
       >
         {rows.length === 0 ? (
-          <p className={STYLES.empty}>No triggers configured. Add one below.</p>
+          <p className={STYLES.empty}>Aucun déclencheur configuré. Ajoutes-en un ci-dessous.</p>
         ) : (
           rows.map((row) => (
             <div key={row.key} className={STYLES.row}>
               <div className={STYLES.rowHeader}>
-                <span className={STYLES.label}>Trigger</span>
+                <span className={STYLES.label}>Déclencheur</span>
                 <button
                   type="button"
                   onClick={() => removeRow(row.key)}
@@ -117,20 +117,20 @@ export default function TriggersForm({
                 </button>
               </div>
               <div className={STYLES.rowField}>
-                <label className={STYLES.label}>Keyword</label>
+                <label className={STYLES.label}>Mot-clé</label>
                 <input
                   type="text"
                   value={row.trigger}
-                  placeholder="e.g. hello"
+                  placeholder="ex. bonjour"
                   onChange={(e) => updateRow(row.key, { trigger: e.target.value })}
                   className={STYLES.input}
                 />
               </div>
               <div className={STYLES.rowField}>
-                <label className={STYLES.label}>Response</label>
+                <label className={STYLES.label}>Réponse</label>
                 <textarea
                   value={row.response}
-                  placeholder="Bot's reply when the keyword is detected."
+                  placeholder="Réponse du bot quand le mot-clé est détecté."
                   onChange={(e) => updateRow(row.key, { response: e.target.value })}
                   className={STYLES.textarea}
                 />
@@ -152,9 +152,9 @@ export default function TriggersForm({
         >
           {isPending ? "Saving..." : "Save changes"}
         </button>
-        {status === "saved" && <span className={STYLES.savedText}>Saved</span>}
+        {status === "saved" && <span className={STYLES.savedText}>Enregistré</span>}
         {status === "error" && (
-          <span className={STYLES.errorText}>Failed to save — try again</span>
+          <span className={STYLES.errorText}>Échec de l&apos;enregistrement — réessaie</span>
         )}
       </div>
     </form>

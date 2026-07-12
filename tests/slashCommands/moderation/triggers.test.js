@@ -23,7 +23,7 @@ describe('triggers command', () => {
         await triggers.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('No triggers configured') })
+            expect.objectContaining({ content: expect.stringContaining('Aucun déclencheur configuré') })
         );
     });
 

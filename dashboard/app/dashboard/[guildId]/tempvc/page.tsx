@@ -35,12 +35,12 @@ export default async function TempVcPage({
 
   return (
     <>
-      <h1 className={STYLES.heading}>Temp Voice Channels</h1>
+      <h1 className={STYLES.heading}>Salons vocaux temporaires</h1>
       <div className={STYLES.stack}>
         <SectionForm action={updateTempVcSettings.bind(null, guildId)}>
           <SettingsCard
-            title="Channel category"
-            description="If unset, uses the same category as the member's current voice channel."
+            title="Catégorie de salons"
+            description="Si vide, la catégorie du salon vocal actuel du membre est utilisée."
           >
             <ChannelField
               name="tempVcCategoryId"

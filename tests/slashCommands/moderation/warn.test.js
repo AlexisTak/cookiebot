@@ -49,7 +49,7 @@ describe('warn command', () => {
         await warn.execute(interaction);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: 'That user is not in this server.' })
+            expect.objectContaining({ content: 'Ce membre n\'est pas sur ce serveur.' })
         );
         expect(WarnSchema.create).not.toHaveBeenCalled();
     });
@@ -61,7 +61,7 @@ describe('warn command', () => {
         await warn.execute(interaction);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: 'You cannot warn yourself.' })
+            expect.objectContaining({ content: 'Tu ne peux pas t\'avertir toi-même.' })
         );
         expect(WarnSchema.create).not.toHaveBeenCalled();
     });
@@ -73,12 +73,12 @@ describe('warn command', () => {
         await warn.execute(interaction);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: 'You cannot warn the server owner.' })
+            expect.objectContaining({ content: 'Tu ne peux pas avertir le propriétaire du serveur.' })
         );
         expect(WarnSchema.create).not.toHaveBeenCalled();
     });
 
-    test('rejects when the target has an equal or higher role than the moderator', async () => {
+    test('rejects when the target has an rôle est égal ou supérieur au tien than the moderator', async () => {
         const target = makeTarget({ roles: { highest: { position: 10 } } });
         const interaction = makeInteraction({ target });
         interaction.member.roles.highest.position = 10;
@@ -86,7 +86,7 @@ describe('warn command', () => {
         await warn.execute(interaction);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('equal or higher role') })
+            expect.objectContaining({ content: expect.stringContaining('rôle est égal ou supérieur au tien') })
         );
         expect(WarnSchema.create).not.toHaveBeenCalled();
     });
@@ -119,7 +119,7 @@ describe('warn command', () => {
         await expect(warn.execute(interaction)).resolves.not.toThrow();
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Warned') })
+            expect.objectContaining({ content: expect.stringContaining('averti') })
         );
     });
 });

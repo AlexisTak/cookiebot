@@ -6,7 +6,8 @@ const logger = log.scope('resume');
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('resume')
-        .setDescription('Resume the paused track.'),
+        .setDescription('Resume the paused track.')
+        .setDescriptionLocalizations({ fr: 'Reprend la piste mise en pause.' }),
 
     async execute(interaction, client) {
         const blocker = voiceBlocker(interaction);
@@ -17,11 +18,11 @@ module.exports = {
         const player = client.lavalink.getPlayer(interaction.guild.id);
 
         if (!player) {
-            return interaction.reply({ content: 'Nothing is playing right now.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({ content: 'Aucune musique n\'est en cours de lecture.', flags: MessageFlags.Ephemeral });
         }
 
         if (!player.paused) {
-            return interaction.reply({ content: '▶️ The player is not paused.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({ content: '▶️ La lecture n\'est pas en pause.', flags: MessageFlags.Ephemeral });
         }
 
         try {
@@ -34,7 +35,7 @@ module.exports = {
             await interaction.reply({ embeds: [embed] });
         } catch (error) {
             logger.error('Lavalink error:', error);
-            await interaction.reply({ content: 'Failed to resume. Please try again.', flags: MessageFlags.Ephemeral }).catch(() => {});
+            await interaction.reply({ content: 'Impossible de reprendre la lecture. Réessaie.', flags: MessageFlags.Ephemeral }).catch(() => {});
         }
     },
 };

@@ -8,27 +8,33 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('purge')
         .setDescription('Deletes messages from this channel, with optional filters.')
+        .setDescriptionLocalizations({ fr: 'Supprime des messages de ce salon, avec des filtres facultatifs.' })
         .addIntegerOption(option =>
             option.setName('amount')
                 .setDescription('Number of recent messages to scan (1–100)')
+                .setDescriptionLocalizations({ fr: 'Nombre de messages récents à analyser (1–100)' })
                 .setRequired(true)
                 .setMinValue(1)
                 .setMaxValue(100))
         .addUserOption(option =>
             option.setName('user')
                 .setDescription('Only delete messages from this member')
+                .setDescriptionLocalizations({ fr: 'Ne supprime que les messages de ce membre' })
                 .setRequired(false))
         .addBooleanOption(option =>
             option.setName('bots')
                 .setDescription('Only delete messages sent by bots')
+                .setDescriptionLocalizations({ fr: 'Ne supprime que les messages envoyés par des bots' })
                 .setRequired(false))
         .addStringOption(option =>
             option.setName('contains')
                 .setDescription('Only delete messages containing this text (case-insensitive)')
+                .setDescriptionLocalizations({ fr: 'Ne supprime que les messages contenant ce texte (insensible à la casse)' })
                 .setRequired(false))
         .addBooleanOption(option =>
             option.setName('attachments')
                 .setDescription('Only delete messages that have attachments or embeds')
+                .setDescriptionLocalizations({ fr: 'Ne supprime que les messages contenant des pièces jointes ou des embeds' })
                 .setRequired(false))
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
 
@@ -49,7 +55,7 @@ module.exports = {
             if (!hasFilters) {
                 // Fast path — no filters, original behaviour.
                 const deleted = await interaction.channel.bulkDelete(amount, true);
-                return interaction.editReply({ content: `Successfully deleted **${deleted.size}** messages!` });
+                return interaction.editReply({ content: `**${deleted.size}** messages supprimés !` });
             }
 
             // Filtered path: fetch first, then filter, then bulk-delete.
@@ -71,15 +77,15 @@ module.exports = {
             });
 
             if (toDelete.size === 0) {
-                return interaction.editReply({ content: `No messages in the last **${amount}** matched those filters.` });
+                return interaction.editReply({ content: `Aucun message parmi les **${amount}** derniers ne correspond à ces filtres.` });
             }
 
             const deleted = await interaction.channel.bulkDelete(toDelete, true);
-            return interaction.editReply({ content: `Deleted **${deleted.size}** of the last **${amount}** messages matching your filters.` });
+            return interaction.editReply({ content: `**${deleted.size}** messages supprimés sur les **${amount}** derniers correspondant à tes filtres.` });
 
         } catch (error) {
             logger.error('Error:', error);
-            return interaction.editReply({ content: 'I cannot delete messages older than 14 days, or I lack the required permissions.' });
+            return interaction.editReply({ content: 'Je ne peux pas supprimer de messages de plus de 14 jours, ou je n\'ai pas les permissions nécessaires.' });
         }
     },
 };

@@ -5,6 +5,7 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('triggers')
         .setDescription('List all trigger words configured for this server.')
+        .setDescriptionLocalizations({ fr: 'Liste tous les mots déclencheurs configurés sur ce serveur.' })
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
 
     permissions: PermissionFlagsBits.ManageMessages,
@@ -15,11 +16,11 @@ module.exports = {
         const triggers = await TriggerSchema.find({ guildId: interaction.guild.id });
 
         if (triggers.length === 0) {
-            return interaction.editReply({ content: 'No triggers configured. Add one with `/addtrigger`.' });
+            return interaction.editReply({ content: 'Aucun déclencheur configuré. Ajoutes-en un avec `/addtrigger`.' });
         }
 
         const embed = new EmbedBuilder()
-            .setTitle(`Triggers for ${interaction.guild.name}`)
+            .setTitle(`Déclencheurs de ${interaction.guild.name}`)
             .setColor(0x5865F2)
             .setDescription(
                 triggers.map((t, i) => `**${i + 1}.** \`${t.trigger}\` → ${t.response}`).join('\n')

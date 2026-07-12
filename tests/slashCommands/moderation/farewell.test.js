@@ -44,7 +44,7 @@ describe('farewell command', () => {
 
         expect(updateGuildConfig).toHaveBeenCalledWith('g1', { farewellChannelId: null, farewellMessage: null });
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: 'Farewell messages have been disabled.' })
+            expect.objectContaining({ content: 'Les messages d\'au revoir ont été désactivés.' })
         );
     });
 });

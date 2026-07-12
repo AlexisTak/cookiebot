@@ -21,14 +21,14 @@ describe('warnings command', () => {
         jest.clearAllMocks();
     });
 
-    test('reports no warnings', async () => {
+    test('reports n\'a aucun avertissement', async () => {
         const interaction = makeInteraction();
         WarnSchema.find.mockReturnValue(makeQuery([]));
 
         await warnings.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('no warnings') })
+            expect.objectContaining({ content: expect.stringContaining('n\'a aucun avertissement') })
         );
     });
 

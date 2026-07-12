@@ -21,29 +21,37 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('warnthreshold')
         .setDescription('Configure automatic punishments that trigger at a warning count.')
+        .setDescriptionLocalizations({ fr: 'Configure les sanctions automatiques déclenchées à un nombre d\'avertissements.' })
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
         .addSubcommand(sub =>
             sub.setName('set')
                 .setDescription('Add or update a threshold (replaces an existing one at the same count).')
+                .setDescriptionLocalizations({ fr: 'Ajoute ou modifie un palier (remplace celui existant au même nombre).' })
                 .addIntegerOption(o =>
-                    o.setName('count').setDescription('Warning count that triggers this action.').setRequired(true).setMinValue(1))
+                    o.setName('count').setDescription('Warning count that triggers this action.')
+.setDescriptionLocalizations({ fr: 'Nombre d\'avertissements déclenchant cette action.' }).setRequired(true).setMinValue(1))
                 .addStringOption(o =>
-                    o.setName('action').setDescription('Action to take.').setRequired(true)
+                    o.setName('action').setDescription('Action to take.')
+.setDescriptionLocalizations({ fr: 'Action à appliquer.' }).setRequired(true)
                         .addChoices(
                             { name: 'Timeout', value: 'timeout' },
                             { name: 'Kick',    value: 'kick' },
                             { name: 'Ban',     value: 'ban' },
                         ))
                 .addStringOption(o =>
-                    o.setName('duration').setDescription('Timeout duration (e.g. 30m, 2h, 1d) — required for timeout action.').setRequired(false)))
+                    o.setName('duration').setDescription('Timeout duration (e.g. 30m, 2h, 1d) — required for timeout action.')
+.setDescriptionLocalizations({ fr: 'Durée de l\'exclusion (ex. 30m, 2h, 1d) — obligatoire pour l\'action timeout.' }).setRequired(false)))
         .addSubcommand(sub =>
             sub.setName('remove')
                 .setDescription('Remove the threshold at a specific warning count.')
+                .setDescriptionLocalizations({ fr: 'Retire le palier à un nombre d\'avertissements précis.' })
                 .addIntegerOption(o =>
-                    o.setName('count').setDescription('Warning count to remove.').setRequired(true).setMinValue(1)))
+                    o.setName('count').setDescription('Warning count to remove.')
+.setDescriptionLocalizations({ fr: 'Nombre d\'avertissements dont le palier doit être retiré.' }).setRequired(true).setMinValue(1)))
         .addSubcommand(sub =>
             sub.setName('list')
-                .setDescription('Show all configured thresholds for this server.')),
+                .setDescription('Show all configured thresholds for this server.')
+                .setDescriptionLocalizations({ fr: 'Affiche tous les paliers configurés sur ce serveur.' })),
 
     permissions: PermissionFlagsBits.ManageGuild,
 
@@ -56,12 +64,12 @@ module.exports = {
 
         if (sub === 'list') {
             if (thresholds.length === 0) {
-                return interaction.editReply({ content: 'No warn thresholds configured. Use `/warnthreshold set` to add one.' });
+                return interaction.editReply({ content: 'Aucun palier d\'avertissement configuré. Utilise `/warnthreshold set` pour en ajouter un.' });
             }
 
             const sorted = [...thresholds].sort((a, b) => a.count - b.count);
             const embed = new EmbedBuilder()
-                .setTitle('Warn Thresholds')
+                .setTitle('Paliers d\'avertissement')
                 .setColor(0xFFA500)
                 .setDescription(
                     sorted.map(t =>
@@ -80,15 +88,15 @@ module.exports = {
             let duration = null;
             if (action === 'timeout') {
                 if (!durStr) {
-                    return interaction.editReply({ content: 'A duration is required for the timeout action (e.g. `30m`, `2h`, `1d`).' });
+                    return interaction.editReply({ content: 'Une durée est obligatoire pour l\'action timeout (ex. `30m`, `2h`, `1d`).' });
                 }
                 duration = parseDuration(durStr);
                 if (!duration) {
-                    return interaction.editReply({ content: 'Invalid duration format. Use a number followed by `s`, `m`, `h`, or `d` (e.g. `30m`).' });
+                    return interaction.editReply({ content: 'Format de durée invalide. Utilise un nombre suivi de `s`, `m`, `h` ou `d` (ex. `30m`).' });
                 }
                 // Discord's max timeout is 28 days
                 if (duration > 2419200) {
-                    return interaction.editReply({ content: 'Timeout duration cannot exceed 28 days.' });
+                    return interaction.editReply({ content: 'La durée d\'exclusion ne peut pas dépasser 28 jours.' });
                 }
             }
 
@@ -99,7 +107,7 @@ module.exports = {
 
             const label = action === 'timeout' ? `Timeout (${formatDuration(duration)})` : ACTION_LABELS[action];
             return interaction.editReply({
-                content: `Threshold set: **${count} warning${count === 1 ? '' : 's'}** → **${label}**`,
+                content: `Palier défini : **${count} avertissement${count === 1 ? '' : 's'}** → **${label}**`,
             });
         }
 
@@ -108,14 +116,14 @@ module.exports = {
             const exists = thresholds.some(t => t.count === count);
 
             if (!exists) {
-                return interaction.editReply({ content: `No threshold found at **${count}** warning${count === 1 ? '' : 's'}.` });
+                return interaction.editReply({ content: `Aucun palier trouvé à **${count}** avertissement${count === 1 ? '' : 's'}.` });
             }
 
             await updateGuildConfig(interaction.guild.id, {
                 warnThresholds: thresholds.filter(t => t.count !== count),
             });
 
-            return interaction.editReply({ content: `Removed threshold at **${count}** warning${count === 1 ? '' : 's'}.` });
+            return interaction.editReply({ content: `Palier retiré à **${count}** avertissement${count === 1 ? '' : 's'}.` });
         }
     },
 };

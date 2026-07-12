@@ -32,7 +32,7 @@ describe('warnthreshold command', () => {
             await warnthreshold.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('No warn thresholds configured') })
+                expect.objectContaining({ content: expect.stringContaining('Aucun palier d\'avertissement configuré') })
             );
         });
 
@@ -56,7 +56,7 @@ describe('warnthreshold command', () => {
             await warnthreshold.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('duration is required') })
+                expect.objectContaining({ content: expect.stringContaining('durée est obligatoire') })
             );
             expect(updateGuildConfig).not.toHaveBeenCalled();
         });
@@ -68,7 +68,7 @@ describe('warnthreshold command', () => {
             await warnthreshold.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('Invalid duration format') })
+                expect.objectContaining({ content: expect.stringContaining('Format de durée invalide') })
             );
         });
 
@@ -79,7 +79,7 @@ describe('warnthreshold command', () => {
             await warnthreshold.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('cannot exceed 28 days') })
+                expect.objectContaining({ content: expect.stringContaining('ne peut pas dépasser 28 jours') })
             );
         });
 
@@ -114,7 +114,7 @@ describe('warnthreshold command', () => {
             await warnthreshold.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('No threshold found') })
+                expect.objectContaining({ content: expect.stringContaining('Aucun palier trouvé') })
             );
             expect(updateGuildConfig).not.toHaveBeenCalled();
         });

@@ -57,10 +57,10 @@ export function SuggestionReviewActions({
 }) {
   return (
     <div className={STYLES.row}>
-      <ActionButton label="Approve" variant="success" onRun={() => approveSuggestion(guildId, messageId)} />
-      <ActionButton label="Deny" variant="danger" onRun={() => denySuggestion(guildId, messageId)} />
-      <ActionButton label="Implement" variant="neutral" onRun={() => implementSuggestion(guildId, messageId)} />
-      <ActionButton label="Delete" variant="danger" onRun={() => deleteSuggestion(guildId, messageId)} />
+      <ActionButton label="Approuver" variant="success" onRun={() => approveSuggestion(guildId, messageId)} />
+      <ActionButton label="Refuser" variant="danger" onRun={() => denySuggestion(guildId, messageId)} />
+      <ActionButton label="Appliquer" variant="neutral" onRun={() => implementSuggestion(guildId, messageId)} />
+      <ActionButton label="Supprimer" variant="danger" onRun={() => deleteSuggestion(guildId, messageId)} />
     </div>
   );
 }
@@ -72,5 +72,5 @@ export function DeleteSuggestionButton({
   guildId: string;
   messageId: string;
 }) {
-  return <ActionButton label="Delete" variant="danger" onRun={() => deleteSuggestion(guildId, messageId)} />;
+  return <ActionButton label="Supprimer" variant="danger" onRun={() => deleteSuggestion(guildId, messageId)} />;
 }

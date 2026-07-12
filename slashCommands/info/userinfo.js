@@ -4,9 +4,11 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('userinfo')
         .setDescription('Shows detailed information about a user.')
+        .setDescriptionLocalizations({ fr: 'Affiche des informations détaillées sur un membre.' })
         .addUserOption(option =>
             option.setName('user')
                 .setDescription('The user to look up')
+                .setDescriptionLocalizations({ fr: 'Le membre à consulter' })
                 .setRequired(false)),
 
     async execute(interaction) {
@@ -66,7 +68,7 @@ module.exports = {
                 // Row 4
                 { name: `🎭 Roles [${member?.roles.cache.size - 1 || 0}]`, value: roles === 'None' ? '`None`' : roles, inline: true },
             )
-            .setFooter({ text: `Requested by ${interaction.user.tag}`, iconURL: interaction.user.displayAvatarURL() })
+            .setFooter({ text: `Demandé par ${interaction.user.tag}`, iconURL: interaction.user.displayAvatarURL() })
             .setTimestamp();
 
         if (fetchedUser.banner) {

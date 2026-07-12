@@ -7,9 +7,11 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('weather')
         .setDescription('Shows weather for a city (Visible to everyone)')
+        .setDescriptionLocalizations({ fr: 'Affiche la météo d\'une ville (visible par tout le monde)' })
         .addStringOption(option =>
             option.setName('location')
                 .setDescription('City name (e.g., Athens)')
+                .setDescriptionLocalizations({ fr: 'Nom de la ville (ex. Athènes)' })
                 .setRequired(true)),
 
     async execute(interaction) {
@@ -20,7 +22,7 @@ module.exports = {
             const geoRes = await axios.get(`https://api.openweathermap.org/geo/1.0/direct?q=${encodeURIComponent(location)}&limit=5&appid=${apiKey}`, { timeout: 5000 });
 
             if (!geoRes.data.length) {
-                return interaction.reply({ content: '❌ City not found.', flags: MessageFlags.Ephemeral });
+                return interaction.reply({ content: '❌ Ville introuvable.', flags: MessageFlags.Ephemeral });
             }
 
             const places = geoRes.data;
@@ -31,7 +33,7 @@ module.exports = {
 
             const selectMenu = new StringSelectMenuBuilder()
                 .setCustomId('weather_select')
-                .setPlaceholder('📍 Select the correct location...')
+                .setPlaceholder('📍 Sélectionne le bon lieu...')
                 .addOptions(
                     places.map((place, index) => ({
                         label: `${place.name}, ${place.state || ''} ${place.country}`.replace('  ', ' '),
@@ -42,7 +44,7 @@ module.exports = {
 
             const row = new ActionRowBuilder().addComponents(selectMenu);
             const response = await interaction.reply({
-                content: `🔍 I found **${places.length}** locations for "${location}". Please choose one:`,
+                content: `🔍 J'ai trouvé **${places.length}** lieux pour "${location}". Choisis le bon :`,
                 components: [row]
             });
 
@@ -50,7 +52,7 @@ module.exports = {
 
             collector.on('collect', async i => {
                 if (i.user.id !== interaction.user.id) {
-                    return i.reply({ content: '❌ This menu is not for you!', flags: MessageFlags.Ephemeral });
+                    return i.reply({ content: '❌ Ce menu ne t\'est pas destiné !', flags: MessageFlags.Ephemeral });
                 }
                 const selectedPlace = places[parseInt(i.values[0])];
                 await sendWeather(i, selectedPlace, apiKey);
@@ -58,14 +60,14 @@ module.exports = {
 
             collector.on('end', collected => {
                 if (collected.size === 0) {
-                    interaction.editReply({ content: '❌ Time expired.', components: [] });
+                    interaction.editReply({ content: '❌ Temps écoulé.', components: [] });
                 }
             });
 
         } catch (err) {
             logger.error('Error:', err);
             if (!interaction.replied) {
-                await interaction.reply({ content: '❌ Error fetching weather data.', flags: MessageFlags.Ephemeral });
+                await interaction.reply({ content: '❌ Erreur lors de la récupération des données météo.', flags: MessageFlags.Ephemeral });
             }
         }
     }
@@ -79,16 +81,16 @@ async function sendWeather(interaction, place, apiKey) {
         const locationString = state ? `${name}, ${state}, ${country}` : `${name}, ${country}`;
 
         const embed = new EmbedBuilder()
-            .setTitle(`☁️ Weather in ${locationString}`)
+            .setTitle(`☁️ Météo à ${locationString}`)
             .setDescription(
-                `🌡️ Temperature: **${Math.round(weather.main.temp)}°C**\n` +
+                `🌡️ Température : **${Math.round(weather.main.temp)} °C**\n` +
                 `💧 Humidity: **${weather.main.humidity}%**\n` +
                 `🌬️ Wind: **${weather.wind.speed} km/h**\n` +
                 `🌥️ Description: **${weather.weather[0].description}**`
             )
             .setColor(Math.floor(Math.random() * 0xFFFFFF))
             .setThumbnail(`https://openweathermap.org/img/wn/${weather.weather[0].icon}@2x.png`)
-            .setFooter({ text: `Requested by ${interaction.user.tag}`, iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
+            .setFooter({ text: `Demandé par ${interaction.user.tag}`, iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
             .setTimestamp();
 
         if (interaction.isStringSelectMenu()) {
@@ -98,6 +100,6 @@ async function sendWeather(interaction, place, apiKey) {
         }
     } catch (error) {
         logger.error('sendWeather error:', error);
-        await interaction.followUp({ content: '❌ Failed to load weather details.', flags: MessageFlags.Ephemeral });
+        await interaction.followUp({ content: '❌ Impossible de charger les détails météo.', flags: MessageFlags.Ephemeral });
     }
 };

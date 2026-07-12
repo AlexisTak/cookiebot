@@ -13,14 +13,14 @@ module.exports = {
         const ticket = await TicketSchema.findOne({ channelId: interaction.channel.id, status: 'open' });
 
         if (!ticket)
-            return interaction.reply({ content: 'This ticket is already closed.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({ content: 'Ce ticket est déjà fermé.', flags: MessageFlags.Ephemeral });
 
         const config = await getGuildConfig(interaction.guild.id).catch(() => null);
 
         if (!canCloseTicket(interaction.member, interaction.user.id, ticket, config))
-            return interaction.reply({ content: 'You do not have permission to close this ticket.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({ content: 'Tu n\'as pas la permission de fermer ce ticket.', flags: MessageFlags.Ephemeral });
 
-        await interaction.reply({ content: `Ticket closed by ${interaction.user}. This channel will be deleted in 5 seconds.` });
+        await interaction.reply({ content: `Ticket fermé par ${interaction.user}. Ce salon sera supprimé dans 5 secondes.` });
 
         await TicketSchema.findOneAndUpdate({ channelId: interaction.channel.id }, { status: 'closed' });
 

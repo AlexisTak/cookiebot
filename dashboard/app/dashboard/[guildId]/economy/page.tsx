@@ -40,8 +40,8 @@ export default async function EconomyPage({
 
   return (
     <>
-      <h1 className={STYLES.heading}>Economy Leaderboard</h1>
-      <SettingsCard title="Richest Members" description="Top 20 by credit balance.">
+      <h1 className={STYLES.heading}>Classement économique</h1>
+      <SettingsCard title="Membres les plus riches" description="Top 20 par solde de crédits.">
         {top.length === 0 ? (
           <p className={STYLES.empty}>
             No one has any credits yet. Members earn credits by chatting, using{" "}
@@ -52,9 +52,9 @@ export default async function EconomyPage({
             <thead className={STYLES.thead}>
               <tr>
                 <th className={STYLES.th}>#</th>
-                <th className={STYLES.th}>User ID</th>
-                <th className={STYLES.th}>Streak</th>
-                <th className={STYLES.thRight}>Balance</th>
+                <th className={STYLES.th}>Identifiant du membre</th>
+                <th className={STYLES.th}>Série</th>
+                <th className={STYLES.thRight}>Solde</th>
               </tr>
             </thead>
             <tbody>

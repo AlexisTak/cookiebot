@@ -105,28 +105,28 @@ export default async function TicketSettingsPage({
       <div className={STYLES.stack}>
         <SectionForm action={updateTicketSettings.bind(null, guildId)}>
           <SettingsCard
-            title="Ticket setup"
-            description="Where new ticket channels are created and who can see them."
+            title="Configuration des tickets"
+            description="Où sont créés les salons de tickets et qui peut les voir."
           >
             <ChannelField
-              label="Ticket category"
+              label="Catégorie des tickets"
               name="ticketCategoryId"
               defaultValue={guild.ticketCategoryId}
               channels={channels}
             />
             <RoleField
-              label="Ticket support role"
+              label="Rôle d'assistance"
               name="ticketSupportRoleId"
               defaultValue={guild.ticketSupportRoleId}
               roles={roles}
             />
           </SettingsCard>
         </SectionForm>
-        <SettingsCard title="Open & recent tickets" description="Last 50, newest first.">
+        <SettingsCard title="Tickets ouverts et récents" description="Les 50 derniers, du plus récent au plus ancien.">
           <div className={STYLES.filterBar}>
             <Link href={statusFilterHref()} className={STYLES.filterLink(!status)}>All</Link>
-            <Link href={statusFilterHref("open")} className={STYLES.filterLink(status === "open")}>Open</Link>
-            <Link href={statusFilterHref("closed")} className={STYLES.filterLink(status === "closed")}>Closed</Link>
+            <Link href={statusFilterHref("open")} className={STYLES.filterLink(status === "open")}>Ouvert</Link>
+            <Link href={statusFilterHref("closed")} className={STYLES.filterLink(status === "closed")}>Fermé</Link>
           </div>
           {tickets.length === 0 ? (
             <p className={STYLES.empty}>
@@ -141,8 +141,8 @@ export default async function TicketSettingsPage({
                       # {sortAsc ? "↑" : "↓"}
                     </Link>
                   </th>
-                  <th className={STYLES.th}>User</th>
-                  <th className={STYLES.th}>Status</th>
+                  <th className={STYLES.th}>Membre</th>
+                  <th className={STYLES.th}>Statut</th>
                   <th className={STYLES.thRight}>Date</th>
                 </tr>
               </thead>

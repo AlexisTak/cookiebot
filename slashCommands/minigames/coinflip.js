@@ -5,9 +5,11 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('coinflip')
         .setDescription('Flip a coin and optionally bet credits on it.')
+        .setDescriptionLocalizations({ fr: 'Lance une pièce et mise éventuellement des crédits dessus.' })
         .addStringOption(option =>
             option.setName('guess')
                 .setDescription('Your guess')
+                .setDescriptionLocalizations({ fr: 'Ta proposition' })
                 .setRequired(false)
                 .addChoices(
                     { name: 'Heads', value: 'heads' },
@@ -16,11 +18,13 @@ module.exports = {
         .addIntegerOption(option =>
             option.setName('amount')
                 .setDescription('Credits to bet (optional)')
+                .setDescriptionLocalizations({ fr: 'Crédits à miser (facultatif)' })
                 .setRequired(false)
                 .setMinValue(1))
         .addUserOption(option =>
             option.setName('opponent')
                 .setDescription('Challenge another player to a coinflip')
+                .setDescriptionLocalizations({ fr: 'Défie un autre joueur à pile ou face' })
                 .setRequired(false)),
 
     async execute(interaction) {
@@ -32,25 +36,25 @@ module.exports = {
 
         // PvP mode
         if (opponent) {
-            if (opponent.bot) return interaction.editReply({ content: 'You cannot challenge a bot.' });
-            if (opponent.id === interaction.user.id) return interaction.editReply({ content: 'You cannot challenge yourself.' });
-            if (!bet) return interaction.editReply({ content: 'You must set a bet when challenging another player.' });
+            if (opponent.bot) return interaction.editReply({ content: 'Tu ne peux pas défier un bot.' });
+            if (opponent.id === interaction.user.id) return interaction.editReply({ content: 'Tu ne peux pas te défier toi-même.' });
+            if (!bet) return interaction.editReply({ content: 'Tu dois fixer une mise pour défier un autre joueur.' });
 
             const challengerWallet = await getWallet(interaction.user.id, interaction.guild.id);
             if (challengerWallet.balance < bet) {
-                return interaction.editReply({ content: `You don't have enough credits. Your balance is **${formatBalance(challengerWallet.balance)}**.` });
+                return interaction.editReply({ content: `Tu n'as pas assez de crédits. Ton solde est de **${formatBalance(challengerWallet.balance)}**.` });
             }
 
             const challengeRow = new ActionRowBuilder().addComponents(
-                new ButtonBuilder().setCustomId('cf_accept').setLabel('Accept').setStyle(ButtonStyle.Success),
-                new ButtonBuilder().setCustomId('cf_decline').setLabel('Decline').setStyle(ButtonStyle.Danger),
+                new ButtonBuilder().setCustomId('cf_accept').setLabel('Accepter').setStyle(ButtonStyle.Success),
+                new ButtonBuilder().setCustomId('cf_decline').setLabel('Refuser').setStyle(ButtonStyle.Danger),
             );
 
             const challengeEmbed = new EmbedBuilder()
-                .setTitle('Coinflip Challenge')
-                .setDescription(`${interaction.user} has challenged you to a coinflip for **${formatBalance(bet)}** credits! Do you accept?`)
+                .setTitle('Défi pile ou face')
+                .setDescription(`${interaction.user} te défie à pile ou face pour **${formatBalance(bet)}** crédits ! Tu acceptes ?`)
                 .setColor(Math.floor(Math.random() * 0xFFFFFF))
-                .setFooter({ text: 'You have 30 seconds to respond.' });
+                .setFooter({ text: 'Tu as 30 secondes pour répondre.' });
 
             const response = await interaction.editReply({ content: `${opponent}`, embeds: [challengeEmbed], components: [challengeRow] });
 
@@ -60,7 +64,7 @@ module.exports = {
                 max: 1,
                 filter: async (i) => {
                     if (i.user.id !== opponent.id) {
-                        await i.reply({ content: 'This challenge is not for you!', ephemeral: true });
+                        await i.reply({ content: 'Ce défi ne t\'est pas destiné !', ephemeral: true });
                         return false;
                     }
                     return true;
@@ -69,12 +73,12 @@ module.exports = {
 
             collector.on('collect', async (i) => {
                 if (i.customId === 'cf_decline') {
-                    return i.update({ embeds: [new EmbedBuilder().setTitle('Challenge Declined').setDescription(`${opponent} declined the coinflip.`).setColor(0xc0392b)], components: [] });
+                    return i.update({ embeds: [new EmbedBuilder().setTitle('Défi refusé').setDescription(`${opponent} a refusé le pile ou face.`).setColor(0xc0392b)], components: [] });
                 }
 
                 const opponentWallet = await getWallet(opponent.id, interaction.guild.id);
                 if (opponentWallet.balance < bet) {
-                    return i.update({ content: `${opponent} doesn't have enough credits to accept.`, embeds: [], components: [] });
+                    return i.update({ content: `${opponent} n'a pas assez de crédits pour accepter.`, embeds: [], components: [] });
                 }
 
                 const result = Math.random() < 0.5 ? 'heads' : 'tails';
@@ -90,14 +94,14 @@ module.exports = {
                 if (!challengerDebit || !opponentDebit) {
                     if (challengerDebit) await updateBalance(interaction.user.id, interaction.guild.id, bet);
                     if (opponentDebit) await updateBalance(opponent.id, interaction.guild.id, bet);
-                    return i.update({ content: 'One of the players no longer has enough credits. Game cancelled and bets refunded.', embeds: [], components: [] });
+                    return i.update({ content: 'L\'un des joueurs n\'a plus assez de crédits. Partie annulée et mises remboursées.', embeds: [], components: [] });
                 }
 
                 await updateBalance(challengerWon ? interaction.user.id : opponent.id, interaction.guild.id, bet * 2);
 
                 const guessLabel = challengerGuess.charAt(0).toUpperCase() + challengerGuess.slice(1);
                 const resultEmbed = new EmbedBuilder()
-                    .setTitle(`${challengerWon ? interaction.user.username : opponent.username} wins!`)
+                    .setTitle(`${challengerWon ? interaction.user.username : opponent.username} gagne !`)
                     .setDescription(`The coin landed on **${result.charAt(0).toUpperCase() + result.slice(1)}**! ${emoji}\n\n${interaction.user} called **${guessLabel}** — ${challengerWon ? '✅ correct!' : '❌ wrong!'}`)
                     .addFields(
                         { name: interaction.user.username, value: challengerWon ? `💰 +${formatBalance(bet)}` : `💸 -${formatBalance(bet)}`, inline: true },
@@ -110,7 +114,7 @@ module.exports = {
 
             collector.on('end', (collected, reason) => {
                 if (reason === 'time' && collected.size === 0) {
-                    interaction.editReply({ content: `${opponent} didn't respond in time. Challenge cancelled.`, embeds: [], components: [] });
+                    interaction.editReply({ content: `${opponent} n'a pas répondu à temps. Défi annulé.`, embeds: [], components: [] });
                 }
             });
 
@@ -122,7 +126,7 @@ module.exports = {
         const emoji = result === 'heads' ? '🪙' : '🟤';
 
         if (!bet) {
-            let description = `The coin landed on **${result.charAt(0).toUpperCase() + result.slice(1)}**! ${emoji}`;
+            let description = `La pièce est tombée sur **${result.charAt(0).toUpperCase() + result.slice(1)}** ! ${emoji}`;
             let color = Math.floor(Math.random() * 0xFFFFFF);
 
             if (guess) {
@@ -135,22 +139,22 @@ module.exports = {
             return interaction.editReply({
                 embeds: [
                     new EmbedBuilder()
-                        .setTitle('Coin Flip')
+                        .setTitle('Pile ou face')
                         .setDescription(description)
                         .setColor(color)
-                        .setFooter({ text: `Your balance: ${formatBalance(wallet.balance)} credits` }),
+                        .setFooter({ text: `Ton solde : ${formatBalance(wallet.balance)} crédits` }),
                 ],
             });
         }
 
-        if (!guess) return interaction.editReply({ content: 'You need to pick heads or tails when betting credits.' });
+        if (!guess) return interaction.editReply({ content: 'Tu dois choisir pile ou face pour miser des crédits.' });
 
         // Take the stake first, like blackjack. Deducting only on a loss would let a player run
         // several flips against the same credits: the wins all pay, and the losing debits fail
         // silently once the balance is empty.
         const staked = await updateBalance(interaction.user.id, interaction.guild.id, -bet);
         if (!staked) {
-            return interaction.editReply({ content: `You don't have enough credits to bet **${formatBalance(bet)}**.` });
+            return interaction.editReply({ content: `Tu n'as pas assez de crédits pour miser **${formatBalance(bet)}**.` });
         }
 
         const won = guess === result;
@@ -164,7 +168,7 @@ module.exports = {
             embeds: [
                 new EmbedBuilder()
                     .setTitle(won ? '🎉 You Won!' : '💀 You Lost!')
-                    .setDescription(`The coin landed on **${result.charAt(0).toUpperCase() + result.slice(1)}**! ${emoji}`)
+                    .setDescription(`La pièce est tombée sur **${result.charAt(0).toUpperCase() + result.slice(1)}** ! ${emoji}`)
                     .addFields(
                         { name: 'Result',      value: won ? `💰 +${formatBalance(bet)}` : `💸 -${formatBalance(bet)}`, inline: true },
                         { name: 'New Balance', value: `💳 ${formatBalance(newBalance)} credits`,                       inline: true },

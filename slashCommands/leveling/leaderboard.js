@@ -7,7 +7,8 @@ const MEDALS = ['🥇', '🥈', '🥉'];
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('leaderboard')
-        .setDescription('View the top 10 most-leveled members in this server.'),
+        .setDescription('View the top 10 most-leveled members in this server.')
+        .setDescriptionLocalizations({ fr: 'Affiche les 10 membres au plus haut niveau de ce serveur.' }),
 
     async execute(interaction) {
         await interaction.deferReply();
@@ -16,7 +17,7 @@ module.exports = {
 
         const guildData = await getGuildConfig(guild.id);
         if (!guildData?.levelingEnabled) {
-            return interaction.editReply({ content: 'Leveling is not enabled on this server.' });
+            return interaction.editReply({ content: 'Le système de niveaux n\'est pas activé sur ce serveur.' });
         }
 
         const topUsers = await LevelSchema
@@ -26,7 +27,7 @@ module.exports = {
 
         if (!topUsers.length) {
             return interaction.editReply({
-                content: `No one in **${guild.name}** has earned any XP yet. Start chatting!`,
+                content: `Personne n'a encore gagné d'XP sur **${guild.name}**. Lancez la discussion !`,
             });
         }
 
@@ -43,11 +44,11 @@ module.exports = {
         });
 
         const embed = new EmbedBuilder()
-            .setTitle(`🏆 ${guild.name} Leaderboard`)
+            .setTitle(`🏆 Classement de ${guild.name}`)
             .setThumbnail(guild.iconURL({ dynamic: true }))
             .setColor(0xFFD700)
             .setDescription(lines.join('\n'))
-            .setFooter({ text: 'Top 10 by Level • Ties broken by current XP' })
+            .setFooter({ text: 'Top 10 par niveau • Égalités départagées par l\'XP actuel' })
             .setTimestamp();
 
         return interaction.editReply({ embeds: [embed] });

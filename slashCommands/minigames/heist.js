@@ -44,9 +44,11 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('heist')
         .setDescription('Organize a bank heist — recruit a crew and split the loot!')
+        .setDescriptionLocalizations({ fr: 'Organise un braquage de banque — recrute une équipe et partage le butin !' })
         .addIntegerOption(opt =>
             opt.setName('entry_fee')
                 .setDescription('Coins each participant must pay to join')
+                .setDescriptionLocalizations({ fr: 'Pièces que chaque participant doit payer pour participer' })
                 .setRequired(true)
                 .setMinValue(10)),
 
@@ -58,12 +60,12 @@ module.exports = {
         // One active heist per guild at a time
         const existing = await HeistSchema.findOne({ guildId: interaction.guild.id, finished: false });
         if (existing) {
-            return interaction.editReply({ content: 'There is already an active heist in this server. Wait for it to finish first.' });
+            return interaction.editReply({ content: 'Un braquage est déjà en cours sur ce serveur. Attends qu\'il se termine.' });
         }
 
         const wallet = await getWallet(interaction.user.id, interaction.guild.id);
         if (wallet.balance < entryFee) {
-            return interaction.editReply({ content: `You don't have enough coins to start this heist. Your balance is **${formatBalance(wallet.balance)}**.` });
+            return interaction.editReply({ content: `Tu n'as pas assez de pièces pour lancer ce braquage. Ton solde est de **${formatBalance(wallet.balance)}**.` });
         }
 
         // Deduct leader's fee immediately

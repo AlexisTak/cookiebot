@@ -55,7 +55,7 @@ describe('autorole command', () => {
             await autorole.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('Bot-managed roles') })
+                expect.objectContaining({ content: expect.stringContaining('Un rôle géré par un bot') })
             );
             expect(updateGuildConfig).not.toHaveBeenCalled();
         });
@@ -66,7 +66,7 @@ describe('autorole command', () => {
             await autorole.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('@everyone role cannot be used') })
+                expect.objectContaining({ content: expect.stringContaining('rôle @everyone ne peut pas servir') })
             );
         });
 
@@ -76,7 +76,7 @@ describe('autorole command', () => {
             await autorole.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining("higher than or equal to my highest role") })
+                expect.objectContaining({ content: expect.stringContaining("égal ou supérieur à mon rôle le plus élevé") })
             );
         });
 
@@ -88,7 +88,7 @@ describe('autorole command', () => {
 
             expect(updateGuildConfig).toHaveBeenCalledWith('g1', { autoroleId: 'role1' });
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('Autorole set to') })
+                expect.objectContaining({ content: expect.stringContaining('Autorôle défini sur') })
             );
         });
     });
@@ -104,11 +104,11 @@ describe('autorole command', () => {
 
             expect(interaction.guild.members.fetch).not.toHaveBeenCalled();
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('No autorole is set') })
+                expect.objectContaining({ content: expect.stringContaining('Aucun autorôle défini') })
             );
         });
 
-        test('reports when the configured role no longer exists', async () => {
+        test('reports when the configured role n\'existe plus', async () => {
             const interaction = makeInteraction({ sub: 'sync', cachedRole: undefined });
             getGuildConfig.mockResolvedValue({ autoroleId: 'gone-role' });
 
@@ -116,7 +116,7 @@ describe('autorole command', () => {
 
             expect(interaction.guild.members.fetch).not.toHaveBeenCalled();
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('no longer exists') })
+                expect.objectContaining({ content: expect.stringContaining('n\'existe plus') })
             );
         });
 
@@ -162,7 +162,7 @@ describe('autorole command', () => {
 
             expect(updateGuildConfig).toHaveBeenCalledWith('g1', { autoroleId: null });
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: 'Autorole has been disabled.' })
+                expect.objectContaining({ content: 'L\'autorôle a été désactivé.' })
             );
         });
     });
@@ -175,11 +175,11 @@ describe('autorole command', () => {
             await autorole.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('No autorole is set') })
+                expect.objectContaining({ content: expect.stringContaining('Aucun autorôle défini') })
             );
         });
 
-        test('reports no autorole set when the configured role no longer exists', async () => {
+        test('reports no autorole set when the configured role n\'existe plus', async () => {
             const interaction = makeInteraction({ sub: 'view' });
             getGuildConfig.mockResolvedValue({ autoroleId: 'gone1' });
             interaction.guild.roles.cache.get.mockReturnValue(undefined);
@@ -187,7 +187,7 @@ describe('autorole command', () => {
             await autorole.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('No autorole is set') })
+                expect.objectContaining({ content: expect.stringContaining('Aucun autorôle défini') })
             );
         });
 
@@ -210,7 +210,7 @@ describe('autorole command', () => {
         await autorole.execute(interaction);
 
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('above your highest role') })
+            expect.objectContaining({ content: expect.stringContaining('supérieur à ton rôle le plus élevé') })
         );
         expect(updateGuildConfig).not.toHaveBeenCalled();
     });

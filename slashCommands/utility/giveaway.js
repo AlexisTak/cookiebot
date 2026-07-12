@@ -140,25 +140,36 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('giveaway')
         .setDescription('Manage giveaways.')
+        .setDescriptionLocalizations({ fr: 'Gère les giveaways.' })
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
         .addSubcommand(sub =>
             sub.setName('start')
                 .setDescription('Start a giveaway in this channel.')
-                .addStringOption(o => o.setName('prize').setDescription('What are you giving away?').setRequired(true))
-                .addStringOption(o => o.setName('duration').setDescription('Duration e.g. 10m, 2h, 1d').setRequired(true))
-                .addIntegerOption(o => o.setName('winners').setDescription('Number of winners (default 1)').setMinValue(1).setMaxValue(20))
-                .addRoleOption(o => o.setName('require_role').setDescription('Only members with this role can enter')))
+                .setDescriptionLocalizations({ fr: 'Lance un giveaway dans ce salon.' })
+                .addStringOption(o => o.setName('prize').setDescription('What are you giving away?')
+.setDescriptionLocalizations({ fr: 'Que mets-tu en jeu ?' }).setRequired(true))
+                .addStringOption(o => o.setName('duration').setDescription('Duration e.g. 10m, 2h, 1d')
+.setDescriptionLocalizations({ fr: 'Durée, ex. 10m, 2h, 1d' }).setRequired(true))
+                .addIntegerOption(o => o.setName('winners').setDescription('Number of winners (default 1)')
+.setDescriptionLocalizations({ fr: 'Nombre de gagnants (1 par défaut)' }).setMinValue(1).setMaxValue(20))
+                .addRoleOption(o => o.setName('require_role').setDescription('Only members with this role can enter')
+.setDescriptionLocalizations({ fr: 'Seuls les membres ayant ce rôle peuvent entrer' })))
         .addSubcommand(sub =>
             sub.setName('end')
                 .setDescription('End an active giveaway early.')
-                .addStringOption(o => o.setName('message_id').setDescription('Message ID of the giveaway').setRequired(true)))
+                .setDescriptionLocalizations({ fr: 'Termine un giveaway en cours avant l\'heure.' })
+                .addStringOption(o => o.setName('message_id').setDescription('Message ID of the giveaway')
+.setDescriptionLocalizations({ fr: 'Identifiant du message du giveaway' }).setRequired(true)))
         .addSubcommand(sub =>
             sub.setName('reroll')
                 .setDescription('Reroll winners for an ended giveaway.')
-                .addStringOption(o => o.setName('message_id').setDescription('Message ID of the giveaway').setRequired(true)))
+                .setDescriptionLocalizations({ fr: 'Retire au sort les gagnants d\'un giveaway terminé.' })
+                .addStringOption(o => o.setName('message_id').setDescription('Message ID of the giveaway')
+.setDescriptionLocalizations({ fr: 'Identifiant du message du giveaway' }).setRequired(true)))
         .addSubcommand(sub =>
             sub.setName('list')
-                .setDescription('List active giveaways in this server.')),
+                .setDescription('List active giveaways in this server.')
+                .setDescriptionLocalizations({ fr: 'Liste les giveaways en cours sur ce serveur.' })),
 
     permissions: PermissionFlagsBits.ManageGuild,
 
@@ -176,8 +187,8 @@ module.exports = {
             const requireRole = interaction.options.getRole('require_role');
 
             const ms = parseDuration(durationStr);
-            if (!ms) return interaction.reply({ content: 'Invalid duration. Use formats like `10m`, `2h`, `1d`.', flags: MessageFlags.Ephemeral });
-            if (ms < 10000) return interaction.reply({ content: 'Duration must be at least 10 seconds.', flags: MessageFlags.Ephemeral });
+            if (!ms) return interaction.reply({ content: 'Durée invalide. Utilise des formats comme `10m`, `2h`, `1d`.', flags: MessageFlags.Ephemeral });
+            if (ms < 10000) return interaction.reply({ content: 'La durée doit être d\'au moins 10 secondes.', flags: MessageFlags.Ephemeral });
 
             const endsAt = new Date(Date.now() + ms);
 
@@ -199,39 +210,39 @@ module.exports = {
 
             scheduleGiveawayEnd(client, giveaway, ms);
 
-            return interaction.editReply({ content: `Giveaway started! [Jump to message](https://discord.com/channels/${interaction.guild.id}/${interaction.channel.id}/${msg.id})` });
+            return interaction.editReply({ content: `Giveaway lancé ! [Aller au message](https://discord.com/channels/${interaction.guild.id}/${interaction.channel.id}/${msg.id})` });
         }
 
         if (sub === 'end') {
             const messageId = interaction.options.getString('message_id');
             const giveaway = await GiveawaySchema.findOne({ messageId, guildId: interaction.guild.id });
 
-            if (!giveaway) return interaction.reply({ content: 'No active giveaway found with that message ID.', flags: MessageFlags.Ephemeral });
-            if (giveaway.ended) return interaction.reply({ content: 'That giveaway has already ended.', flags: MessageFlags.Ephemeral });
+            if (!giveaway) return interaction.reply({ content: 'Aucun giveaway en cours avec cet identifiant de message.', flags: MessageFlags.Ephemeral });
+            if (giveaway.ended) return interaction.reply({ content: 'Ce giveaway est déjà terminé.', flags: MessageFlags.Ephemeral });
 
             await interaction.deferReply({ flags: MessageFlags.Ephemeral });
             await endGiveaway(client, giveaway);
-            return interaction.editReply({ content: 'Giveaway ended and winner(s) selected.' });
+            return interaction.editReply({ content: 'Giveaway terminé et gagnant(s) sélectionné(s).' });
         }
 
         if (sub === 'reroll') {
             const messageId = interaction.options.getString('message_id');
             const giveaway = await GiveawaySchema.findOne({ messageId, guildId: interaction.guild.id });
 
-            if (!giveaway) return interaction.reply({ content: 'No giveaway found with that message ID.', flags: MessageFlags.Ephemeral });
-            if (!giveaway.ended) return interaction.reply({ content: 'That giveaway has not ended yet. Use `/giveaway end` first.', flags: MessageFlags.Ephemeral });
+            if (!giveaway) return interaction.reply({ content: 'Aucun giveaway trouvé avec cet identifiant de message.', flags: MessageFlags.Ephemeral });
+            if (!giveaway.ended) return interaction.reply({ content: 'Ce giveaway n\'est pas encore terminé. Utilise d\'abord `/giveaway end`.', flags: MessageFlags.Ephemeral });
 
             await interaction.deferReply({ flags: MessageFlags.Ephemeral });
             await rerollGiveaway(client, giveaway);
 
-            return interaction.editReply({ content: 'Reroll complete.' });
+            return interaction.editReply({ content: 'Nouveau tirage effectué.' });
         }
 
         if (sub === 'list') {
             const giveaways = await GiveawaySchema.find({ guildId: interaction.guild.id, ended: false }).sort({ endsAt: 1 });
 
             if (!giveaways.length) {
-                return interaction.reply({ content: 'No active giveaways in this server.', flags: MessageFlags.Ephemeral });
+                return interaction.reply({ content: 'Aucun giveaway en cours sur ce serveur.', flags: MessageFlags.Ephemeral });
             }
 
             const lines = giveaways.map(g => {
@@ -242,7 +253,7 @@ module.exports = {
             });
 
             const embed = new EmbedBuilder()
-                .setTitle('🎉 Active Giveaways')
+                .setTitle('🎉 Giveaways en cours')
                 .setColor(0xf1c40f)
                 .setDescription(lines.join('\n'));
 

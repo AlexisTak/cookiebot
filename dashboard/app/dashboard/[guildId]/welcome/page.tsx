@@ -40,32 +40,32 @@ export default async function WelcomeSettingsPage({
 
   return (
     <>
-      <h1 className={STYLES.heading}>Welcome & Farewell</h1>
+      <h1 className={STYLES.heading}>Bienvenue et au revoir</h1>
       <SectionForm action={updateWelcomeSettings.bind(null, guildId)}>
-        <SettingsCard title="Welcome" description="Greet new members when they join.">
+        <SettingsCard title="Bienvenue" description="Accueille les nouveaux membres à leur arrivée.">
           <ChannelField
-            label="Welcome channel"
+            label="Salon de bienvenue"
             name="welcomeChannelId"
             defaultValue={guild.welcomeChannelId}
             channels={textChannels}
           />
           <TextField
-            label="Welcome message"
-            description="Use {user} to mention the new member."
+            label="Message de bienvenue"
+            description="Utilise {user} pour mentionner le nouveau membre."
             name="welcomeMessage"
             defaultValue={guild.welcomeMessage}
           />
         </SettingsCard>
-        <SettingsCard title="Farewell" description="Post a message when a member leaves.">
+        <SettingsCard title="Au revoir" description="Publie un message quand un membre s'en va.">
           <ChannelField
-            label="Farewell channel"
+            label="Salon d'au revoir"
             name="farewellChannelId"
             defaultValue={guild.farewellChannelId}
             channels={textChannels}
           />
           <TextField
-            label="Farewell message"
-            description="Use {user} to reference the member who left."
+            label="Message d'au revoir"
+            description="Utilise {user} pour désigner le membre parti."
             name="farewellMessage"
             defaultValue={guild.farewellMessage}
           />

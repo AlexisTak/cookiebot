@@ -6,26 +6,38 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('eco')
         .setDescription('Admin tools for managing the server economy.')
+        .setDescriptionLocalizations({ fr: 'Outils d\'administration de l\'économie du serveur.' })
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
         .addSubcommand(sub =>
             sub.setName('give')
                 .setDescription('Add credits to a member\'s balance.')
-                .addUserOption(o => o.setName('user').setDescription('Target user').setRequired(true))
-                .addIntegerOption(o => o.setName('amount').setDescription('Amount to give').setRequired(true).setMinValue(1)))
+                .setDescriptionLocalizations({ fr: 'Ajoute des crédits au solde d\'un membre.' })
+                .addUserOption(o => o.setName('user').setDescription('Target user')
+.setDescriptionLocalizations({ fr: 'Membre ciblé' }).setRequired(true))
+                .addIntegerOption(o => o.setName('amount').setDescription('Amount to give')
+.setDescriptionLocalizations({ fr: 'Montant à donner' }).setRequired(true).setMinValue(1)))
         .addSubcommand(sub =>
             sub.setName('take')
                 .setDescription('Remove credits from a member\'s balance.')
-                .addUserOption(o => o.setName('user').setDescription('Target user').setRequired(true))
-                .addIntegerOption(o => o.setName('amount').setDescription('Amount to take').setRequired(true).setMinValue(1)))
+                .setDescriptionLocalizations({ fr: 'Retire des crédits du solde d\'un membre.' })
+                .addUserOption(o => o.setName('user').setDescription('Target user')
+.setDescriptionLocalizations({ fr: 'Membre ciblé' }).setRequired(true))
+                .addIntegerOption(o => o.setName('amount').setDescription('Amount to take')
+.setDescriptionLocalizations({ fr: 'Montant à retirer' }).setRequired(true).setMinValue(1)))
         .addSubcommand(sub =>
             sub.setName('set')
                 .setDescription('Set a member\'s balance to an exact amount.')
-                .addUserOption(o => o.setName('user').setDescription('Target user').setRequired(true))
-                .addIntegerOption(o => o.setName('amount').setDescription('New balance').setRequired(true).setMinValue(0)))
+                .setDescriptionLocalizations({ fr: 'Définit le solde d\'un membre à un montant exact.' })
+                .addUserOption(o => o.setName('user').setDescription('Target user')
+.setDescriptionLocalizations({ fr: 'Membre ciblé' }).setRequired(true))
+                .addIntegerOption(o => o.setName('amount').setDescription('New balance')
+.setDescriptionLocalizations({ fr: 'Nouveau solde' }).setRequired(true).setMinValue(0)))
         .addSubcommand(sub =>
             sub.setName('reset')
                 .setDescription('Reset a member\'s balance and stats to zero.')
-                .addUserOption(o => o.setName('user').setDescription('Target user').setRequired(true))),
+                .setDescriptionLocalizations({ fr: 'Remet à zéro le solde et les statistiques d\'un membre.' })
+                .addUserOption(o => o.setName('user').setDescription('Target user')
+.setDescriptionLocalizations({ fr: 'Membre ciblé' }).setRequired(true))),
 
     permissions: PermissionFlagsBits.ManageGuild,
 
@@ -39,7 +51,7 @@ module.exports = {
         if (sub === 'give') {
             const updated = await updateBalance(target.id, interaction.guild.id, amount);
             return interaction.editReply({
-                content: `Gave **${formatBalance(amount)}** credits to **${target.username}**. New balance: **${formatBalance(updated.balance)}**.`,
+                content: `**${formatBalance(amount)}** crédits donnés à **${target.username}**. Nouveau solde : **${formatBalance(updated.balance)}**.`,
             });
         }
 
@@ -48,11 +60,11 @@ module.exports = {
             if (!updated) {
                 const wallet = await getWallet(target.id, interaction.guild.id);
                 return interaction.editReply({
-                    content: `**${target.username}** only has **${formatBalance(wallet.balance)}** credits (not enough to take ${formatBalance(amount)}).`,
+                    content: `**${target.username}** n'a que **${formatBalance(wallet.balance)}** crédits (pas assez pour en retirer ${formatBalance(amount)}).`,
                 });
             }
             return interaction.editReply({
-                content: `Took **${formatBalance(amount)}** credits from **${target.username}**. New balance: **${formatBalance(updated.balance)}**.`,
+                content: `**${formatBalance(amount)}** crédits retirés à **${target.username}**. Nouveau solde : **${formatBalance(updated.balance)}**.`,
             });
         }
 
@@ -63,7 +75,7 @@ module.exports = {
                 { upsert: true }
             );
             return interaction.editReply({
-                content: `Set **${target.username}**'s balance to **${formatBalance(amount)}** credits.`,
+                content: `Solde de **${target.username}** fixé à **${formatBalance(amount)}** crédits.`,
             });
         }
 
@@ -74,7 +86,7 @@ module.exports = {
                 { upsert: true }
             );
             return interaction.editReply({
-                content: `Reset **${target.username}**'s economy stats (balance, streak, and all cooldowns).`,
+                content: `Statistiques économiques de **${target.username}** remises à zéro (solde, série et tous les délais d'attente).`,
             });
         }
     },

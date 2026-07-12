@@ -43,7 +43,7 @@ describe('level command', () => {
             await level.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: 'Leveling is not enabled on this server.' })
+                expect.objectContaining({ content: 'Le système de niveaux n\'est pas activé sur ce serveur.' })
             );
         });
 
@@ -55,7 +55,7 @@ describe('level command', () => {
             await level.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining("hasn't earned any XP") })
+                expect.objectContaining({ content: expect.stringContaining("n'a encore gagné aucun XP") })
             );
         });
 
@@ -67,7 +67,7 @@ describe('level command', () => {
             await level.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining("hasn't earned any XP") })
+                expect.objectContaining({ content: expect.stringContaining("n'a encore gagné aucun XP") })
             );
         });
 
@@ -86,13 +86,13 @@ describe('level command', () => {
     });
 
     describe('set', () => {
-        test('rejects without Manage Server permission', async () => {
+        test('rejects without permission Gérer le serveur', async () => {
             const interaction = makeInteraction({ sub: 'set', hasPermission: false });
 
             await level.execute(interaction);
 
             expect(interaction.reply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('Manage Server permission') })
+                expect.objectContaining({ content: expect.stringContaining('permission Gérer le serveur') })
             );
             expect(LevelSchema.findOneAndUpdate).not.toHaveBeenCalled();
         });
@@ -104,7 +104,7 @@ describe('level command', () => {
             await level.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: 'Leveling is not enabled on this server.' })
+                expect.objectContaining({ content: 'Le système de niveaux n\'est pas activé sur ce serveur.' })
             );
         });
 
@@ -115,7 +115,7 @@ describe('level command', () => {
             await level.execute(interaction);
 
             expect(interaction.editReply).toHaveBeenCalledWith(
-                expect.objectContaining({ content: expect.stringContaining('must be less than') })
+                expect.objectContaining({ content: expect.stringContaining('doit être inférieur à') })
             );
             expect(LevelSchema.findOneAndUpdate).not.toHaveBeenCalled();
         });

@@ -66,14 +66,14 @@ function buildEmbed(game, { reward = null } = {}) {
         .setColor(color);
 
     if (wrongLetters.length > 0) {
-        embed.addFields({ name: 'Wrong guesses', value: wrongLetters.map(l => l.toUpperCase()).join('  '), inline: false });
+        embed.addFields({ name: 'Mauvaises propositions', value: wrongLetters.map(l => l.toUpperCase()).join('  '), inline: false });
     }
 
     if (finished) {
         const rewardLine = reward !== null ? ` • +${formatBalance(reward)} coins` : '';
         embed.setFooter({ text: won ? `Solved!${rewardLine}` : `The word was: ${word.toUpperCase()}` });
     } else {
-        embed.setFooter({ text: 'Press "Guess a Letter" to play' });
+        embed.setFooter({ text: 'Appuie sur « Proposer une lettre » pour jouer' });
     }
 
     return embed;
@@ -83,12 +83,12 @@ function buildRow(finished) {
     return new ActionRowBuilder().addComponents(
         new ButtonBuilder()
             .setCustomId('hangman_guess')
-            .setLabel('Guess a Letter')
+            .setLabel('Proposer une lettre')
             .setStyle(ButtonStyle.Primary)
             .setDisabled(finished),
         new ButtonBuilder()
             .setCustomId('hangman_quit')
-            .setLabel('Give Up')
+            .setLabel('Abandonner')
             .setStyle(ButtonStyle.Danger)
             .setDisabled(finished),
     );

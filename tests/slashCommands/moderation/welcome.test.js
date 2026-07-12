@@ -47,7 +47,7 @@ describe('welcome command', () => {
 
         expect(updateGuildConfig).toHaveBeenCalledWith('g1', { welcomeChannelId: null, welcomeMessage: null });
         expect(interaction.editReply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: 'Welcome messages have been disabled.' })
+            expect.objectContaining({ content: 'Les messages de bienvenue ont été désactivés.' })
         );
     });
 });

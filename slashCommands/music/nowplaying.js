@@ -6,13 +6,14 @@ const logger = log.scope('nowplaying');
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('nowplaying')
-        .setDescription('Show details about the currently playing track.'),
+        .setDescription('Show details about the currently playing track.')
+        .setDescriptionLocalizations({ fr: 'Affiche les détails de la piste en cours de lecture.' }),
 
     async execute(interaction, client) {
         const player = client.lavalink.getPlayer(interaction.guild.id);
 
         if (!player || !player.queue.current) {
-            return interaction.reply({ content: '❌ Nothing is playing right now.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({ content: '❌ Aucune musique n\'est en cours de lecture.', flags: MessageFlags.Ephemeral });
         }
 
         try {
@@ -37,7 +38,7 @@ module.exports = {
             await interaction.reply({ embeds: [embed] });
         } catch (error) {
             logger.error('Lavalink error:', error);
-            await interaction.reply({ content: '❌ Failed to fetch track info. Please try again.', flags: MessageFlags.Ephemeral }).catch(() => {});
+            await interaction.reply({ content: '❌ Impossible de récupérer les informations de la piste. Réessaie.', flags: MessageFlags.Ephemeral }).catch(() => {});
         }
     },
 };

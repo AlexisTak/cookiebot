@@ -19,7 +19,7 @@ export default async function Home() {
   return (
     <div className={STYLES.page}>
       <div className={STYLES.card}>
-        <h1 className={STYLES.title}>Bot Dashboard</h1>
+        <h1 className={STYLES.title}>Tableau de bord</h1>
         <p className={STYLES.subtitle}>
           Manage your self-hosted Discord bot&apos;s settings from the browser.
         </p>

@@ -112,18 +112,22 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('wordle')
         .setDescription("Play today's Wordle — the official NYT daily word.")
+        .setDescriptionLocalizations({ fr: 'Joue au Wordle du jour — le mot quotidien officiel du NYT.' })
         .addSubcommand(sub =>
             sub.setName('guess')
                 .setDescription('Make a 5-letter guess.')
+                .setDescriptionLocalizations({ fr: 'Propose un mot de 5 lettres.' })
                 .addStringOption(opt =>
                     opt.setName('word')
                         .setDescription('Your 5-letter guess')
+                        .setDescriptionLocalizations({ fr: 'Ta proposition de 5 lettres' })
                         .setRequired(true)
                         .setMinLength(5)
                         .setMaxLength(5)))
         .addSubcommand(sub =>
             sub.setName('status')
-                .setDescription("View your current board for today's Wordle.")),
+                .setDescription("View your current board for today's Wordle.")
+                .setDescriptionLocalizations({ fr: 'Affiche ta grille actuelle du Wordle du jour.' })),
 
     async execute(interaction) {
         await interaction.deferReply({ ephemeral: true });
@@ -135,7 +139,7 @@ module.exports = {
         try {
             solution = await fetchTodaysWord();
         } catch {
-            return interaction.editReply({ content: 'Could not fetch today\'s Wordle word. Try again in a moment.' });
+            return interaction.editReply({ content: 'Impossible de récupérer le mot du jour. Réessaie dans un instant.' });
         }
 
         const subcommand = interaction.options.getSubcommand();
@@ -163,7 +167,7 @@ module.exports = {
         const word = interaction.options.getString('word').toLowerCase();
 
         if (!/^[a-z]{5}$/.test(word)) {
-            return interaction.editReply({ content: 'Your guess must be exactly 5 English letters.' });
+            return interaction.editReply({ content: 'Ta proposition doit faire exactement 5 lettres.' });
         }
 
         game.guesses.push(word);

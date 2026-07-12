@@ -45,7 +45,7 @@ describe('slowmode command', () => {
 
         await expect(slowmode.execute(interaction)).resolves.not.toThrow();
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Failed to set slowmode') })
+            expect.objectContaining({ content: expect.stringContaining('Impossible d\'activer le mode lent') })
         );
     });
 });

@@ -66,11 +66,11 @@ describe('mute command', () => {
         await mute.execute(interaction);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: 'That user is not in this server.' })
+            expect.objectContaining({ content: 'Ce membre n\'est pas sur ce serveur.' })
         );
     });
 
-    test('rejects when the target has an equal or higher role than the moderator', async () => {
+    test('rejects when the target has an rôle est égal ou supérieur au tien than the moderator', async () => {
         const target = makeTarget({ roles: { highest: { position: 10 }, cache: { has: jest.fn() }, add: jest.fn() } });
         const interaction = makeInteraction({ target });
         interaction.member.roles.highest.position = 10;
@@ -78,7 +78,7 @@ describe('mute command', () => {
         await mute.execute(interaction);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('equal or higher role') })
+            expect.objectContaining({ content: expect.stringContaining('rôle est égal ou supérieur au tien') })
         );
     });
 
@@ -90,11 +90,11 @@ describe('mute command', () => {
         await mute.execute(interaction);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('No mute role set') })
+            expect.objectContaining({ content: expect.stringContaining('Aucun rôle de mute défini') })
         );
     });
 
-    test('rejects when the configured mute role no longer exists', async () => {
+    test('rejects when the configured mute role n\'existe plus', async () => {
         const target = makeTarget();
         const interaction = makeInteraction({ target, muteRole: null });
         getGuildConfig.mockResolvedValueOnce({ muteRoleId: 'role1' });
@@ -102,7 +102,7 @@ describe('mute command', () => {
         await mute.execute(interaction);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('no longer exists') })
+            expect.objectContaining({ content: expect.stringContaining('n\'existe plus') })
         );
     });
 
@@ -116,7 +116,7 @@ describe('mute command', () => {
         await mute.execute(interaction);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: 'That user is already muted.' })
+            expect.objectContaining({ content: 'Ce membre est déjà mute.' })
         );
         expect(target.roles.add).not.toHaveBeenCalled();
     });
@@ -130,7 +130,7 @@ describe('mute command', () => {
         await mute.execute(interaction);
 
         expect(interaction.reply).toHaveBeenCalledWith(
-            expect.objectContaining({ content: expect.stringContaining('Invalid duration format') })
+            expect.objectContaining({ content: expect.stringContaining('Format de durée invalide') })
         );
         expect(target.roles.add).not.toHaveBeenCalled();
     });

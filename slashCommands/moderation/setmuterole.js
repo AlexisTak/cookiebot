@@ -5,9 +5,11 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('setmuterole')
         .setDescription('Set the role to assign when a member is muted.')
+        .setDescriptionLocalizations({ fr: 'Définit le rôle à attribuer lorsqu\'un membre est mute.' })
         .addRoleOption(option =>
             option.setName('role')
                 .setDescription('The muted role')
+                .setDescriptionLocalizations({ fr: 'Le rôle de mute' })
                 .setRequired(true))
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
 
@@ -20,6 +22,6 @@ module.exports = {
 
         await updateGuildConfig(interaction.guild.id, { muteRoleId: role.id });
 
-        return interaction.editReply({ content: `Mute role set to ${role}.` });
+        return interaction.editReply({ content: `Rôle de mute défini sur ${role}.` });
     },
 };
