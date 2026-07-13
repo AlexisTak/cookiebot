@@ -45,7 +45,10 @@ services:
       # When running in Docker, use service names instead of localhost
       LAVALINK_HOST: lavalink
       LAVALINK_PORT: 2333
-      MONGODB_URL: mongodb://mongodb:27017/discordbot
+      # `environment:` wins over `env_file:`, so a hardcoded value here would
+      # silently ignore a MONGODB_URL set in .env (e.g. an Atlas cluster) and
+      # connect to the local container instead. Substitute, defaulting to it.
+      MONGODB_URL: ${MONGODB_URL:-mongodb://mongodb:27017/discordbot}
       INTERNAL_API_PORT: 4000
       # Overrides the 127.0.0.1 in .env, which is right for a bare-metal run but
       # wrong here: bound to the container's own loopback, the API is unreachable
@@ -72,10 +75,13 @@ services:
         condition: service_started
     env_file: .env
     environment:
-      MONGODB_URL: mongodb://mongodb:27017/discordbot
+      MONGODB_URL: ${MONGODB_URL:-mongodb://mongodb:27017/discordbot}
       BOT_INTERNAL_URL: http://bot:4000
     ports:
-      - "3000:3000"
+      # Loopback-only: TLS is terminated by the host's reverse proxy, which
+      # forwards to this port. Binding 0.0.0.0 would expose the dashboard over
+      # plain HTTP on the VPS's public IP, bypassing the proxy and its certificate.
+      - "127.0.0.1:3000:3000"
     networks:
       - bot-network
     healthcheck:
