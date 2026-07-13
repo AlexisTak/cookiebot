@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
 
       # Must precede setup-node: `cache: pnpm` needs the pnpm binary to resolve the store path.
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
 
       - uses: actions/setup-node@v4
         with:
