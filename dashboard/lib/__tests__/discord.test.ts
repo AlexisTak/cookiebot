@@ -145,6 +145,14 @@ describe("discord lib", () => {
       expect(url).toContain("state=xyz");
       expect(url).toContain(encodeURIComponent("https://dashboard.example.com/api/auth/callback"));
     });
+
+    it("strips trailing slashes from DASHBOARD_URL so the redirect URI has no double slash", async () => {
+      process.env.DASHBOARD_URL = "https://dashboard.example.com//";
+
+      const { getOAuthRedirectUri } = await import("@/lib/discord");
+
+      expect(getOAuthRedirectUri()).toBe("https://dashboard.example.com/api/auth/callback");
+    });
   });
 
   describe("fetchGuildChannels / fetchGuildRoles / fetchBotGuildIds", () => {
