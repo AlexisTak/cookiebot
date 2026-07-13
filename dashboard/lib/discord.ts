@@ -23,7 +23,11 @@ function requireEnv(name: string): string {
 }
 
 export function getOAuthRedirectUri(): string {
-  return `${requireEnv("DASHBOARD_URL")}/api/auth/callback`;
+  // Discord matches redirect_uri byte-for-byte against the registered list, so a
+  // trailing slash in DASHBOARD_URL would yield "https://host//api/auth/callback"
+  // and fail the login with "invalid redirect_uri".
+  const baseUrl = requireEnv("DASHBOARD_URL").replace(/\/+$/, "");
+  return `${baseUrl}/api/auth/callback`;
 }
 
 export function buildAuthorizeUrl(state: string, forceAccountPicker = false): string {
